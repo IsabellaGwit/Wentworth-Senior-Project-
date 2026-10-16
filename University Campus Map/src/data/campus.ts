@@ -1,0 +1,364 @@
+export type Direction = 'N' | 'E' | 'S' | 'W'
+export type Category = 'academic' | 'dining' | 'library' | 'sports' | 'admin' | 'outdoors'
+export type RoomType = 'lobby' | 'classroom' | 'lab' | 'dining' | 'study' | 'office' | 'hallway' | 'bathroom' | 'stairwell' | 'lounge' | 'storage' | 'pool' | 'arena'
+
+export const TURN_RIGHT: Record<Direction, Direction> = { N: 'E', E: 'S', S: 'W', W: 'N' }
+export const TURN_LEFT:  Record<Direction, Direction> = { N: 'W', W: 'S', S: 'E', E: 'N' }
+export const DIR_ARROW: Record<Direction, string> = { N: '↑', E: '→', S: '↓', W: '←' }
+export const DIR_LABEL: Record<Direction, string> = { N: 'North', E: 'East', S: 'South', W: 'West' }
+
+export const CAT_STYLE: Record<Category, { color: string; dim: string; label: string }> = {
+  academic:  { color: '#4f9cf9', dim: '#0f2040', label: 'Academic'  },
+  dining:    { color: '#f97316', dim: '#3a1600', label: 'Dining'    },
+  library:   { color: '#a855f7', dim: '#250f40', label: 'Library'   },
+  sports:    { color: '#22d3ee', dim: '#052530', label: 'Sports'    },
+  admin:     { color: '#fbbf24', dim: '#2a1e00', label: 'Admin'     },
+  outdoors:  { color: '#4ade80', dim: '#062210', label: 'Outdoors'  },
+}
+
+export interface Room {
+  id: string
+  name: string
+  type: RoomType
+  x: number; y: number; w: number; h: number
+  hasStreetView: boolean
+  photos?: Record<Direction, string>
+  description?: string
+}
+
+export interface Floor {
+  id: string
+  label: string
+  rooms: Room[]
+}
+
+export interface CampusLocation {
+  id: string
+  name: string
+  short: string
+  category: Category
+  building: string
+  description: string
+  hours: string
+  amenities: string[]
+  mx: number; my: number; mw: number; mh: number
+  neighbors: Partial<Record<Direction, string>>
+  photos: Record<Direction, string>
+  floors: Floor[]
+}
+
+const img = (id: string) =>
+  `https://images.unsplash.com/${id}?w=1800&h=1000&fit=crop&auto=format&q=80`
+
+// Photo pool by room type
+const P = {
+  library:  img('photo-1507842217343-583bb7270b66'),
+  hallway:  img('photo-1541178735493-479c1a27ed24'),
+  lecture:  img('photo-1580582932707-520aed937b7b'),
+  lab:      img('photo-1532094349884-32a9a71bf4bb'),
+  dining:   img('photo-1567521464027-f127ff144326'),
+  sports:   img('photo-1571019613454-1cb2f99b2d8b'),
+  office:   img('photo-1486325212027-8081e485255e'),
+  cafe:     img('photo-1521017432531-fbd92d768814'),
+  lounge:   img('photo-1497366754035-f200968a6e72'),
+  outdoors: img('photo-1562774053-701939374585'),
+}
+
+const p4 = (url: string): Record<Direction, string> => ({ N: url, E: url, S: url, W: url })
+
+// Room builder helper
+const rm = (
+  id: string, name: string, type: RoomType,
+  x: number, y: number, w: number, h: number,
+  sv: boolean, photoKey?: keyof typeof P, description?: string
+): Room => ({
+  id, name, type, x, y, w, h,
+  hasStreetView: sv,
+  photos: sv && photoKey ? p4(P[photoKey]) : undefined,
+  description,
+})
+
+// Standard canvas 720×480, horizontal corridor at y=205, h=35
+// Stairwells: left (0,0,30,480), right (690,0,30,480)
+// Upper rooms: 30,0 to 690,205 — 3 slots of 220×205 each (x=30,250,470)
+// Lower rooms: 30,240 to 690,480 — 3 slots of 220×240 each
+
+const STAIR_L: Room = rm('stair-l','Stairwell','stairwell', 0,0,30,480, false)
+const STAIR_R: Room = rm('stair-r','Stairwell','stairwell', 690,0,30,480, false)
+const CORRIDOR = (id: string): Room => rm(id,'Corridor','hallway', 0,205,720,35, false)
+
+export const CAMPUS: CampusLocation[] = [
+  // ─────────────────────────────────────────────────────────── LIBRARY
+  {
+    id: 'library', name: 'Harrington Library', short: 'Library',
+    category: 'library', building: 'Building H',
+    description: 'A seven-story research library with 2M+ volumes, silent study floors, 40 group rooms, and the university\'s rare manuscript collection.',
+    hours: 'Mon–Thu 7 am – 2 am · Fri 7 am – 10 pm · Sat–Sun 9 am – 10 pm',
+    amenities: ['Silent Floors 4–7','Group Study Rooms','Digital Archives','Printing Center','Ground-Floor Café'],
+    mx: 55, my: 55, mw: 165, mh: 110,
+    neighbors: { E: 'main-hall', S: 'cafeteria' },
+    photos: { N: P.library, E: P.hallway, S: P.hallway, W: P.library },
+    floors: [
+      {
+        id: 'lib-g', label: 'Ground Floor',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('lib-g-hall'),
+          rm('lib-g-lobby',   'Main Lobby',       'lobby',   30, 0,220,205, true,  'library',  'Grand entrance hall with information desk and welcome center.'),
+          rm('lib-g-stacks',  'Open Stacks',      'study',  250, 0,220,205, true,  'hallway',  'Ground-floor open stacks with browsable general collections.'),
+          rm('lib-g-desk',    'Research Desk',    'office', 470, 0,220,205, false, undefined,  'Staff-only research assistance and acquisitions area.'),
+          rm('lib-g-cafe',    'Café Corner',      'dining',  30,240,220,240, true, 'cafe',     'Cozy in-library café serving coffee, pastries, and light meals.'),
+          rm('lib-g-period',  'Periodicals',      'study',  250,240,220,240, true, 'library',  'Current journals, newspapers, and magazine archives.'),
+          rm('lib-g-print',   'Print & Copy',     'office', 470,240,110,240, false),
+          rm('lib-g-bath',    'Restrooms',        'bathroom',580,240,110,240, false),
+        ],
+      },
+      {
+        id: 'lib-3', label: 'Floor 3',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('lib-3-hall'),
+          rm('lib-3-silent',  'Silent Study',     'study',   30, 0,440,205, true,  'library',  'Absolute silence enforced. 200 individual carrels.'),
+          rm('lib-3-complab', 'Computer Lab',     'lab',    470, 0,220,205, true,  'lab',      '80-seat computer lab with research software and printing.'),
+          rm('lib-3-ga',      'Group Room A',     'study',   30,240,220,240, false),
+          rm('lib-3-gb',      'Group Room B',     'study',  250,240,220,240, false),
+          rm('lib-3-gc',      'Group Room C',     'study',  470,240,110,240, false),
+          rm('lib-3-lounge',  'Study Lounge',     'lounge', 580,240,110,240, true,  'lounge',   'Casual study lounge with sofas and floor lamps.'),
+        ],
+      },
+      {
+        id: 'lib-6', label: 'Floor 6 – Special Collections',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('lib-6-hall'),
+          rm('lib-6-rare',    'Rare Books Room',  'study',   30, 0,440,205, true,  'library',  'Climate-controlled vault housing manuscripts from 1200 CE onward. Gloves required.'),
+          rm('lib-6-staff',   'Staff Archives',   'storage', 470, 0,220,205, false, undefined, 'Restricted staff area.'),
+          rm('lib-6-alcove',  'Reading Alcove',   'study',   30,240,440,240, true,  'library',  'Natural-light reading room for rare-book patrons.'),
+          rm('lib-6-store',   'Conservation Lab', 'storage', 470,240,220,240, false),
+        ],
+      },
+    ],
+  },
+
+  // ─────────────────────────────────────────────────────── MAIN HALL
+  {
+    id: 'main-hall', name: 'Main Academic Hall', short: 'Main Hall',
+    category: 'academic', building: 'Building A',
+    description: 'The historic heart of campus. Home to the College of Arts & Sciences with 40 lecture halls, faculty offices, and the main auditorium.',
+    hours: 'Mon–Fri 7 am – 10 pm · Sat 8 am – 6 pm · Sun Closed',
+    amenities: ['Lecture Halls','Main Auditorium','Seminar Rooms','Faculty Offices','Student Lounge'],
+    mx: 305, my: 45, mw: 205, mh: 130,
+    neighbors: { W: 'library', E: 'science', S: 'campus-center' },
+    photos: { N: P.lecture, E: P.hallway, S: P.lecture, W: P.hallway },
+    floors: [
+      {
+        id: 'mh-g', label: 'Ground Floor',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('mh-g-hall'),
+          rm('mh-g-lobby',   'Main Lobby',        'lobby',   30, 0,220,205, true,  'hallway',  'Grand central lobby with university crest mosaic floor.'),
+          rm('mh-g-lh101',   'Lecture Hall 101',  'classroom',250, 0,440,205, true, 'lecture',  '400-seat tiered lecture hall with full AV and live-stream capability.'),
+          rm('mh-g-lounge',  'Student Lounge',    'lounge',  30,240,220,240, true,  'lounge',   'Open student gathering space with seating and vending.'),
+          rm('mh-g-lh102',   'Lecture Hall 102',  'classroom',250,240,220,240, true, 'lecture', '120-seat lecture hall with whiteboard and projector.'),
+          rm('mh-g-admin',   'Building Admin',    'office',  470,240,110,240, false),
+          rm('mh-g-bath',    'Restrooms',         'bathroom', 580,240,110,240, false),
+        ],
+      },
+      {
+        id: 'mh-1', label: 'Floor 1',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('mh-1-hall'),
+          rm('mh-1-sem1',  'Seminar 201',  'classroom',  30, 0,110,205, false),
+          rm('mh-1-sem2',  'Seminar 202',  'classroom', 140, 0,110,205, false),
+          rm('mh-1-sem3',  'Seminar 203',  'classroom', 250, 0,110,205, false),
+          rm('mh-1-lh201', 'Lecture 201',  'classroom', 360, 0,330,205, true,  'lecture', '200-seat lecture hall with updated AV system.'),
+          rm('mh-1-fac1',  'Faculty Suite A','office',   30,240,330,240, false),
+          rm('mh-1-fac2',  'Faculty Suite B','office',  360,240,330,240, false),
+        ],
+      },
+      {
+        id: 'mh-2', label: 'Floor 2',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('mh-2-hall'),
+          rm('mh-2-aud',   'Auditorium',   'classroom',  30, 0,440,205, true,  'lecture',  '1,200-seat grand auditorium used for commencements and public lectures.'),
+          rm('mh-2-booth', 'Sound Booth',  'office',    470, 0,220,205, false),
+          rm('mh-2-conf',  'Conference Room','office',   30,240,330,240, false),
+          rm('mh-2-ev',    'Event Prep',   'storage',   360,240,330,240, false),
+        ],
+      },
+    ],
+  },
+
+  // ─────────────────────────────────────────────────────── SCIENCE
+  {
+    id: 'science', name: 'Novak Science Complex', short: 'Science',
+    category: 'academic', building: 'Building S',
+    description: 'State-of-the-art STEM research facility with wet labs, particle physics suite, robotics workshop, and rooftop observatory.',
+    hours: 'Mon–Fri 6 am – 11 pm · Sat 8 am – 8 pm · Sun 10 am – 6 pm',
+    amenities: ['Research Labs','Clean Room','Robotics Lab','Observatory Deck','3D Fabrication'],
+    mx: 595, my: 55, mw: 180, mh: 120,
+    neighbors: { W: 'main-hall', S: 'sports' },
+    photos: { N: P.lab, E: P.lab, S: P.hallway, W: P.hallway },
+    floors: [
+      {
+        id: 'sci-g', label: 'Ground Floor',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('sci-g-hall'),
+          rm('sci-g-lobby',  'Atrium Lobby',     'lobby',     30, 0,220,205, true,  'hallway',  'Three-story glass atrium with the university\'s particle model installation.'),
+          rm('sci-g-safety', 'Safety Equipment', 'storage',  250, 0,110,205, false),
+          rm('sci-g-recep',  'Lab Reception',    'office',   360, 0,330,205, false),
+          rm('sci-g-chem1',  'Chem Lab 001',     'lab',       30,240,330,240, true,  'lab',      'Introductory chemistry teaching lab with 30 individual benches.'),
+          rm('sci-g-phys1',  'Physics Lab 001',  'lab',      360,240,330,240, true,  'lab',      'Optics and mechanics lab for undergraduate experiments.'),
+        ],
+      },
+      {
+        id: 'sci-1', label: 'Floor 1',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('sci-1-hall'),
+          rm('sci-1-bio',    'Biology Lab',      'lab',       30, 0,330,205, true,  'lab',       'Molecular biology and cell culture laboratory.'),
+          rm('sci-1-clean',  'Clean Room',       'lab',      360, 0,330,205, false),
+          rm('sci-1-robot',  'Robotics Lab',     'lab',       30,240,330,240, true,  'lab',       'Large-format robotics and automation workshop.'),
+          rm('sci-1-fab',    '3D Fabrication',   'lab',      360,240,220,240, true,  'lab',       'Metal printing, laser cutting, and CNC fabrication.'),
+          rm('sci-1-store',  'Materials Store',  'storage',  580,240,110,240, false),
+        ],
+      },
+      {
+        id: 'sci-roof', label: 'Roof / Observatory',
+        rooms: [
+          STAIR_L, STAIR_R,
+          rm('sci-roof-obs', 'Observatory Deck', 'lab',       30, 0,660,480, true,  'outdoors',  'Rooftop observatory with two 24-inch reflecting telescopes open to students Fri–Sun nights.'),
+        ],
+      },
+    ],
+  },
+
+  // ────────────────────────────────────────────────────── CAFETERIA
+  {
+    id: 'cafeteria', name: 'Commons Dining Hall', short: 'Cafeteria',
+    category: 'dining', building: 'Building C',
+    description: 'The main dining hall featuring 8 live cooking stations, international cuisines, an allergen-free kitchen, and an outdoor terrace.',
+    hours: 'Daily 7 am – 10 pm · Late-Night Kitchen 10 pm – 1 am',
+    amenities: ['8 Live Stations','International Cuisine','Salad & Grain Bar','Allergen-Free Zone','Outdoor Terrace'],
+    mx: 55, my: 385, mw: 165, mh: 115,
+    neighbors: { N: 'library', E: 'campus-center' },
+    photos: { N: P.dining, E: P.dining, S: P.outdoors, W: P.dining },
+    floors: [
+      {
+        id: 'caf-g', label: 'Ground Floor',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('caf-g-hall'),
+          rm('caf-g-entry',  'Main Entrance',    'lobby',     30, 0,220,205, true,  'hallway',  'Entrance hall with tray return, hand sanitizer stations, and display boards.'),
+          rm('caf-g-grill',  'Grill & Burger',   'dining',   250, 0,220,205, true,  'dining',   'Live grill station serving burgers, sandwiches, and wraps daily.'),
+          rm('caf-g-intl',   'International',    'dining',   470, 0,220,205, true,  'dining',   'Weekly rotating international cuisine station.'),
+          rm('caf-g-main',   'Main Dining Hall', 'dining',    30,240,440,240, true,  'dining',   'Primary seating area with 400 covers, natural light, and a view of the terrace.'),
+          rm('caf-g-allergy','Allergen-Free',    'dining',   470,240,110,240, false),
+          rm('caf-g-kitchen','Kitchen',          'storage',  580,240,110,240, false),
+        ],
+      },
+    ],
+  },
+
+  // ─────────────────────────────────────────────────── CAMPUS CENTER
+  {
+    id: 'campus-center', name: 'Meridian Campus Center', short: 'Campus Center',
+    category: 'outdoors', building: 'Building M',
+    description: 'The social core of campus. Houses the student union, event spaces, bookstore, counseling center, and an open-air amphitheater.',
+    hours: 'Mon–Fri 7 am – Midnight · Sat–Sun 9 am – Midnight',
+    amenities: ['Student Union','Event Hall','Bookstore','Health & Counseling','Amphitheater'],
+    mx: 310, my: 370, mw: 200, mh: 120,
+    neighbors: { N: 'main-hall', W: 'cafeteria', E: 'sports', S: 'admin' },
+    photos: { N: P.outdoors, E: P.outdoors, S: P.outdoors, W: P.outdoors },
+    floors: [
+      {
+        id: 'cc-g', label: 'Ground Floor',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('cc-g-hall'),
+          rm('cc-g-lobby',   'Central Atrium',   'lobby',     30, 0,220,205, true,  'hallway',  'Open atrium connecting all wings, with campus info kiosks.'),
+          rm('cc-g-book',    'Bookstore',        'office',   250, 0,220,205, true,  'lounge',   'Full university bookstore with textbooks, apparel, and supplies.'),
+          rm('cc-g-event',   'Event Hall',       'arena',    470, 0,220,205, true,  'lounge',   'Flexible event space hosting concerts, career fairs, and exhibitions.'),
+          rm('cc-g-union',   'Student Union',    'lounge',    30,240,330,240, true,  'lounge',   'Main student union with game tables, lounge seating, and student org desks.'),
+          rm('cc-g-health',  'Health Center',    'office',   360,240,220,240, false),
+          rm('cc-g-counsel', 'Counseling',       'office',   580,240,110,240, false),
+        ],
+      },
+      {
+        id: 'cc-1', label: 'Floor 1',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('cc-1-hall'),
+          rm('cc-1-orgs',    'Student Org Offices','office',  30, 0,330,205, false),
+          rm('cc-1-meet',    'Meeting Suite',    'office',   360, 0,330,205, false),
+          rm('cc-1-amphi',   'Amphitheater',     'arena',     30,240,660,240, true,  'outdoors', 'Open-air amphitheater seating 500, used for outdoor concerts and film screenings.'),
+        ],
+      },
+    ],
+  },
+
+  // ──────────────────────────────────────────────────────── SPORTS
+  {
+    id: 'sports', name: 'Atheneum Sports Complex', short: 'Sports',
+    category: 'sports', building: 'Building G',
+    description: 'Olympic-grade athletic facilities: indoor arena (8,000 seats), 50m competition pool, fitness center, climbing wall, and squash courts.',
+    hours: 'Mon–Fri 6 am – 11 pm · Sat–Sun 7 am – 9 pm',
+    amenities: ['Indoor Arena','Olympic Pool','Fitness Center','Climbing Wall','Squash Courts'],
+    mx: 610, my: 368, mw: 175, mh: 125,
+    neighbors: { N: 'science', W: 'campus-center' },
+    photos: { N: P.sports, E: P.sports, S: P.sports, W: P.sports },
+    floors: [
+      {
+        id: 'sp-g', label: 'Ground Floor',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('sp-g-hall'),
+          rm('sp-g-lobby',   'Atrium Lobby',     'lobby',     30, 0,220,205, true,  'hallway',  'Sports complex entrance with team trophy displays and ticketing.'),
+          rm('sp-g-shop',    'Pro Shop',         'office',   250, 0,220,205, false),
+          rm('sp-g-lock1',   'Locker Room A',    'bathroom', 470, 0,220,205, false),
+          rm('sp-g-fitness', 'Fitness Center',   'arena',     30,240,440,240, true,  'sports',   '10,000 sq ft fitness center with free weights, cardio machines, and group class studio.'),
+          rm('sp-g-lock2',   'Locker Room B',    'bathroom', 470,240,220,240, false),
+        ],
+      },
+      {
+        id: 'sp-1', label: 'Floor 1',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('sp-1-hall'),
+          rm('sp-1-arena',   'Main Arena',       'arena',     30, 0,440,205, true,  'sports',   '8,000-seat multi-use indoor arena. Home of the Westbrook Wolves basketball and volleyball teams.'),
+          rm('sp-1-court',   'Squash Courts',    'arena',    470, 0,220,205, true,  'sports',   '6 glass-backed squash courts available for student reservation.'),
+          rm('sp-1-pool',    'Olympic Pool',     'pool',      30,240,440,240, true,  'sports',   '50m competition pool with 10 lanes. Hosts intercollegiate swim meets.'),
+          rm('sp-1-climb',   'Climbing Wall',    'arena',    470,240,220,240, true,  'sports',   '40-foot indoor climbing wall with bouldering cave. All levels welcome.'),
+        ],
+      },
+    ],
+  },
+
+  // ────────────────────────────────────────────────────────── ADMIN
+  {
+    id: 'admin', name: 'Whitmore Administration', short: 'Admin',
+    category: 'admin', building: 'Building W',
+    description: 'The administrative hub: Registrar, Financial Aid, Dean\'s offices, and the historic President\'s Hall dating back to 1892.',
+    hours: 'Mon–Fri 8 am – 5 pm · Sat–Sun Closed',
+    amenities: ['Registrar','Financial Aid','Dean\'s Office','President\'s Hall','IT Help Desk'],
+    mx: 310, my: 507, mw: 200, mh: 85,
+    neighbors: { N: 'campus-center' },
+    photos: { N: P.office, E: P.office, S: P.hallway, W: P.hallway },
+    floors: [
+      {
+        id: 'adm-g', label: 'Ground Floor',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('adm-g-hall'),
+          rm('adm-g-lobby',  'Reception Lobby',  'lobby',     30, 0,220,205, true,  'office',   'Main administrative reception with directory and waiting area.'),
+          rm('adm-g-reg',    'Registrar',        'office',   250, 0,220,205, true,  'office',   'Course registration, transcripts, enrollment verification, and degree audits.'),
+          rm('adm-g-fin',    'Financial Aid',    'office',   470, 0,220,205, false),
+          rm('adm-g-it',     'IT Help Desk',     'office',    30,240,220,240, false),
+          rm('adm-g-mail',   'Campus Mail',      'storage',  250,240,220,240, false),
+          rm('adm-g-bath',   'Restrooms',        'bathroom', 470,240,220,240, false),
+        ],
+      },
+      {
+        id: 'adm-1', label: 'Floor 1',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('adm-1-hall'),
+          rm('adm-1-pres',   'President\'s Hall','office',    30, 0,440,205, true,  'office',   'Historic President\'s Hall, originally built in 1892. Features original hardwood and portraits of past presidents.'),
+          rm('adm-1-dean',   'Dean\'s Suite',    'office',   470, 0,220,205, false),
+          rm('adm-1-conf',   'Board Room',       'office',    30,240,440,240, false),
+          rm('adm-1-store',  'Records',          'storage',  470,240,220,240, false),
+        ],
+      },
+    ],
+  },
+]
+
+export const CAMPUS_MAP = Object.fromEntries(CAMPUS.map(l => [l.id, l]))

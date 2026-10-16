@@ -1,0 +1,10 @@
+{
+  "description": "Explore your university campus with an interactive map featuring classroom locations, cafeterias, and an internal street view for virtual navigation.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

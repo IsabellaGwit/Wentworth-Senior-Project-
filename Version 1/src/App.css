@@ -1,0 +1,214 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+
+/* ---------------- MAIN AREA ---------------- */
+
+.main-content {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+}
+
+
+/* ---------------- 3D MAP ---------------- */
+
+.map-area {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  background: #dbeafe;
+
+  transition:
+    width 0.3s ease,
+    margin-left 0.3s ease;
+
+}
+
+/* ---------------- TITLE + SEARCH ---------------- */
+
+.page-title {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  z-index: 5;
+
+  transition: left 0.3s ease;
+}
+
+.page-title h1 {
+  margin: 0;
+
+  font-size: 24px;
+}
+
+.page-title input {
+  width: 350px;
+  padding: 13px 16px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: white;
+
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+
+  font-size: 14px;
+}
+
+.page-title input:focus {
+  outline: 2px solid #60a5fa;
+}
+
+.title-open {
+  left: 340px;
+}
+
+.title-closed {
+  left: 20px;
+}
+
+
+/* ---------------- LOCATION PANEL ---------------- */
+
+.location-panel {
+  position: absolute;
+
+  top: 20px;
+  left: 20px;
+
+  width: 300px;
+  padding: 20px;
+
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+
+  border-radius: 12px;
+
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+
+  transition: transform 0.3s ease;
+}
+
+
+/* Panel open */
+
+.panel-open {
+  transform: translateX(0);
+}
+
+
+/* Panel closed */
+
+.panel-closed {
+  transform: translateX(-340px);
+}
+
+
+/* ---------------- LOCATION TITLE ---------------- */
+
+.location-panel h2 {
+  margin-top: 0;
+  margin-bottom: 15px;
+
+  font-size: 18px;
+}
+
+
+/* ---------------- LOCATION BUTTONS ---------------- */
+
+.location-button {
+  width: 100%;
+
+  padding: 12px;
+  margin-bottom: 10px;
+
+  background: white;
+
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  font-size: 14px;
+}
+
+.location-button:hover {
+  background: #f3f4f6;
+}
+
+
+/* ---------------- PULL TAB ---------------- */
+
+.panel-tab {
+  position: absolute;
+
+  top: 95%;
+  left: 20px;
+
+  width: 32px;
+  height: 60px;
+
+  transform: translateY(-50%);
+
+  border: none;
+  border-radius: 0 8px 8px 0;
+
+  background: white;
+
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.15);
+
+  font-size: 28px;
+
+  cursor: pointer;
+
+  transition:
+    left 0.3s ease,
+    background 0.2s ease;
+}
+
+
+/* Tab when panel is open */
+
+.tab-open {
+  left: 320px;
+}
+
+
+/* Tab when panel is closed */
+
+.tab-closed {
+  left: 0;
+}
+
+
+/* Hover */
+
+.panel-tab:hover {
+  background: #f3f4f6;
+}
