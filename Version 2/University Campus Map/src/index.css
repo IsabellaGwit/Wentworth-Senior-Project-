@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Outfit', sans-serif;
+  --color-map-bg: #080d18;
+  --color-map-road: #141e30;
+  --color-map-surface: #0f1825;
+  --color-campus-green: #0d2218;
+  --color-panel: #0e1624;
+  --color-border: #1e2d42;
+  --color-text-dim: #4a6080;
+}
+
+*, *::before, *::after {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  background: #080d18;
+  color: #e2eaf5;
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+}
+
+@keyframes fadeZoomIn {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+.street-enter {
+  animation: fadeZoomIn 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.slide-up {
+  animation: slideUp 0.3s ease forwards;
+}
