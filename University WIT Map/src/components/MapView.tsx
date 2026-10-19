@@ -1,10 +1,11 @@
-import { useRef, useState, useCallback, useEffect } from 'react'
+import { useRef, useState, useCallback, useEffect, type KeyboardEvent, type PointerEvent } from 'react'
 import wentworthCampus from '../assets/wentworth-campus.svg'
 import wentworthCampusLight from '../assets/wentworth-campus-light.svg'
 import { CAMPUS, CAT_STYLE, type CampusLocation, type Category } from '../data/campus'
 
 const VB_W = 850
 const VB_H = 620
+const normalizeRotation = (degrees: number) => ((degrees % 360) + 540) % 360 - 180
 
 const BUILDING_GEOMETRY: Record<string, { paths: string[]; labelX: number; labelY: number }> = {
   library: {
@@ -147,52 +148,54 @@ const MAP_THEMES = {
   },
 } as const
 
+export type ThemeMode = keyof typeof MAP_THEMES
+
 interface Props {
   onViewFloorPlan: (loc: CampusLocation, floorId?: string) => void
+  selectedLocationId: string | null
+  onSelectLocation: (location: CampusLocation | null) => void
+  themeMode: ThemeMode
+  onThemeModeChange: (themeMode: ThemeMode) => void
 }
 
-export default function MapView({ onViewFloorPlan }: Props) {
+export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectLocation, themeMode, onThemeModeChange }: Props) {
   const svgRef = useRef<SVGSVGElement>(null)
-  const labelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const locationListRef = useRef<HTMLDivElement>(null)
+  const didPanRef = useRef(false)
+  const rotationDragRef = useRef<{ pointerId: number; startAngle: number; startRotation: number } | null>(null)
   const [vb, setVb] = useState({ x: 0, y: 0, w: VB_W, h: VB_H })
   const [drag, setDrag] = useState({ active: false, sx: 0, sy: 0, ox: 0, oy: 0 })
   const [hovered, setHovered] = useState<string | null>(null)
-  const [selected, setSelected] = useState<CampusLocation | null>(null)
+  const selected = CAMPUS.find(location => location.id === selectedLocationId) ?? null
   const [filter, setFilter] = useState<Category | 'all'>('all')
   const [search, setSearch] = useState('')
-  const [themeMode, setThemeMode] = useState<'dark' | 'light'>('dark')
-  const [visibleLabel, setVisibleLabel] = useState<string | null>(null)
+  const [rotation, setRotation] = useState(0)
+  const [selectedAnchor, setSelectedAnchor] = useState<{ locationId: string; x: number; y: number } | null>(null)
   const theme = MAP_THEMES[themeMode]
 
   useEffect(() => {
-    return () => {
-      if (labelTimerRef.current) clearTimeout(labelTimerRef.current)
-    }
-  }, [])
+    if (!selectedLocationId) return
+    const selectedCard = locationListRef.current?.querySelector<HTMLElement>(`[data-location-id="${selectedLocationId}"]`)
+    selectedCard?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [selectedLocationId])
 
   const startMapHover = useCallback((locationId: string) => {
     setHovered(locationId)
-    setVisibleLabel(null)
-    if (labelTimerRef.current) clearTimeout(labelTimerRef.current)
-    labelTimerRef.current = setTimeout(() => {
-      setVisibleLabel(locationId)
-    }, 3000)
   }, [])
 
   const endMapHover = useCallback(() => {
-    if (labelTimerRef.current) clearTimeout(labelTimerRef.current)
-    labelTimerRef.current = null
     setHovered(null)
-    setVisibleLabel(null)
   }, [])
 
   const onMouseDown = useCallback((e: React.MouseEvent<SVGSVGElement>) => {
     if ((e.target as SVGElement).closest('[data-building]')) return
+    didPanRef.current = false
     setDrag({ active: true, sx: e.clientX, sy: e.clientY, ox: vb.x, oy: vb.y })
   }, [vb])
 
   const onMouseMove = useCallback((e: React.MouseEvent<SVGSVGElement>) => {
     if (!drag.active) return
+    if (Math.abs(e.clientX - drag.sx) > 3 || Math.abs(e.clientY - drag.sy) > 3) didPanRef.current = true
     const s = vb.w / (svgRef.current?.clientWidth ?? VB_W)
     setVb(v => ({ ...v, x: drag.ox - (e.clientX - drag.sx) * s, y: drag.oy - (e.clientY - drag.sy) * s }))
   }, [drag, vb.w])
@@ -212,6 +215,66 @@ export default function MapView({ onViewFloorPlan }: Props) {
       return { x: v.x + (v.w - nw) * mx, y: v.y + (v.h - nh) * my, w: nw, h: nh }
     })
   }, [])
+
+  const getRotationAngle = (event: PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    return Math.atan2(event.clientY - (rect.top + rect.height / 2), event.clientX - (rect.left + rect.width / 2)) * 180 / Math.PI
+  }
+
+  const startRotation = (event: PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId)
+    rotationDragRef.current = {
+      pointerId: event.pointerId,
+      startAngle: getRotationAngle(event),
+      startRotation: rotation,
+    }
+  }
+
+  const updateRotation = (event: PointerEvent<HTMLDivElement>) => {
+    const activeDrag = rotationDragRef.current
+    if (!activeDrag || activeDrag.pointerId !== event.pointerId) return
+    const angleDelta = normalizeRotation(getRotationAngle(event) - activeDrag.startAngle)
+    setRotation(normalizeRotation(activeDrag.startRotation + angleDelta))
+  }
+
+  const endRotation = (event: PointerEvent<HTMLDivElement>) => {
+    if (rotationDragRef.current?.pointerId === event.pointerId) rotationDragRef.current = null
+  }
+
+  const rotateWithKeyboard = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+      event.preventDefault()
+      setRotation(value => normalizeRotation(value - 15))
+    } else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      setRotation(value => normalizeRotation(value + 15))
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      setRotation(0)
+    }
+  }
+
+  const selectBuildingFromMap = (event: React.MouseEvent<SVGGElement>, location: CampusLocation) => {
+    const svg = svgRef.current
+    const screenMatrix = svg?.getScreenCTM()
+    if (svg && screenMatrix) {
+      const point = svg.createSVGPoint()
+      point.x = event.clientX
+      point.y = event.clientY
+      const mapPoint = point.matrixTransform(screenMatrix.inverse())
+      const radians = -rotation * Math.PI / 180
+      const dx = mapPoint.x - VB_W / 2
+      const dy = mapPoint.y - VB_H / 2
+      setSelectedAnchor({
+        locationId: location.id,
+        x: VB_W / 2 + dx * Math.cos(radians) - dy * Math.sin(radians),
+        y: VB_H / 2 + dx * Math.sin(radians) + dy * Math.cos(radians),
+      })
+    }
+    setSearch('')
+    setFilter('all')
+    onSelectLocation(location)
+  }
 
   const filtered = CAMPUS.filter(l => {
     const matchCat = filter === 'all' || l.category === filter
@@ -235,7 +298,7 @@ export default function MapView({ onViewFloorPlan }: Props) {
       {/* Sidebar */}
       <aside
         className="flex flex-col shrink-0 border-r overflow-hidden"
-        style={{ width: 300, background: theme.sidebar, borderColor: theme.border }}
+        style={{ width: 320, background: theme.sidebar, borderColor: theme.border }}
       >
         <div className="px-5 pt-6 pb-4" style={{ borderBottom: `1px solid ${theme.border}` }}>
           <div className="flex items-center justify-between gap-2 mb-1">
@@ -247,7 +310,7 @@ export default function MapView({ onViewFloorPlan }: Props) {
               title={`Switch to ${themeMode === 'dark' ? 'light' : 'dark'} mode`}
               className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[10px] font-semibold transition-all"
               style={{ background: theme.panel, color: theme.faint, border: `1px solid ${theme.border}` }}
-              onClick={() => setThemeMode(mode => mode === 'dark' ? 'light' : 'dark')}
+              onClick={() => onThemeModeChange(themeMode === 'dark' ? 'light' : 'dark')}
             >
               {themeMode === 'dark' ? (
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -299,7 +362,7 @@ export default function MapView({ onViewFloorPlan }: Props) {
         </div>
 
         {/* Location list */}
-        <div className="flex-1 overflow-y-auto py-2">
+        <div ref={locationListRef} className="flex-1 overflow-y-auto py-2">
           {filtered.length === 0 && (
             <p className="px-5 py-8 text-sm text-center" style={{ color: theme.faint }}>No locations found</p>
           )}
@@ -307,14 +370,18 @@ export default function MapView({ onViewFloorPlan }: Props) {
             const style = CAT_STYLE[loc.category]
             const isActive = selected?.id === loc.id
             return (
-              <div key={loc.id}>
+              <div key={loc.id} data-location-id={loc.id}>
                 <button
                   className="w-full text-left px-5 py-3.5 transition-all"
                   style={isActive
                     ? { background: themeMode === 'light' ? style.color + '14' : style.dim + '99', borderLeft: `3px solid ${style.color}` }
                     : { borderLeft: '3px solid transparent' }
                   }
-                  onClick={() => setSelected(isActive ? null : loc)}
+                  onClick={() => {
+                    setSelectedAnchor(null)
+                    onSelectLocation(loc)
+                  }}
+                  onDoubleClick={() => onViewFloorPlan(loc, loc.floors[0]?.id)}
                   onMouseEnter={() => setHovered(loc.id)}
                   onMouseLeave={() => setHovered(null)}
                 >
@@ -327,9 +394,10 @@ export default function MapView({ onViewFloorPlan }: Props) {
                     </span>
                   </div>
                   <span className="text-xs" style={{ color: theme.faint }}>{loc.building}</span>
+                </button>
 
-                  {isActive && (
-                    <div className="mt-3 slide-up">
+                {isActive && (
+                    <div className="slide-up mt-3 px-6 pb-4">
                       <p className="text-xs leading-relaxed mb-3" style={{ color: theme.muted }}>{loc.description}</p>
                       <div className="text-xs mb-3" style={{ color: theme.faint }}>
                         <span className="font-medium" style={{ color: theme.text }}>Hours</span>
@@ -361,7 +429,7 @@ export default function MapView({ onViewFloorPlan }: Props) {
                               >
                                 <span style={{ fontFamily: 'Outfit, sans-serif' }}>{floor.label}</span>
                                 <span style={{ color: style.color + 'aa', fontSize: 10 }}>
-                                  {svRooms}/{totalRooms} rooms ›
+                                  {totalRooms === 0 ? 'Plan not added ›' : `${svRooms}/${totalRooms} rooms ›`}
                                 </span>
                               </button>
                             )
@@ -369,15 +437,14 @@ export default function MapView({ onViewFloorPlan }: Props) {
                         </div>
                       </div>
                     </div>
-                  )}
-                </button>
+                )}
               </div>
             )
           })}
         </div>
 
         <div className="px-5 py-3 text-[10px]" style={{ borderTop: `1px solid ${theme.border}`, color: theme.subtle }}>
-          Scroll to zoom · Drag to pan · Hover 3 seconds for label · Click to explore
+          Scroll to zoom · Drag to pan · Hover or click a building to identify it
         </div>
       </aside>
 
@@ -392,6 +459,15 @@ export default function MapView({ onViewFloorPlan }: Props) {
           onMouseMove={onMouseMove}
           onMouseUp={onMouseUp}
           onMouseLeave={onMouseUp}
+          onClick={e => {
+            if ((e.target as SVGElement).closest('[data-building]')) return
+            if (didPanRef.current) {
+              didPanRef.current = false
+              return
+            }
+            setSelectedAnchor(null)
+            onSelectLocation(null)
+          }}
           onWheel={onWheel}
         >
           <defs>
@@ -401,6 +477,7 @@ export default function MapView({ onViewFloorPlan }: Props) {
           </defs>
           <rect x={-500} y={-500} width={VB_W + 1000} height={VB_H + 1000} fill={theme.map} />
 
+          <g transform={`rotate(${rotation} ${VB_W / 2} ${VB_H / 2})`}>
           {Array.from({ length: 20 }, (_, i) => (
             <g key={i}>
               <line x1={i * 50} y1={-500} x2={i * 50} y2={VB_H + 500} stroke={theme.grid} strokeWidth="1" />
@@ -419,14 +496,19 @@ export default function MapView({ onViewFloorPlan }: Props) {
               const inFilter = filteredIds.has(loc.id)
               const opacity = inFilter ? 1 : 0.18
               const labelWidth = Math.max(92, loc.short.length * 7.2 + 30)
-              const showLabel = isActive || visibleLabel === loc.id
+              const showLabel = isActive || isHovered
 
               return (
                 <g
                   key={loc.id}
                   data-building={loc.id}
                   style={{ cursor: 'pointer', opacity, transition: 'opacity 180ms ease' }}
-                  onClick={() => setSelected(isActive ? null : loc)}
+                  onClick={event => selectBuildingFromMap(event, loc)}
+                  onDoubleClick={event => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    onViewFloorPlan(loc, loc.floors[0]?.id)
+                  }}
                   onMouseEnter={() => startMapHover(loc.id)}
                   onMouseLeave={endMapHover}
                 >
@@ -453,56 +535,79 @@ export default function MapView({ onViewFloorPlan }: Props) {
                     />
                   ))}
 
+                  {isActive && selectedAnchor?.locationId === loc.id && (
+                    <line
+                      x1={geometry.labelX}
+                      y1={geometry.labelY - 43}
+                      x2={selectedAnchor.x}
+                      y2={selectedAnchor.y}
+                      stroke={style.color}
+                      strokeOpacity="0.7"
+                      strokeWidth="1.5"
+                      pointerEvents="none"
+                    />
+                  )}
+
                   {showLabel && (
-                    <g transform={`translate(${geometry.labelX} ${geometry.labelY})`} style={{ pointerEvents: 'none' }}>
-                      <animate attributeName="opacity" from="0" to="1" dur="0.18s" />
-                      <rect
-                        x={-labelWidth / 2}
-                        y="-23"
-                        width={labelWidth}
-                        height="46"
-                        rx="9"
-                        fill={theme.label}
-                        fillOpacity={themeMode === 'light' ? .96 : .94}
-                        stroke={style.color}
-                        strokeWidth="2"
-                        filter="url(#building-label-shadow)"
-                      />
-                      <circle cx={-labelWidth / 2 + 12} cy="-6" r="4" fill={style.color} />
-                      <text
-                        x={-labelWidth / 2 + 21}
-                        y="-2"
-                        fill={theme.labelText}
-                        fontSize="10.5"
-                        fontWeight="700"
-                        fontFamily="Outfit, sans-serif"
-                      >
-                        {loc.short}
-                      </text>
-                      <text
-                        x={-labelWidth / 2 + 12}
-                        y="14"
-                        fill={themeMode === 'light' ? theme.muted : style.color}
-                        fontSize="8"
-                        fontWeight="500"
-                        fontFamily="Inter, sans-serif"
-                      >
-                        {loc.floors.length} floor{loc.floors.length !== 1 ? 's' : ''} · Click for details
-                      </text>
+                    <g transform={`translate(${geometry.labelX} ${geometry.labelY - 58})`} style={{ pointerEvents: 'none' }}>
+                      <g transform={`rotate(${-rotation})`}>
+                        <animate attributeName="opacity" from="0" to="1" dur="0.18s" />
+                        <rect
+                          x={-labelWidth / 2}
+                          y="-23"
+                          width={labelWidth}
+                          height="38"
+                          rx="9"
+                          fill={theme.label}
+                          fillOpacity={themeMode === 'light' ? .96 : .94}
+                          stroke={style.color}
+                          strokeWidth="2"
+                          filter="url(#building-label-shadow)"
+                        />
+                        <circle cx={-labelWidth / 2 + 12} cy="-6" r="4" fill={style.color} />
+                        <text
+                          x={-labelWidth / 2 + 21}
+                          y="-2"
+                          fill={theme.labelText}
+                          fontSize="10.5"
+                          fontWeight="700"
+                          fontFamily="Outfit, sans-serif"
+                        >
+                          {loc.short}
+                        </text>
+                        <text
+                          x={-labelWidth / 2 + 12}
+                          y="9"
+                          fill={themeMode === 'light' ? theme.muted : style.color}
+                          fontSize="8"
+                          fontWeight="500"
+                          fontFamily="Inter, sans-serif"
+                        >
+                          {loc.floors.length} floor{loc.floors.length !== 1 ? 's' : ''}
+                        </text>
+                      </g>
                     </g>
                   )}
 
                   {isActive && (
                     <>
-                      <circle cx={geometry.labelX} cy={geometry.labelY + 26} r="4" fill={style.color} />
                       <circle
-                        cx={geometry.labelX}
-                        cy={geometry.labelY + 26}
+                        cx={selectedAnchor?.locationId === loc.id ? selectedAnchor.x : geometry.labelX}
+                        cy={selectedAnchor?.locationId === loc.id ? selectedAnchor.y : geometry.labelY}
+                        r="4"
+                        fill={style.color}
+                      />
+                      <circle
+                        cx={selectedAnchor?.locationId === loc.id ? selectedAnchor.x : geometry.labelX}
+                        cy={selectedAnchor?.locationId === loc.id ? selectedAnchor.y : geometry.labelY}
                         r="4"
                         fill="none"
                         stroke={style.color}
                         strokeWidth="1.5"
-                        style={{ animation: 'pulse-ring 1.4s infinite', transformOrigin: `${geometry.labelX}px ${geometry.labelY + 26}px` }}
+                        style={{
+                          animation: 'pulse-ring 1.4s infinite',
+                          transformOrigin: `${selectedAnchor?.locationId === loc.id ? selectedAnchor.x : geometry.labelX}px ${selectedAnchor?.locationId === loc.id ? selectedAnchor.y : geometry.labelY}px`,
+                        }}
                       />
                     </>
                   )}
@@ -510,33 +615,42 @@ export default function MapView({ onViewFloorPlan }: Props) {
               )
             })}
           </g>
-
-          {/* Compass */}
-          <g transform={`translate(${vb.x + vb.w - 70 * (vb.w / VB_W)}, ${vb.y + 60 * (vb.h / VB_H)}) scale(${vb.w / VB_W})`}>
-            <circle cx="0" cy="0" r="28" fill={theme.panel} stroke={theme.border} strokeWidth="1.5" />
-            {[
-              { label: 'N', x: 0, y: -18, color: '#4f9cf9' },
-              { label: 'S', x: 0, y: 22,  color: theme.faint },
-              { label: 'E', x: 20, y: 5,  color: theme.faint },
-              { label: 'W', x: -20, y: 5, color: theme.faint },
-            ].map(d => (
-              <text key={d.label} x={d.x} y={d.y} textAnchor="middle" fill={d.color}
-                fontSize="9" fontWeight="700" fontFamily="Outfit, sans-serif">
-                {d.label}
-              </text>
-            ))}
-            <polygon points="0,-12 3,0 0,-2 -3,0" fill="#4f9cf9" />
-            <polygon points="0,12 3,0 0,2 -3,0" fill={theme.border} />
-          </g>
-
-          {/* Scale bar */}
-          <g transform={`translate(${vb.x + 20 * (vb.w / VB_W)}, ${vb.y + vb.h - 30 * (vb.h / VB_H)}) scale(${vb.w / VB_W})`}>
-            <rect x="0" y="0" width="60" height="4" fill={theme.border} rx="2" />
-            <rect x="0" y="0" width="30" height="4" fill="#4f9cf9" rx="2" />
-            <text x="0" y="-4" fill={theme.subtle} fontSize="7" fontFamily="Inter, sans-serif">0</text>
-            <text x="55" y="-4" fill={theme.subtle} fontSize="7" fontFamily="Inter, sans-serif">100m</text>
           </g>
         </svg>
+
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-label="Rotate campus map"
+          aria-valuemin={-180}
+          aria-valuemax={180}
+          aria-valuenow={Math.round(rotation)}
+          aria-valuetext={`${Math.round(rotation)} degrees`}
+          title="Drag to rotate the map. Use arrow keys to rotate; Home resets north."
+          className="absolute right-5 top-5 flex h-[76px] w-[76px] cursor-grab touch-none flex-col items-center justify-center rounded-full border shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-[#4f9cf9] active:cursor-grabbing"
+          style={{ background: theme.panel, borderColor: theme.border, color: theme.faint }}
+          onPointerDown={startRotation}
+          onPointerMove={updateRotation}
+          onPointerUp={endRotation}
+          onPointerCancel={endRotation}
+          onKeyDown={rotateWithKeyboard}
+        >
+          <span className="absolute top-[6px] text-[9px] font-bold" style={{ color: '#4f9cf9' }}>N</span>
+          <span className="absolute bottom-[6px] text-[9px]">S</span>
+          <span className="absolute left-[8px] text-[9px]">W</span>
+          <span className="absolute right-[8px] text-[9px]">E</span>
+          <svg
+            width="34"
+            height="34"
+            viewBox="0 0 34 34"
+            aria-hidden="true"
+            style={{ transform: `rotate(${-rotation}deg)`, pointerEvents: 'none' }}
+          >
+            <circle cx="17" cy="17" r="14" fill="none" stroke={theme.border} strokeWidth="1.5" />
+            <path d="M17 5 22 18 17 15 12 18Z" fill="#4f9cf9" />
+            <path d="m17 29-5-13 5 3 5-3Z" fill={theme.faint} />
+          </svg>
+        </div>
 
         {/* Zoom controls */}
         <div className="absolute right-5 bottom-5 flex flex-col gap-1 rounded-lg overflow-hidden shadow-lg" style={{ border: `1px solid ${theme.border}` }}>

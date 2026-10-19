@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480">
+  <defs>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M50 0H0V50" fill="none" stroke="#0e1825" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="480" fill="#080d18"/>
+  <rect width="720" height="480" fill="url(#grid)"/>
+
+  <g fill="#0a1020" stroke="#273951" stroke-width="2">
+    <rect x="30" y="0" width="220" height="205"/>
+    <rect x="250" y="0" width="220" height="205"/>
+    <rect x="470" y="0" width="220" height="205"/>
+    <rect x="30" y="240" width="220" height="240"/>
+    <rect x="250" y="240" width="220" height="240"/>
+    <rect x="470" y="240" width="110" height="240"/>
+    <rect x="580" y="240" width="110" height="240"/>
+  </g>
+
+  <g fill="#0d1726" stroke="#1a2840" stroke-width="2">
+    <rect x="0" y="0" width="30" height="480"/>
+    <rect x="690" y="0" width="30" height="480"/>
+    <rect x="0" y="205" width="720" height="35"/>
+  </g>
+
+  <g fill="none" stroke="#24374d" stroke-width="2">
+    <path d="M6 45h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18"/>
+    <path d="M696 45h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18"/>
+    <path d="M30 205h660M30 240h660"/>
+  </g>
+
+  <g fill="#8aa8c8" font-family="Inter, Arial, sans-serif" text-anchor="middle">
+    <text x="140" y="96" font-size="15" font-weight="600">Main Lobby</text>
+    <text x="140" y="114" fill="#4a6080" font-size="9" letter-spacing="1">LOBBY</text>
+    <text x="360" y="96" font-size="15" font-weight="600">Open Stacks</text>
+    <text x="360" y="114" fill="#4a6080" font-size="9" letter-spacing="1">LIBRARY</text>
+    <text x="580" y="96" font-size="15" font-weight="600">Research Desk</text>
+    <text x="580" y="114" fill="#4a6080" font-size="9" letter-spacing="1">STAFF AREA</text>
+    <text x="140" y="346" font-size="15" font-weight="600">Café Corner</text>
+    <text x="140" y="364" fill="#4a6080" font-size="9" letter-spacing="1">DINING</text>
+    <text x="360" y="346" font-size="15" font-weight="600">Periodicals</text>
+    <text x="360" y="364" fill="#4a6080" font-size="9" letter-spacing="1">READING AREA</text>
+    <text x="525" y="346" font-size="12" font-weight="600">Print &amp; Copy</text>
+    <text x="635" y="346" font-size="12" font-weight="600">Restrooms</text>
+    <text x="360" y="228" fill="#4a6080" font-size="9" letter-spacing="2">CENTRAL CORRIDOR</text>
+  </g>
+
+  <g fill="#2a3e54" font-family="Inter, Arial, sans-serif" font-size="8" text-anchor="middle">
+    <text x="15" y="238" transform="rotate(-90 15 238)">STAIRS</text>
+    <text x="705" y="238" transform="rotate(-90 705 238)">STAIRS</text>
+  </g>
+</svg>
