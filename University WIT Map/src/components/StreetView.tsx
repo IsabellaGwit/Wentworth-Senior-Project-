@@ -1,230 +1,126 @@
-import { useState, useEffect, useCallback } from 'react'
-import { CAT_STYLE, TURN_LEFT, TURN_RIGHT, DIR_LABEL, type CampusLocation, type Floor, type Room, type Direction } from '../data/campus'
+import { useEffect, useState } from 'react'
+import { CAT_STYLE, type CampusLocation, type Floor, type Room } from '../data/campus'
+import PanoramaCanvas from './PanoramaCanvas'
 
 interface Props {
   building: CampusLocation
   floor: Floor
   room: Room
-  onBack: () => void  // returns to floor plan
+  onBack: () => void
 }
 
 export default function StreetView({ building, floor, room, onBack }: Props) {
-  const [dir, setDir] = useState<Direction>('N')
-  const [transitioning, setTransitioning] = useState(false)
-  const [frameKey, setFrameKey] = useState(0)
-
+  const [currentRoom, setCurrentRoom] = useState(room)
   const catStyle = CAT_STYLE[building.category]
+  const configuredHotspots = currentRoom.panoramaHotspots ?? []
+  const connectedHotspots = configuredHotspots.filter(hotspot =>
+    floor.rooms.some(candidate => candidate.id === hotspot.targetRoomId && candidate.panorama),
+  )
+  const unavailableLinks = configuredHotspots.length - connectedHotspots.length
 
-  const turn = useCallback((next: Direction) => {
-    if (transitioning) return
-    setTransitioning(true)
-    setTimeout(() => {
-      setDir(next)
-      setFrameKey(k => k + 1)
-      setTransitioning(false)
-    }, 220)
-  }, [transitioning])
-
-  const turnLeft  = useCallback(() => turn(TURN_LEFT[dir]),  [turn, dir])
-  const turnRight = useCallback(() => turn(TURN_RIGHT[dir]), [turn, dir])
+  useEffect(() => setCurrentRoom(room), [room.id])
 
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft'  || e.key === 'a') turnLeft()
-      if (e.key === 'ArrowRight' || e.key === 'd') turnRight()
-      if (e.key === 'Escape') onBack()
+    const handler = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onBack()
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [turnLeft, turnRight, onBack])
+  }, [onBack])
 
-  const photo = room.photos?.[dir] ?? room.photos?.N ?? ''
-  const DIRS: Direction[] = ['N', 'E', 'S', 'W']
+  const navigateToRoom = (roomId: string) => {
+    const target = floor.rooms.find(candidate => candidate.id === roomId)
+    if (target?.panorama) setCurrentRoom(target)
+  }
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden" style={{ background: '#000' }}>
-
-      {/* Background photo */}
-      <div
-        key={`${room.id}-${dir}-${frameKey}`}
-        className="absolute inset-0 street-enter"
-        style={{
-          backgroundImage: `url(${photo})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          opacity: transitioning ? 0 : 1,
-          transition: 'opacity 0.22s ease',
-        }}
+    <main className="relative h-screen w-screen overflow-hidden bg-black text-white">
+      <PanoramaCanvas
+        src={currentRoom.panorama ?? currentRoom.photos?.N}
+        projection={currentRoom.panorama ? 'dual-fisheye' : 'photo'}
+        hotspots={connectedHotspots}
+        onNavigate={navigateToRoom}
       />
 
-      {/* Overlays */}
-      <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(4,8,20,0.97) 0%, rgba(4,8,20,0.45) 32%, rgba(4,8,20,0.08) 58%, rgba(4,8,20,0.5) 100%)' }} />
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 25%, rgba(4,8,20,0.45) 100%)' }} />
-
-      {/* ── TOP BAR ── */}
-      <div className="absolute top-0 left-0 right-0 flex items-start justify-between px-6 pt-6 z-20">
-
-        {/* Breadcrumb navigation */}
-        <div className="flex flex-col gap-2">
-          <button
-            onClick={onBack}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium transition-all hover:opacity-80"
-            style={{ background: 'rgba(8,13,24,0.88)', color: '#a0b8d0', border: '1px solid #1e2d42', backdropFilter: 'blur(8px)' }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-              <path d="M19 12H5M12 5l-7 7 7 7" />
-            </svg>
-            Floor Plan
-          </button>
-
-          {/* Path: building → floor → room */}
-          <div className="flex items-center gap-1 text-[11px]" style={{ color: '#2a3a50' }}>
-            <span>{building.short}</span>
-            <span>›</span>
-            <span>{floor.label}</span>
-            <span>›</span>
-            <span style={{ color: catStyle.color }}>{room.name}</span>
-          </div>
-        </div>
-
-        {/* Compass */}
-        <div
-          className="flex flex-col items-center gap-2 p-3 rounded-xl"
-          style={{ background: 'rgba(6,9,15,0.9)', border: '1px solid #1a2840', backdropFilter: 'blur(10px)' }}
+      <div className="absolute left-5 top-5 z-20 flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={onBack}
+          className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/80 px-4 py-2 text-sm font-medium text-slate-100 shadow-lg backdrop-blur transition-colors hover:bg-slate-900"
         >
-          <div className="flex gap-1">
-            {DIRS.map(d => (
-              <button
-                key={d}
-                onClick={() => turn(d)}
-                disabled={transitioning}
-                className="w-8 h-8 rounded-lg text-xs font-bold transition-all disabled:opacity-40"
-                style={
-                  d === dir
-                    ? { background: catStyle.color, color: '#040810', fontFamily: 'Outfit, sans-serif' }
-                    : { background: '#111c2e', color: '#3a5070', border: '1px solid #1a2840', fontFamily: 'Outfit, sans-serif' }
-                }
-              >
-                {d}
-              </button>
-            ))}
-          </div>
-          <span className="text-[9px]" style={{ color: '#2a3a50' }}>Facing {DIR_LABEL[dir]}</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M19 12H5m7 7-7-7 7-7" />
+          </svg>
+          Floor Plan
+        </button>
+        <div className="rounded-full bg-slate-950/65 px-3 py-1.5 text-xs text-white/75 backdrop-blur">
+          {building.short} <span className="mx-1 text-white/40">›</span> {floor.label} <span className="mx-1 text-white/40">›</span> <span style={{ color: catStyle.color }}>{currentRoom.name}</span>
         </div>
       </div>
 
-      {/* ── MINI-MAP ── */}
-      <div
-        className="absolute z-20"
-        style={{
-          top: 24, left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(6,9,15,0.9)', border: '1px solid #1a2840',
-          borderRadius: 10, padding: '8px 10px', backdropFilter: 'blur(10px)',
-        }}
+      <section
+        aria-label={`${floor.label} room map`}
+        className="absolute right-5 top-5 z-20 w-56 rounded-xl border border-white/15 bg-slate-950/80 p-3 shadow-xl backdrop-blur-md"
       >
-        <svg width="130" height="90" viewBox="0 0 720 480">
-          <rect width="720" height="480" fill="#060810" rx="2" />
-          {floor.rooms.map(r => {
-            const isHere = r.id === room.id
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xs font-semibold text-white">{floor.label}</h2>
+            <p className="mt-0.5 text-[10px] text-white/50">Select a room with a panorama</p>
+          </div>
+          <span className="rounded-full px-2 py-0.5 text-[9px] font-semibold" style={{ background: catStyle.dim, color: catStyle.color }}>
+            MAP
+          </span>
+        </div>
+        <svg viewBox="0 0 720 480" className="w-full rounded-md bg-slate-900/80" role="group" aria-label="Clickable floor map">
+          {floor.rooms.map(floorRoom => {
+            const isHere = floorRoom.id === currentRoom.id
+            const available = Boolean(floorRoom.panorama)
             return (
-              <rect
-                key={r.id}
-                x={r.x} y={r.y} width={r.w} height={r.h}
-                rx="2"
-                fill={isHere ? catStyle.dim : '#0c1520'}
-                stroke={isHere ? catStyle.color : '#1a2840'}
-                strokeWidth={isHere ? 3 : 1}
-              />
+              <g
+                key={floorRoom.id}
+                role={available ? 'button' : undefined}
+                tabIndex={available ? 0 : undefined}
+                aria-label={available ? `Open ${floorRoom.name} panorama` : floorRoom.name}
+                onClick={available ? () => navigateToRoom(floorRoom.id) : undefined}
+                onKeyDown={available ? event => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    navigateToRoom(floorRoom.id)
+                  }
+                } : undefined}
+                style={{ cursor: available ? 'pointer' : 'default' }}
+              >
+                <rect
+                  x={floorRoom.x}
+                  y={floorRoom.y}
+                  width={floorRoom.w}
+                  height={floorRoom.h}
+                  fill={isHere ? catStyle.color : available ? `${catStyle.color}55` : '#1e293b'}
+                  stroke={isHere || available ? catStyle.color : '#475569'}
+                  strokeWidth={isHere ? 5 : 2}
+                />
+              </g>
             )
           })}
-          {/* You-are-here marker */}
-          <circle
-            cx={room.x + room.w / 2}
-            cy={room.y + room.h / 2}
-            r="10" fill={catStyle.color}
-          />
-          <text
-            x={room.x + room.w / 2}
-            y={room.y + room.h / 2 + 4}
-            textAnchor="middle" fill="#040810" fontSize="12" fontWeight="900"
-          >
-            ★
-          </text>
         </svg>
-        <p className="text-[9px] text-center mt-1" style={{ color: '#2a3a50' }}>
-          {room.name} · {floor.label}
+        <p className="mt-2 text-[10px] leading-relaxed text-white/55">
+          Click a highlighted room to move to its panorama.
         </p>
+      </section>
+
+      <div className="pointer-events-none absolute bottom-0 left-0 z-20 max-w-2xl px-6 pb-7 pt-16">
+        <h1 className="text-3xl font-black leading-tight" style={{ fontFamily: 'Outfit, sans-serif' }}>{currentRoom.name}</h1>
+        {currentRoom.description && <p className="mt-1 max-w-lg text-sm leading-relaxed text-white/70">{currentRoom.description}</p>}
+        {unavailableLinks > 0 ? (
+          <p role="alert" className="mt-3 text-xs text-amber-200">
+            {unavailableLinks} doorway link{unavailableLinks === 1 ? '' : 's'} point to a room without a 360° panorama.
+          </p>
+        ) : connectedHotspots.length === 0 ? (
+          <p className="mt-3 text-xs text-white/65">
+            No doorway links are configured for this panorama yet. Add a hotspot to this room to connect another viewpoint.
+          </p>
+        ) : null}
       </div>
-
-      {/* ── BOTTOM ── */}
-      <div className="absolute bottom-0 left-0 right-0 z-20 px-6 pb-8">
-
-        {/* Location info */}
-        <div className="mb-5">
-          <div className="flex items-center gap-2 mb-2">
-            <span
-              className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full"
-              style={{ background: catStyle.dim, color: catStyle.color, border: `1px solid ${catStyle.color}40` }}
-            >
-              {catStyle.label}
-            </span>
-            <span className="text-xs" style={{ color: '#3a5070' }}>{building.building} · {floor.label}</span>
-          </div>
-          <h2
-            className="text-4xl font-black leading-none mb-1"
-            style={{ fontFamily: 'Outfit, sans-serif', color: '#f0f6ff' }}
-          >
-            {room.name}
-          </h2>
-          {room.description && (
-            <p className="text-sm max-w-lg" style={{ color: '#6080a0', lineHeight: 1.5 }}>
-              {room.description}
-            </p>
-          )}
-        </div>
-
-        {/* Turn controls */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={turnLeft}
-            disabled={transitioning}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all hover:opacity-80 disabled:opacity-40"
-            style={{ background: 'rgba(10,16,30,0.9)', color: '#7090b0', border: '1px solid #1e2d42', backdropFilter: 'blur(8px)', fontFamily: 'Outfit, sans-serif' }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-            Turn Left
-          </button>
-
-          <button
-            onClick={turnRight}
-            disabled={transitioning}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all hover:opacity-80 disabled:opacity-40"
-            style={{ background: 'rgba(10,16,30,0.9)', color: '#7090b0', border: '1px solid #1e2d42', backdropFilter: 'blur(8px)', fontFamily: 'Outfit, sans-serif' }}
-          >
-            Turn Right
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-          </button>
-
-          <div className="flex-1" />
-
-          <span className="text-[10px]" style={{ color: '#2a3050' }}>A D · Esc</span>
-
-          <button
-            onClick={onBack}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all hover:opacity-80"
-            style={{ background: catStyle.dim, color: catStyle.color, border: `1px solid ${catStyle.color}50`, backdropFilter: 'blur(8px)', fontFamily: 'Outfit, sans-serif' }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
-            </svg>
-            Back to Floor Plan
-          </button>
-        </div>
-      </div>
-    </div>
+    </main>
   )
 }

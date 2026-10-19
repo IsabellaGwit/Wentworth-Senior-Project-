@@ -1,409 +1,403 @@
-import { useState } from 'react'
-import { CAT_STYLE, type CampusLocation, type Floor, type Room, type RoomType } from '../data/campus'
-
-// Color scheme per room type for the floor plan SVG
-const ROOM_COLOR: Record<RoomType, { fill: string; fillSV: string; stroke: string; strokeSV: string; label: string }> = {
-  lobby:     { fill: '#080f1e', fillSV: '#0d1c38', stroke: '#182840', strokeSV: '#2a4a80', label: 'Lobby' },
-  classroom: { fill: '#070c1a', fillSV: '#0a1630', stroke: '#161e34', strokeSV: '#1e3878', label: 'Classroom' },
-  lab:       { fill: '#050e0c', fillSV: '#071a16', stroke: '#101e1a', strokeSV: '#1a5040', label: 'Lab' },
-  dining:    { fill: '#100800', fillSV: '#1e1000', stroke: '#201408', strokeSV: '#683010', label: 'Dining' },
-  study:     { fill: '#060810', fillSV: '#0a0e22', stroke: '#121628', strokeSV: '#1a2870', label: 'Study' },
-  office:    { fill: '#060608', fillSV: '#0c0c14', stroke: '#141418', strokeSV: '#2a2050', label: 'Office' },
-  hallway:   { fill: '#09101a', fillSV: '#09101a', stroke: '#111820', strokeSV: '#111820', label: 'Hallway' },
-  bathroom:  { fill: '#050608', fillSV: '#050608', stroke: '#0c0e12', strokeSV: '#0c0e12', label: 'Restroom' },
-  stairwell: { fill: '#040506', fillSV: '#040506', stroke: '#080a0c', strokeSV: '#080a0c', label: 'Stairwell' },
-  lounge:    { fill: '#070810', fillSV: '#0c0e20', stroke: '#141628', strokeSV: '#203060', label: 'Lounge' },
-  storage:   { fill: '#040506', fillSV: '#040506', stroke: '#080a0c', strokeSV: '#080a0c', label: 'Storage' },
-  pool:      { fill: '#050e12', fillSV: '#081822', stroke: '#0e2028', strokeSV: '#155070', label: 'Pool' },
-  arena:     { fill: '#080b10', fillSV: '#0e1220', stroke: '#141822', strokeSV: '#203060', label: 'Arena' },
-}
+import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react'
+import willsonGroundFloorPlanLight from '../assets/floor-plans/willson-hall/ground-floor-light.svg'
+import willsonGroundFloorPlanDark from '../assets/floor-plans/willson-hall/ground-floor-dark.svg'
+import DobbsThirdFloorLight from '../assets/floor-plans/dobbs-hall/third-floor-light.svg'
+import DobbsThirdFloorDark from '../assets/floor-plans/dobbs-hall/third-floor-dark.svg'
+import type { ThemeMode } from './MapView'
+import { CAT_STYLE, type CampusLocation, type Floor, type Room } from '../data/campus'
 
 interface Props {
   location: CampusLocation
   initialFloorId?: string
+  themeMode: ThemeMode
   onEnterRoom: (room: Room, floor: Floor) => void
+  onFloorChange: (floor: Floor) => void
   onBack: () => void
 }
 
-export default function FloorPlan({ location, initialFloorId, onEnterRoom, onBack }: Props) {
+const INTERACTIVE_ROOM_TYPES: readonly Room['type'][] = [
+  'lobby', 'classroom', 'lab', 'dining', 'study', 'office', 'bathroom', 'lounge', 'storage', 'pool', 'arena',
+]
+const MAP_WIDTH = 720
+const MAP_HEIGHT = 480
+const FLOOR_THEMES = {
+  dark: {
+    app: '#080d18',
+    sidebar: '#0a1020',
+    border: '#1a2840',
+    panel: '#111c2e',
+    panelSoft: '#0f1929',
+    title: '#e8f0ff',
+    text: '#8aa8c8',
+    muted: '#6080a0',
+    faint: '#4a6080',
+    subtle: '#2a3e54',
+    map: '#080d18',
+    grid: '#0e1825',
+  },
+  light: {
+    app: '#e7eeee',
+    sidebar: '#f8fbfb',
+    border: '#d3dfe2',
+    panel: '#ffffff',
+    panelSoft: '#eef4f5',
+    title: '#142b3c',
+    text: '#38556b',
+    muted: '#617b8d',
+    faint: '#758b9a',
+    subtle: '#93a4ae',
+    map: '#eef3f2',
+    grid: '#dce6e5',
+  },
+} as const
+
+function getFloorPlan(locationId: string, floorId: string, themeMode: ThemeMode) {
+  if (locationId === 'library' && floorId === 'lib-g') {
+    return themeMode === 'dark' ? willsonGroundFloorPlanDark : willsonGroundFloorPlanLight
+  }
+  if (locationId === 'dobbs-hall' && floorId === 'dobbs-3') {
+    return themeMode === 'dark' ? DobbsThirdFloorDark : DobbsThirdFloorLight
+  }
+  return null
+}
+
+export default function FloorPlan({ location, initialFloorId, themeMode, onEnterRoom, onFloorChange, onBack }: Props) {
   const { floors, category } = location
   const catStyle = CAT_STYLE[category]
-
-  const [activeFloorId, setActiveFloorId] = useState(initialFloorId ?? floors[0].id)
-  const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const theme = FLOOR_THEMES[themeMode]
+  const [activeFloorId, setActiveFloorId] = useState(
+    () => (floors.find(floor => floor.id === initialFloorId) ?? floors[0]).id,
+  )
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null)
+  const [hoveredRoomId, setHoveredRoomId] = useState<string | null>(null)
+  const [viewBox, setViewBox] = useState({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
+  const [drag, setDrag] = useState<{ pointerId: number; x: number; y: number; originX: number; originY: number } | null>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
 
-  const activeFloor = floors.find(f => f.id === activeFloorId) ?? floors[0]
+  useEffect(() => {
+    if (initialFloorId && floors.some(floor => floor.id === initialFloorId)) {
+      setActiveFloorId(initialFloorId)
+      setSelectedRoom(null)
+      setViewBox({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
+    }
+  }, [floors, initialFloorId])
 
-  const selectRoom = (room: Room) => {
-    if (room.type === 'stairwell' || room.type === 'hallway') return
-    setSelectedRoom(prev => prev?.id === room.id ? null : room)
+  const activeFloorIndex = floors.findIndex(floor => floor.id === activeFloorId)
+  const activeFloor = floors[activeFloorIndex] ?? floors[0]
+  const floorPlan = getFloorPlan(location.id, activeFloor.id, themeMode)
+  const interactiveRooms = activeFloor.rooms.filter(room => INTERACTIVE_ROOM_TYPES.includes(room.type))
+  const selectedImage = selectedRoom?.photos?.N ?? location.photos.N
+
+  const changeFloor = (floor: Floor) => {
+    setActiveFloorId(floor.id)
+    setSelectedRoom(null)
+    setHoveredRoomId(null)
+    setViewBox({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
+    onFloorChange(floor)
   }
 
-  const svCount = activeFloor.rooms.filter(r => r.hasStreetView).length
-  const totalCount = activeFloor.rooms.filter(r => r.type !== 'stairwell' && r.type !== 'hallway').length
+  const startPan = (event: PointerEvent<SVGSVGElement>) => {
+    if ((event.target as SVGElement).closest('[data-room-id]')) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    setDrag({
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      originX: viewBox.x,
+      originY: viewBox.y,
+    })
+  }
+
+  const movePan = (event: PointerEvent<SVGSVGElement>) => {
+    if (!drag || drag.pointerId !== event.pointerId) return
+    const rect = svgRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const scale = viewBox.w / rect.width
+    setViewBox(current => ({
+      ...current,
+      x: drag.originX - (event.clientX - drag.x) * scale,
+      y: drag.originY - (event.clientY - drag.y) * scale,
+    }))
+  }
+
+  const zoomMap = (event: WheelEvent<SVGSVGElement>) => {
+    event.preventDefault()
+    const rect = svgRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const factor = event.deltaY > 0 ? 1.12 : 0.89
+    const mx = (event.clientX - rect.left) / rect.width
+    const my = (event.clientY - rect.top) / rect.height
+    setViewBox(current => {
+      const width = Math.max(300, Math.min(MAP_WIDTH, current.w * factor))
+      const height = width * MAP_HEIGHT / MAP_WIDTH
+      return {
+        x: current.x + (current.w - width) * mx,
+        y: current.y + (current.h - height) * my,
+        w: width,
+        h: height,
+      }
+    })
+  }
+
+  const zoomBy = (factor: number) => {
+    setViewBox(current => {
+      const width = Math.max(300, Math.min(MAP_WIDTH, current.w * factor))
+      const height = width * MAP_HEIGHT / MAP_WIDTH
+      return {
+        x: current.x + (current.w - width) / 2,
+        y: current.y + (current.h - height) / 2,
+        w: width,
+        h: height,
+      }
+    })
+  }
 
   return (
-    <div
-      className="flex flex-col h-screen w-screen overflow-hidden"
-      style={{ background: '#06090f', fontFamily: 'Inter, sans-serif' }}
-    >
-      {/* ── Header ── */}
-      <header
-        className="flex items-center gap-4 px-6 py-4 shrink-0"
-        style={{ background: '#080d18', borderBottom: '1px solid #1a2840' }}
+    <div className="flex h-screen w-screen overflow-hidden" style={{ background: theme.app, fontFamily: 'Inter, sans-serif' }}>
+      <aside
+        className="flex shrink-0 flex-col overflow-hidden border-r"
+        style={{ width: 320, background: theme.sidebar, borderColor: theme.border }}
       >
-        <button
-          onClick={onBack}
-          className="flex items-center gap-1.5 text-sm transition-opacity hover:opacity-70"
-          style={{ color: '#4a6080' }}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-            <path d="M19 12H5M12 5l-7 7 7 7" />
-          </svg>
-          Campus Map
-        </button>
-
-        <div className="w-px h-5" style={{ background: '#1e2d42' }} />
-
-        <div>
-          <div className="flex items-center gap-2">
-            <span
-              className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-              style={{ background: catStyle.dim, color: catStyle.color, border: `1px solid ${catStyle.color}40` }}
-            >
-              {catStyle.label}
-            </span>
-            <span className="text-xs" style={{ color: '#2a3e54' }}>{location.building}</span>
-          </div>
-          <h1
-            className="text-xl font-black leading-tight"
-            style={{ fontFamily: 'Outfit, sans-serif', color: '#e8f0ff' }}
+        <div className="shrink-0 border-b px-6 pb-4 pt-6" style={{ borderColor: theme.border }}>
+          <button
+            type="button"
+            onClick={onBack}
+            className="mb-5 flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors"
+            style={{ color: theme.text }}
           >
-            {location.name}
-          </h1>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M19 12H5m7 7-7-7 7-7" />
+            </svg>
+            Campus Map
+          </button>
+          <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#4f9cf9' }}>Wentworth</span>
+          <h1 className="mt-2 text-2xl font-black leading-tight" style={{ color: theme.title, fontFamily: 'Outfit, sans-serif' }}>{location.name}</h1>
+          <div className="mt-2 flex items-center gap-2">
+            <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ color: catStyle.color, background: `${catStyle.color}18` }}>{catStyle.label}</span>
+            <span className="text-xs" style={{ color: theme.faint }}>{location.building}</span>
+          </div>
         </div>
 
-        {/* Floor tabs */}
-        <div className="ml-auto flex items-center gap-1.5">
-          {floors.map(f => {
-            const active = f.id === activeFloorId
-            return (
+        {selectedRoom ? (
+          <div className="flex-1 overflow-y-auto">
+            <div className="relative aspect-[16/9] overflow-hidden" style={{ background: theme.panel }}>
+              <img src={selectedImage} alt={`${selectedRoom.name} interior`} className="h-full w-full object-cover" />
               <button
-                key={f.id}
-                onClick={() => { setActiveFloorId(f.id); setSelectedRoom(null) }}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
-                style={
-                  active
-                    ? { background: catStyle.dim, color: catStyle.color, border: `1px solid ${catStyle.color}50` }
-                    : { background: '#0e1624', color: '#3a5070', border: '1px solid #1a2840' }
-                }
+                type="button"
+                onClick={() => setSelectedRoom(null)}
+                aria-label="Close room details"
+                className="absolute right-3 top-3 rounded-full border p-2 transition-colors"
+                style={{ background: theme.panel, borderColor: theme.border, color: theme.text }}
               >
-                {f.label}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="m18 6-12 12M6 6l12 12" />
+                </svg>
               </button>
-            )
-          })}
-        </div>
-      </header>
-
-      {/* ── Main content ── */}
-      <div className="flex flex-1 overflow-hidden">
-
-        {/* Floor plan SVG */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 relative p-6">
-            {/* Legend */}
-            <div className="absolute top-6 left-6 z-10 flex items-center gap-4">
-              <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full" style={{ background: catStyle.color }} />
-                <span className="text-[10px]" style={{ color: '#4a6080' }}>Street view available</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rounded" style={{ border: '1.5px dashed #2a3a50', background: 'transparent' }} />
-                <span className="text-[10px]" style={{ color: '#2a3a50' }}>No street view</span>
-              </div>
-              <span className="text-[10px]" style={{ color: '#2a3a50' }}>
-                {svCount} of {totalCount} rooms available
-              </span>
             </div>
+            <div className="p-6">
+              <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: catStyle.color }}>
+                {activeFloor.label} · {selectedRoom.type}
+              </span>
+              <h2 className="mt-1 text-lg font-bold" style={{ color: theme.title, fontFamily: 'Outfit, sans-serif' }}>{selectedRoom.name}</h2>
+              <p className="mt-2 text-xs" style={{ color: theme.faint }}>{location.name}</p>
+              <p className="mt-4 text-xs leading-relaxed" style={{ color: theme.muted }}>
+                {selectedRoom.description ?? 'Room information will be added here.'}
+              </p>
+              {selectedRoom.hasStreetView && (
+                <button
+                  type="button"
+                  onClick={() => onEnterRoom(selectedRoom, activeFloor)}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-semibold transition-opacity hover:opacity-90"
+                  style={{ background: catStyle.color, color: '#07111f', fontFamily: 'Outfit, sans-serif' }}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" /><path d="M12 8v4l3 3" />
+                  </svg>
+                  Open panorama
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 overflow-y-auto">
+            <div className="border-b px-6 py-4" style={{ borderColor: theme.border }}>
+              <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: theme.subtle }}>About this building</p>
+              <p className="mt-2 text-xs leading-relaxed" style={{ color: theme.muted }}>{location.description}</p>
+            </div>
+            <div className="px-6 py-4">
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider" style={{ color: theme.subtle }}>
+                Rooms · {activeFloor.label}
+              </p>
+              {interactiveRooms.length > 0 ? (
+                <div className="flex flex-col">
+                  {interactiveRooms.map(room => (
+                    <button
+                      key={room.id}
+                      type="button"
+                      onClick={() => setSelectedRoom(room)}
+                      className="flex items-center justify-between border-b py-2.5 text-left text-xs transition-colors"
+                      style={{ borderColor: theme.border, color: theme.text }}
+                    >
+                      <span>{room.name}</span>
+                      {room.hasStreetView && <span style={{ color: catStyle.color }}>●</span>}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs leading-relaxed" style={{ color: theme.faint }}>
+                  No floor plan or room information has been added for this floor yet.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
 
-            <svg
-              className="w-full h-full"
-              viewBox="0 0 720 480"
-              style={{ overflow: 'visible' }}
-            >
-              {/* Background */}
-              <rect x="0" y="0" width="720" height="480" fill="#070b14" rx="2" />
+        <div className="shrink-0 border-t px-6 py-3 text-[10px]" style={{ borderColor: theme.border, color: theme.subtle }}>
+          {selectedRoom ? 'Select another room on the plan' : 'Select a room on the plan for details'}
+        </div>
+      </aside>
 
-              {/* Building outline */}
-              <rect x="0" y="0" width="720" height="480" fill="none"
-                stroke={catStyle.color + '30'} strokeWidth="2" rx="2" />
-
-              {activeFloor.rooms.map(room => {
-                const isSV = room.hasStreetView
-                const isInteractive = room.type !== 'stairwell' && room.type !== 'hallway'
-                const isHovered = hoveredId === room.id && isInteractive
+      <main className="relative min-w-0 flex-1 overflow-hidden" style={{ background: theme.map }}>
+        <svg
+          ref={svgRef}
+          viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`}
+          role="group"
+          aria-label={`${location.name} ${activeFloor.label} floor plan`}
+          className="h-full w-full"
+          style={{ cursor: drag ? 'grabbing' : 'grab', touchAction: 'none', userSelect: 'none' }}
+          onPointerDown={startPan}
+          onPointerMove={movePan}
+          onPointerUp={event => {
+            if (drag?.pointerId === event.pointerId) setDrag(null)
+          }}
+          onPointerCancel={() => setDrag(null)}
+          onWheel={zoomMap}
+        >
+          <rect x="-1000" y="-1000" width="2720" height="2480" fill={theme.map} />
+          <defs>
+            <pattern id="floor-grid" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M 50 0 L 0 0 0 50" fill="none" stroke={theme.grid} strokeWidth="1" />
+            </pattern>
+          </defs>
+          <rect x="-1000" y="-1000" width="2720" height="2480" fill="url(#floor-grid)" />
+          {floorPlan ? (
+            <>
+              <image href={floorPlan} x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} />
+              {interactiveRooms.map(room => {
                 const isSelected = selectedRoom?.id === room.id
-                const scheme = ROOM_COLOR[room.type]
-
+                const isHovered = hoveredRoomId === room.id
                 return (
                   <g
                     key={room.id}
-                    onClick={() => selectRoom(room)}
-                    onMouseEnter={() => isInteractive && setHoveredId(room.id)}
-                    onMouseLeave={() => setHoveredId(null)}
-                    style={{ cursor: isInteractive ? 'pointer' : 'default' }}
-                  >
-                    {/* Room fill */}
-                    <rect
-                      x={room.x} y={room.y} width={room.w} height={room.h}
-                      fill={isSV ? scheme.fillSV : scheme.fill}
-                      stroke={
-                        isSelected ? catStyle.color :
-                        isHovered  ? (isSV ? catStyle.color + '80' : '#2a3a50') :
-                        isSV       ? scheme.strokeSV :
-                        scheme.stroke
+                    data-room-id={room.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${room.name}${room.hasStreetView ? ', panorama available' : ''}`}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedRoom(current => current?.id === room.id ? null : room)}
+                    onKeyDown={event => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        setSelectedRoom(current => current?.id === room.id ? null : room)
                       }
-                      strokeWidth={isSelected ? 2 : isHovered ? 1.5 : 1}
-                      strokeDasharray={isSV ? '' : '5 4'}
-                      opacity={room.type === 'stairwell' ? 0.5 : 1}
-                      rx="2"
-                      style={{ transition: 'fill 0.15s, stroke 0.15s' }}
+                    }}
+                    onMouseEnter={() => setHoveredRoomId(room.id)}
+                    onMouseLeave={() => setHoveredRoomId(null)}
+                    style={{ cursor: 'pointer', outline: 'none' }}
+                  >
+                    <rect
+                      x={room.x}
+                      y={room.y}
+                      width={room.w}
+                      height={room.h}
+                      fill={isSelected ? `${catStyle.color}30` : isHovered ? `${catStyle.color}18` : 'transparent'}
+                      stroke={isSelected ? catStyle.color : isHovered ? `${catStyle.color}bb` : 'transparent'}
+                      strokeWidth={isSelected ? 3 : 2}
+                      vectorEffect="non-scaling-stroke"
                     />
-
-                    {/* Hover / selected glow overlay */}
-                    {(isHovered || isSelected) && isInteractive && (
-                      <rect
-                        x={room.x} y={room.y} width={room.w} height={room.h}
-                        fill={isSelected ? catStyle.color + '12' : catStyle.color + '08'}
-                        rx="2"
-                      />
-                    )}
-
-                    {/* SV availability indicator dot (top-right corner) */}
-                    {isSV && isInteractive && (
+                    {room.hasStreetView && (
                       <circle
-                        cx={room.x + room.w - 8}
-                        cy={room.y + 8}
-                        r="4"
+                        cx={room.x + room.w - 14}
+                        cy={room.y + 14}
+                        r="5"
                         fill={catStyle.color}
-                        opacity={0.85}
+                        stroke={theme.map}
+                        strokeWidth="2"
+                        vectorEffect="non-scaling-stroke"
+                        pointerEvents="none"
                       />
-                    )}
-
-                    {/* Room label */}
-                    {isInteractive && room.w > 40 && room.h > 30 && (
-                      <>
-                        <text
-                          x={room.x + room.w / 2}
-                          y={room.y + room.h / 2 - (room.h > 80 ? 8 : 0)}
-                          textAnchor="middle"
-                          dominantBaseline="middle"
-                          fill={
-                            isSelected ? '#e8f0ff' :
-                            isSV       ? '#607090' :
-                            '#2a3548'
-                          }
-                          fontSize={room.w < 120 ? 9 : 11}
-                          fontWeight="600"
-                          fontFamily="Outfit, sans-serif"
-                          style={{ pointerEvents: 'none', userSelect: 'none' }}
-                        >
-                          {room.name}
-                        </text>
-                        {isSV && room.h > 80 && (
-                          <text
-                            x={room.x + room.w / 2}
-                            y={room.y + room.h / 2 + 10}
-                            textAnchor="middle"
-                            dominantBaseline="middle"
-                            fill={catStyle.color + '70'}
-                            fontSize={8}
-                            fontFamily="Inter, sans-serif"
-                            style={{ pointerEvents: 'none', userSelect: 'none' }}
-                          >
-                            {ROOM_COLOR[room.type].label}
-                          </text>
-                        )}
-                      </>
-                    )}
-
-                    {/* Stairwell icon */}
-                    {room.type === 'stairwell' && (
-                      <text
-                        x={room.x + room.w / 2}
-                        y={room.y + room.h / 2}
-                        textAnchor="middle" dominantBaseline="middle"
-                        fill="#1e2d42" fontSize="9"
-                        style={{ pointerEvents: 'none', userSelect: 'none' }}
-                      >
-                        ↕
-                      </text>
                     )}
                   </g>
                 )
               })}
-
-              {/* Compass indicator */}
-              <g transform="translate(694, 455)">
-                <circle cx="0" cy="0" r="16" fill="#070b14" stroke="#1a2840" strokeWidth="1" />
-                <text x="0" y="-8"  textAnchor="middle" fill="#4f9cf9" fontSize="7" fontWeight="800" fontFamily="Outfit">N</text>
-                <text x="0" y="12"  textAnchor="middle" fill="#1e2d42" fontSize="7" fontFamily="Outfit">S</text>
-                <text x="9" y="3"  textAnchor="middle" fill="#1e2d42" fontSize="7" fontFamily="Outfit">E</text>
-                <text x="-9" y="3" textAnchor="middle" fill="#1e2d42" fontSize="7" fontFamily="Outfit">W</text>
-              </g>
-            </svg>
-          </div>
-
-          {/* Click hint when nothing selected */}
-          {!selectedRoom && (
-            <div className="shrink-0 pb-4 text-center">
-              <span className="text-xs" style={{ color: '#2a3a50' }}>
-                Click a room to see details · Rooms with a{' '}
-                <span style={{ color: catStyle.color }}>●</span>{' '}
-                dot have street view
-              </span>
-            </div>
+            </>
+          ) : (
+            <g>
+              <rect x="120" y="130" width="480" height="220" rx="12" fill={theme.sidebar} stroke={theme.border} />
+              <text x="360" y="218" textAnchor="middle" fill={theme.faint} fontSize="13" fontFamily="Inter, sans-serif">Floor plan not added yet</text>
+              <text x="360" y="244" textAnchor="middle" fill={theme.subtle} fontSize="10" fontFamily="Inter, sans-serif">{location.name} · {activeFloor.label}</text>
+            </g>
           )}
+        </svg>
+
+        <div className="pointer-events-none absolute left-5 top-5 rounded-lg border px-3 py-2" style={{ background: theme.sidebar, borderColor: theme.border }}>
+          <p className="text-xs font-semibold" style={{ color: theme.title, fontFamily: 'Outfit, sans-serif' }}>{activeFloor.label}</p>
+          <p className="mt-0.5 text-[10px]" style={{ color: theme.faint }}>
+            {floorPlan ? `${location.short} · Select a room` : `${location.short} · Plan not added`}
+          </p>
         </div>
 
-        {/* ── Right panel: room details ── */}
-        {selectedRoom && (
-          <aside
-            className="shrink-0 flex flex-col overflow-y-auto"
-            style={{
-              width: 320,
-              background: '#080d18',
-              borderLeft: '1px solid #1a2840',
-            }}
-          >
-            {/* Panel header */}
-            <div
-              className="px-5 pt-5 pb-4 flex items-start justify-between"
-              style={{ borderBottom: `1px solid ${selectedRoom.hasStreetView ? catStyle.color + '30' : '#1a2840'}` }}
-            >
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span
-                    className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                    style={
-                      selectedRoom.hasStreetView
-                        ? { background: catStyle.dim, color: catStyle.color, border: `1px solid ${catStyle.color}50` }
-                        : { background: '#101820', color: '#2a3a50', border: '1px dashed #1a2840' }
-                    }
-                  >
-                    {selectedRoom.hasStreetView ? `${ROOM_COLOR[selectedRoom.type].label} · Street View` : ROOM_COLOR[selectedRoom.type].label}
-                  </span>
-                </div>
-                <h2
-                  className="text-lg font-black"
-                  style={{ fontFamily: 'Outfit, sans-serif', color: '#e2eaf5' }}
-                >
-                  {selectedRoom.name}
-                </h2>
-                <p className="text-xs mt-0.5" style={{ color: '#2a3a50' }}>
-                  {location.name} · {activeFloor.label}
-                </p>
-              </div>
+        <div
+          role="group"
+          aria-label="Floor picker"
+          className="absolute right-4 top-1/2 w-[190px] -translate-y-1/2 rounded-xl border p-2 shadow-xl sm:right-6"
+          style={{ background: theme.sidebar, borderColor: theme.border, backdropFilter: 'blur(10px)' }}
+        >
+          <div className="mb-1 px-1">
+            <span className="text-[9px] font-semibold uppercase tracking-wider" style={{ color: theme.subtle }}>Floors</span>
+          </div>
+          {floors.map((floor, index) => {
+            const isActive = floor.id === activeFloor.id
+            return (
               <button
-                onClick={() => setSelectedRoom(null)}
-                className="mt-0.5 p-1 rounded transition-opacity hover:opacity-60"
-                style={{ color: '#2a3a50' }}
+                key={floor.id}
+                type="button"
+                onClick={() => changeFloor(floor)}
+                aria-current={isActive ? 'true' : undefined}
+                className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors"
+                style={{ background: isActive ? `${catStyle.color}1f` : 'transparent', color: isActive ? theme.title : theme.faint }}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-bold" style={{ background: isActive ? catStyle.color : theme.panel, color: isActive ? '#07111f' : theme.muted }}>{index + 1}</span>
+                <span className="min-w-0 flex-1 truncate text-[11px] font-medium">{floor.label}</span>
+                {isActive && <span className="text-[10px]" style={{ color: catStyle.color }}>●</span>}
               </button>
-            </div>
+            )
+          })}
+        </div>
 
-            {/* Description */}
-            <div className="px-5 py-4 flex-1">
-              {selectedRoom.description ? (
-                <p className="text-sm leading-relaxed mb-5" style={{ color: '#6080a0' }}>
-                  {selectedRoom.description}
-                </p>
-              ) : (
-                <p className="text-sm mb-5" style={{ color: '#2a3a50' }}>
-                  No additional information available for this room.
-                </p>
-              )}
+        <div className="absolute bottom-5 right-5 flex flex-col gap-1 overflow-hidden rounded-lg border shadow-lg" style={{ borderColor: theme.border }}>
+          {[{ label: '+', factor: 0.8, title: 'Zoom in' }, { label: '−', factor: 1.25, title: 'Zoom out' }, { label: '⌂', factor: 0, title: 'Reset view' }].map(button => (
+            <button
+              key={button.label}
+              type="button"
+              title={button.title}
+              aria-label={button.title}
+              className="flex h-9 w-9 items-center justify-center text-base font-semibold transition-colors hover:text-[#4f9cf9]"
+              style={{ background: theme.panel, color: theme.text }}
+              onClick={() => {
+                if (button.factor === 0) setViewBox({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
+                else zoomBy(button.factor)
+              }}
+            >
+              {button.label}
+            </button>
+          ))}
+        </div>
 
-              {/* Dimensions hint */}
-              <div
-                className="flex items-center gap-2 px-3 py-2 rounded-lg mb-5 text-xs"
-                style={{ background: '#0a1020', border: '1px solid #1a2840', color: '#3a5070' }}
-              >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
-                </svg>
-                {selectedRoom.w} × {selectedRoom.h} units · {activeFloor.label}
-              </div>
-
-              {/* Street view CTA */}
-              {selectedRoom.hasStreetView ? (
-                <button
-                  className="w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-98"
-                  style={{
-                    background: catStyle.color,
-                    color: '#040810',
-                    fontFamily: 'Outfit, sans-serif',
-                    boxShadow: `0 0 20px ${catStyle.color}30`,
-                  }}
-                  onClick={() => onEnterRoom(selectedRoom, activeFloor)}
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M12 8v4l3 3"/>
-                  </svg>
-                  Enter Street View
-                </button>
-              ) : (
-                <div
-                  className="w-full py-3 rounded-xl text-sm text-center"
-                  style={{ background: '#0a1020', border: '1px dashed #1a2840', color: '#2a3a50' }}
-                >
-                  <div className="flex items-center justify-center gap-2 mb-1">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                      <circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/>
-                    </svg>
-                    <span>No street view for this room</span>
-                  </div>
-                  <span className="text-[10px]">Coverage may be added in future updates</span>
-                </div>
-              )}
-            </div>
-
-            {/* Other rooms on this floor with street view */}
-            {(() => {
-              const others = activeFloor.rooms.filter(
-                r => r.hasStreetView && r.id !== selectedRoom.id &&
-                     r.type !== 'stairwell' && r.type !== 'hallway'
-              )
-              if (others.length === 0) return null
-              return (
-                <div className="px-5 pb-5" style={{ borderTop: '1px solid #1a2840' }}>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider mt-4 mb-2" style={{ color: '#2a3a50' }}>
-                    Other rooms with street view
-                  </p>
-                  <div className="flex flex-col gap-1">
-                    {others.map(r => (
-                      <button
-                        key={r.id}
-                        className="text-left px-3 py-2 rounded-lg text-xs transition-all hover:opacity-80"
-                        style={{ background: '#0a1020', color: '#4a6a8a', border: '1px solid #1a2840' }}
-                        onClick={() => setSelectedRoom(r)}
-                      >
-                        <span style={{ color: catStyle.color, marginRight: 6 }}>●</span>
-                        {r.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )
-            })()}
-          </aside>
-        )}
-      </div>
+        <div className="pointer-events-none absolute bottom-5 left-5 rounded-lg px-3 py-2 text-[10px]" style={{ background: theme.sidebar, color: theme.subtle }}>
+          Drag to move · Scroll to zoom
+        </div>
+      </main>
     </div>
   )
 }
