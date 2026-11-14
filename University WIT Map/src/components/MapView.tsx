@@ -1,11 +1,38 @@
 import { useRef, useState, useCallback, useEffect, type KeyboardEvent, type PointerEvent } from 'react'
 import wentworthCampus from '../assets/wentworth-campus.svg'
 import wentworthCampusLight from '../assets/wentworth-campus-light.svg'
+import enterIcon from '../assets/Enter.svg'
 import { CAMPUS, CAT_STYLE, type CampusLocation, type Category } from '../data/campus'
+import SidePanelToggle from './SidePanelToggle'
 
 const VB_W = 850
 const VB_H = 620
+const MIN_VIEWBOX_WIDTH = 120
+const ENTRANCE_ZOOM_THRESHOLD = 600
 const normalizeRotation = (degrees: number) => ((degrees % 360) + 540) % 360 - 180
+
+const ENTRANCE_MARKERS = [
+  { buildingId: 'willson-hall', label: 'Willson Hall entrance', x: 284.0, y: 264.0, size: 12, rotation: -155 },
+  { buildingId: 'kingman-hall', label: 'Kingsman Hall entrance', x: 238.3, y: 281.7, size: 12, rotation: 25 },
+  { buildingId: 'kingman-hall', label: 'Kingsman 2', x: 285.0, y: 233.8, size: 12, rotation: -60 },
+  { buildingId: 'rubenstein', label: 'Rubenstein 1', x: 296.1, y: 228.2, size: 12, rotation: 25 },
+  { buildingId: 'rubenstein', label: 'Rubenstein 2', x: 308.7, y: 200.1, size: 12, rotation: -155 },
+  { buildingId: 'williston', label: 'Williston 1', x: 318.2, y: 172.2, size: 12, rotation: 115 },
+  { buildingId: 'watson', label: 'Watson 1', x: 431.5, y: 253.8, size: 12, rotation: -150 },
+  { buildingId: 'dobbs-hall', label: 'Dobbs 1', x: 424.8, y: 243.0, size: 12, rotation: 25 },
+  { buildingId: 'wentworth', label: 'Wentworth 1', x: 390.9, y: 183.9, size: 12, rotation: -150 },
+  { buildingId: 'watson', label: 'Watson 2', x: 383.9, y: 253.6, size: 12, rotation: 120 },
+  { buildingId: 'watson', label: 'Watson 3', x: 393.8, y: 277.9, size: 12, rotation: 25 },
+  { buildingId: 'ceis', label: 'CEIS 1', x: 360.0, y: 317.0, size: 12, rotation: 115 },
+  { buildingId: 'ceis', label: 'CEIS 2', x: 420.3, y: 345.4, size: 12, rotation: -65 },
+  { buildingId: 'beatty', label: 'Beatty 1', x: 298.5, y: 312.9, size: 12, rotation: -155 },
+  { buildingId: 'beatty', label: 'Beatty 2', x: 276.6, y: 324.8, size: 12, rotation: 115 },
+  { buildingId: 'annex-central', label: 'Annex 1', x: 469.3, y: 365.5, size: 12, rotation: 115 },
+  { buildingId: 'annex-central', label: 'Annex 2', x: 452.7, y: 396.7, size: 12, rotation: 115 },
+  { buildingId: 'iran-allan', label: 'Iran Allan 1', x: 505.0, y: 302.5, size: 12, rotation: 20 },
+  { buildingId: 'annex-north', label: 'Annex 3', x: 510.0, y: 311.9, size: 12, rotation: -155 },
+  { buildingId: 'gym', label: 'Gym 1', x: 378.3, y: 356.3, size: 12, rotation: -155 },
+]
 
 const BUILDING_GEOMETRY: Record<string, { paths: string[]; labelX: number; labelY: number }> = {
   library: {
@@ -156,9 +183,11 @@ interface Props {
   onSelectLocation: (location: CampusLocation | null) => void
   themeMode: ThemeMode
   onThemeModeChange: (themeMode: ThemeMode) => void
+  sidePanelOpen: boolean
+  onSidePanelOpenChange: (open: boolean) => void
 }
 
-export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectLocation, themeMode, onThemeModeChange }: Props) {
+export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectLocation, themeMode, onThemeModeChange, sidePanelOpen, onSidePanelOpenChange }: Props) {
   const svgRef = useRef<SVGSVGElement>(null)
   const locationListRef = useRef<HTMLDivElement>(null)
   const didPanRef = useRef(false)
@@ -166,6 +195,7 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
   const [vb, setVb] = useState({ x: 0, y: 0, w: VB_W, h: VB_H })
   const [drag, setDrag] = useState({ active: false, sx: 0, sy: 0, ox: 0, oy: 0 })
   const [hovered, setHovered] = useState<string | null>(null)
+  const [cursorCoordinates, setCursorCoordinates] = useState<{ x: number; y: number } | null>(null)
   const selected = CAMPUS.find(location => location.id === selectedLocationId) ?? null
   const [filter, setFilter] = useState<Category | 'all'>('all')
   const [search, setSearch] = useState('')
@@ -194,11 +224,26 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
   }, [vb])
 
   const onMouseMove = useCallback((e: React.MouseEvent<SVGSVGElement>) => {
+    const svg = svgRef.current
+    const screenMatrix = svg?.getScreenCTM()
+    if (svg && screenMatrix) {
+      const point = svg.createSVGPoint()
+      point.x = e.clientX
+      point.y = e.clientY
+      const mapPoint = point.matrixTransform(screenMatrix.inverse())
+      const radians = -rotation * Math.PI / 180
+      const dx = mapPoint.x - VB_W / 2
+      const dy = mapPoint.y - VB_H / 2
+      setCursorCoordinates({
+        x: VB_W / 2 + dx * Math.cos(radians) - dy * Math.sin(radians),
+        y: VB_H / 2 + dx * Math.sin(radians) + dy * Math.cos(radians),
+      })
+    }
     if (!drag.active) return
     if (Math.abs(e.clientX - drag.sx) > 3 || Math.abs(e.clientY - drag.sy) > 3) didPanRef.current = true
     const s = vb.w / (svgRef.current?.clientWidth ?? VB_W)
     setVb(v => ({ ...v, x: drag.ox - (e.clientX - drag.sx) * s, y: drag.oy - (e.clientY - drag.sy) * s }))
-  }, [drag, vb.w])
+  }, [drag, rotation, vb.w])
 
   const onMouseUp = useCallback(() => setDrag(d => ({ ...d, active: false })), [])
 
@@ -210,7 +255,7 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
     const mx = (e.clientX - rect.left) / rect.width
     const my = (e.clientY - rect.top) / rect.height
     setVb(v => {
-      const nw = Math.max(300, Math.min(VB_W, v.w * factor))
+      const nw = Math.max(MIN_VIEWBOX_WIDTH, Math.min(VB_W, v.w * factor))
       const nh = nw * (VB_H / VB_W)
       return { x: v.x + (v.w - nw) * mx, y: v.y + (v.h - nh) * my, w: nw, h: nh }
     })
@@ -273,6 +318,7 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
     }
     setSearch('')
     setFilter('all')
+    onSidePanelOpenChange(true)
     onSelectLocation(location)
   }
 
@@ -282,6 +328,7 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
     return matchCat && matchSearch
   })
   const filteredIds = new Set(filtered.map(l => l.id))
+  const showEntranceMarkers = vb.w <= ENTRANCE_ZOOM_THRESHOLD
 
   const categories: { id: Category | 'all'; label: string }[] = [
     { id: 'all', label: 'All' },
@@ -294,36 +341,47 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
   ]
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden transition-colors duration-300" style={{ background: theme.app }}>
+    <div className="relative flex h-screen w-screen overflow-hidden transition-colors duration-300" style={{ background: theme.app }}>
       {/* Sidebar */}
-      <aside
-        className="flex flex-col shrink-0 border-r overflow-hidden"
-        style={{ width: 320, background: theme.sidebar, borderColor: theme.border }}
+      {sidePanelOpen && <aside
+        id="campus-map-sidebar"
+        className="absolute inset-y-0 left-0 z-20 flex w-[min(320px,85vw)] shrink-0 flex-col overflow-hidden border-r sm:relative sm:z-auto sm:w-80"
+        style={{ background: theme.sidebar, borderColor: theme.border }}
       >
         <div className="px-5 pt-6 pb-4" style={{ borderBottom: `1px solid ${theme.border}` }}>
           <div className="flex items-center justify-between gap-2 mb-1">
             <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: '#4f9cf9' }}>
               Wentworth
             </span>
-            <button
-              aria-label={`Switch to ${themeMode === 'dark' ? 'light' : 'dark'} mode`}
-              title={`Switch to ${themeMode === 'dark' ? 'light' : 'dark'} mode`}
-              className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[10px] font-semibold transition-all"
-              style={{ background: theme.panel, color: theme.faint, border: `1px solid ${theme.border}` }}
-              onClick={() => onThemeModeChange(themeMode === 'dark' ? 'light' : 'dark')}
-            >
-              {themeMode === 'dark' ? (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-                </svg>
-              ) : (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z" />
-                </svg>
-              )}
-              {themeMode === 'dark' ? 'Light' : 'Dark'}
-            </button>
+            <div className="flex items-center gap-1.5">
+              <SidePanelToggle
+                open={sidePanelOpen}
+                onToggle={() => onSidePanelOpenChange(false)}
+                controlsId="campus-map-sidebar"
+                background={theme.panel}
+                borderColor={theme.border}
+                color={theme.faint}
+              />
+              <button
+                aria-label={`Switch to ${themeMode === 'dark' ? 'light' : 'dark'} mode`}
+                title={`Switch to ${themeMode === 'dark' ? 'light' : 'dark'} mode`}
+                className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[10px] font-semibold transition-all"
+                style={{ background: theme.panel, color: theme.faint, border: `1px solid ${theme.border}` }}
+                onClick={() => onThemeModeChange(themeMode === 'dark' ? 'light' : 'dark')}
+              >
+                {themeMode === 'dark' ? (
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                  </svg>
+                ) : (
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z" />
+                  </svg>
+                )}
+                {themeMode === 'dark' ? 'Light' : 'Dark'}
+              </button>
+            </div>
           </div>
           <h1 className="text-2xl font-black leading-tight mb-4" style={{ fontFamily: 'Outfit, sans-serif', color: theme.title }}>
             Campus Map
@@ -446,10 +504,21 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
         <div className="px-5 py-3 text-[10px]" style={{ borderTop: `1px solid ${theme.border}`, color: theme.subtle }}>
           Scroll to zoom · Drag to pan · Hover or click a building to identify it
         </div>
-      </aside>
+      </aside>}
 
       {/* Map area */}
       <div className="flex-1 relative overflow-hidden">
+        {!sidePanelOpen && (
+          <SidePanelToggle
+            open={sidePanelOpen}
+            onToggle={() => onSidePanelOpenChange(true)}
+            controlsId="campus-map-sidebar"
+            background={theme.panel}
+            borderColor={theme.border}
+            color={theme.faint}
+            className="absolute left-5 top-5 z-10"
+          />
+        )}
         <svg
           ref={svgRef}
           className="w-full h-full"
@@ -458,7 +527,10 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
           onMouseDown={onMouseDown}
           onMouseMove={onMouseMove}
           onMouseUp={onMouseUp}
-          onMouseLeave={onMouseUp}
+          onMouseLeave={() => {
+            onMouseUp()
+            setCursorCoordinates(null)
+          }}
           onClick={e => {
             if ((e.target as SVGElement).closest('[data-building]')) return
             if (didPanRef.current) {
@@ -488,6 +560,22 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
           <image href={themeMode === 'light' ? wentworthCampusLight : wentworthCampus} x="0" y="0" width={VB_W} height={VB_H} />
 
           <g transform={`translate(${MAP_OFFSET_X} 0)`}>
+            {ENTRANCE_MARKERS.map(marker => (
+              <image
+                key={marker.buildingId}
+                href={enterIcon}
+                x={marker.x - marker.size / 2}
+                y={marker.y - marker.size / 2}
+                width={marker.size}
+                height={marker.size}
+                transform={`rotate(${marker.rotation} ${marker.x} ${marker.y})`}
+                role="img"
+                aria-label={marker.label}
+                aria-hidden={!showEntranceMarkers}
+                pointerEvents="none"
+                style={{ opacity: showEntranceMarkers ? 1 : 0, transition: 'opacity 250ms ease' }}
+              />
+            ))}
             {CAMPUS.map(loc => {
               const geometry = BUILDING_GEOMETRY[loc.id]
               const style = CAT_STYLE[loc.category]
@@ -619,6 +707,19 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
         </svg>
 
         <div
+          aria-label="Map cursor coordinates"
+          className="absolute right-[108px] top-5 flex h-[76px] min-w-[132px] flex-col items-center justify-center gap-1 rounded-full border px-3 shadow-lg"
+          style={{ background: theme.panel, borderColor: theme.border, color: theme.faint }}
+        >
+          <span className="text-[9px] font-semibold tracking-wider">MAP COORDINATES</span>
+          <span className="whitespace-nowrap font-mono text-[10px]" style={{ color: theme.text }}>
+            {cursorCoordinates
+              ? `X ${cursorCoordinates.x.toFixed(1)}  Y ${cursorCoordinates.y.toFixed(1)}`
+              : 'Move over map'}
+          </span>
+        </div>
+
+        <div
           role="slider"
           tabIndex={0}
           aria-label="Rotate campus map"
@@ -663,7 +764,7 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
               onMouseLeave={e => (e.currentTarget.style.color = theme.faint)}
               onClick={() =>
                 setVb(v => {
-                  const nw = Math.max(300, Math.min(VB_W, v.w * (1 + btn.delta)))
+                  const nw = Math.max(MIN_VIEWBOX_WIDTH, Math.min(VB_W, v.w * (1 + btn.delta)))
                   const nh = nw * (VB_H / VB_W)
                   return { x: v.x + (v.w - nw) * 0.5, y: v.y + (v.h - nh) * 0.5, w: nw, h: nh }
                 })
