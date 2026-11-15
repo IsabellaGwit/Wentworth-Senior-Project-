@@ -6,32 +6,35 @@ import { CAMPUS, CAT_STYLE, type CampusLocation, type Category } from '../data/c
 import SidePanelToggle from './SidePanelToggle'
 
 const VB_W = 850
-const VB_H = 620
+const VB_H = 725
 const MIN_VIEWBOX_WIDTH = 120
-const ENTRANCE_ZOOM_THRESHOLD = 600
+const ENTRANCE_ZOOM_THRESHOLD = 200
+const ENTRANCE_MARKER_SCALE = 0.8
 const normalizeRotation = (degrees: number) => ((degrees % 360) + 540) % 360 - 180
 
 const ENTRANCE_MARKERS = [
-  { buildingId: 'willson-hall', label: 'Willson Hall entrance', x: 284.0, y: 264.0, size: 12, rotation: -155 },
-  { buildingId: 'kingman-hall', label: 'Kingsman Hall entrance', x: 238.3, y: 281.7, size: 12, rotation: 25 },
-  { buildingId: 'kingman-hall', label: 'Kingsman 2', x: 285.0, y: 233.8, size: 12, rotation: -60 },
-  { buildingId: 'rubenstein', label: 'Rubenstein 1', x: 296.1, y: 228.2, size: 12, rotation: 25 },
-  { buildingId: 'rubenstein', label: 'Rubenstein 2', x: 308.7, y: 200.1, size: 12, rotation: -155 },
-  { buildingId: 'williston', label: 'Williston 1', x: 318.2, y: 172.2, size: 12, rotation: 115 },
-  { buildingId: 'watson', label: 'Watson 1', x: 431.5, y: 253.8, size: 12, rotation: -150 },
-  { buildingId: 'dobbs-hall', label: 'Dobbs 1', x: 424.8, y: 243.0, size: 12, rotation: 25 },
-  { buildingId: 'wentworth', label: 'Wentworth 1', x: 390.9, y: 183.9, size: 12, rotation: -150 },
-  { buildingId: 'watson', label: 'Watson 2', x: 383.9, y: 253.6, size: 12, rotation: 120 },
-  { buildingId: 'watson', label: 'Watson 3', x: 393.8, y: 277.9, size: 12, rotation: 25 },
-  { buildingId: 'ceis', label: 'CEIS 1', x: 360.0, y: 317.0, size: 12, rotation: 115 },
-  { buildingId: 'ceis', label: 'CEIS 2', x: 420.3, y: 345.4, size: 12, rotation: -65 },
-  { buildingId: 'beatty', label: 'Beatty 1', x: 298.5, y: 312.9, size: 12, rotation: -155 },
-  { buildingId: 'beatty', label: 'Beatty 2', x: 276.6, y: 324.8, size: 12, rotation: 115 },
-  { buildingId: 'annex-central', label: 'Annex 1', x: 469.3, y: 365.5, size: 12, rotation: 115 },
-  { buildingId: 'annex-central', label: 'Annex 2', x: 452.7, y: 396.7, size: 12, rotation: 115 },
-  { buildingId: 'iran-allan', label: 'Iran Allan 1', x: 505.0, y: 302.5, size: 12, rotation: 20 },
-  { buildingId: 'annex-north', label: 'Annex 3', x: 510.0, y: 311.9, size: 12, rotation: -155 },
-  { buildingId: 'gym', label: 'Gym 1', x: 378.3, y: 356.3, size: 12, rotation: -155 },
+  { buildingId: 'willson-hall', label: 'Willson Hall entrance', x: 284, y: 266, size: 10, rotation: -155 }, //Done
+  { buildingId: 'kingman-hall', label: 'Kingsman Hall entrance', x: 239, y: 279.0, size: 10, rotation: 32 }, //Done 
+  { buildingId: 'kingman-hall', label: 'Kingsman 2', x: 280, y: 238, size: 10, rotation: -60 }, //Done
+  { buildingId: 'rubenstein', label: 'Rubenstein 1', x: 296.1, y: 228.2, size: 10, rotation: 25 }, //Done
+  { buildingId: 'rubenstein', label: 'Rubenstein 2', x: 309.5, y: 200.5, size: 10, rotation: -155 }, //DOne
+  { buildingId: 'williston', label: 'Williston 1', x: 314.2, y: 179.2, size: 10, rotation: 120 }, //Done
+  { buildingId: 'watson', label: 'Watson 1', x: 431, y: 251, size: 10, rotation: -152 }, //Done
+  { buildingId: 'dobbs-hall', label: 'Dobbs 1', x: 424.8, y: 243.0, size: 10, rotation: 25 }, //Done
+  { buildingId: 'wentworth', label: 'Wentworth 1', x: 390.9, y: 183.9, size: 10, rotation: -150 }, //Done
+  { buildingId: 'watson', label: 'Watson 2', x: 383, y: 252, size: 10, rotation: 120 }, //Done
+  { buildingId: 'watson', label: 'Watson 3', x: 393.8, y: 277.9, size: 10, rotation: 25 },
+  { buildingId: 'ceis', label: 'CEIS 1', x: 360.0, y: 317.0, size: 10, rotation: 115 },
+  { buildingId: 'ceis', label: 'CEIS 2', x: 420.3, y: 345.4, size: 10, rotation: -65 },
+  { buildingId: 'beatty', label: 'Beatty 1', x: 298.5, y: 312.9, size: 10, rotation: -155 },
+  { buildingId: 'beatty', label: 'Beatty 2', x: 276.6, y: 324.8, size: 10, rotation: 115 },
+  { buildingId: 'annex-central', label: 'Annex 1', x: 460.0, y: 361.0, size: 10, rotation: 120 }, //Done
+  { buildingId: 'annex-central', label: 'Annex 2', x: 452.7, y: 396.7, size: 10, rotation: 120},
+  { buildingId: 'iran-allan', label: 'Iran Allan 1', x: 505.0, y: 301.5, size: 10, rotation: 22 },
+  { buildingId: 'iran-allan', label: 'Iran Allan 2', x: 488.0, y: 286.0, size: 10, rotation: 115 },
+  { buildingId: 'annex-north', label: 'Annex 3', x: 512.0, y: 311.5, size: 10, rotation: -155 },
+  { buildingId: 'gym', label: 'Gym 1', x: 378.3, y: 356.3, size: 10, rotation: -155 },
+  { buildingId: 'sweeny-field', label: 'Sweeny Field entrance', x: 355.0, y: 541.0, size: 10, rotation: 210 },
 ]
 
 const BUILDING_GEOMETRY: Record<string, { paths: string[]; labelX: number; labelY: number }> = {
@@ -133,6 +136,26 @@ const BUILDING_GEOMETRY: Record<string, { paths: string[]; labelX: number; label
     paths: ['m 529.00105,415.34986 48.58223,23.42346 -19.55447,33.18294 -4.83416,-1.6895 -1.98362,3.67554 -2.72669,-1.2782 -1.79999,2.64502 -27.55945,-13.45464 1.16868,-3.29767 -6.01424,-2.30694 12.19076,-21.99804 -5.97937,-3.07305 z'],
     labelX: 547,
     labelY: 447,
+  },
+  'sweeny-field': {
+    paths: ['m 348.53161,542.84253 63.96138,35.99349 c -21.77339,30.48808 -41.44382,57.97195 -62.61636,89.36129 l -54.42937,-35.66389 c 18.59604,-29.89696 34.18789,-59.19309 53.08435,-89.69089 z'],
+    labelX: 365,
+    labelY: 575,
+  },
+  'parking-lot-1': {
+    paths: ['m 619.6171,334.12804 -71.82803,-28.74581 -8.07516,3.67977 -8.59423,17.94481 59.11303,27.61309 4.9534,2.22982 -13.31554,23.47277 -25.52801,-12.28739 -25.5803,46.78186 47.3432,22.78004 51.6314,-85.84894 c 3.52756,-8.50774 -0.6234,-13.07609 -10.11976,-17.62002 z'],
+    labelX: 582,
+    labelY: 365,
+  },
+  'parking-lot-2': {
+    paths: ['m 470.59447,211.62612 -18.69266,-8.72122 -20.16077,37.57403 -10.27106,-4.85665 -7.06616,13.22902 18.86913,9.56237 1.47147,-2.32356 25.92873,12.72134 -1.64479,2.59921 c 0.93875,0.51235 -3.1e-4,-0.004 2.33827,1.27152 l -1.00595,1.98542 2.92707,1.84655 36.15394,-70.93585 -20.11329,-10.07483 z'],
+    labelX: 458,
+    labelY: 242,
+  },
+  'parking-lot-3': {
+    paths: ['m 421.39568,581.527 -65.22989,91.78517 22.12869,14.79 c 26.46466,-27.87349 50.15264,-55.51321 73.6131,-87.59259z'],
+    labelX: 400,
+    labelY: 640,
   },
 }
 
@@ -323,8 +346,12 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
   }
 
   const filtered = CAMPUS.filter(l => {
-    const matchCat = filter === 'all' || l.category === filter
-    const matchSearch = !search || l.name.toLowerCase().includes(search.toLowerCase())
+    const matchCat = filter === 'all' || l.category === filter || l.tags?.includes(filter)
+    const normalizedSearch = search.toLowerCase()
+    const matchSearch = !search
+      || l.name.toLowerCase().includes(normalizedSearch)
+      || CAT_STYLE[l.category].label.toLowerCase().includes(normalizedSearch)
+      || l.tags?.some(tag => CAT_STYLE[tag].label.toLowerCase().includes(normalizedSearch))
     return matchCat && matchSearch
   })
   const filteredIds = new Set(filtered.map(l => l.id))
@@ -338,6 +365,8 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
     { id: 'sports', label: 'Sports' },
     { id: 'admin', label: 'Admin' },
     { id: 'outdoors', label: 'Outdoors' },
+    { id: 'fields', label: 'Fields' },
+    { id: 'parking', label: 'Parking' },
   ]
 
   return (
@@ -426,6 +455,7 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
           )}
           {filtered.map(loc => {
             const style = CAT_STYLE[loc.category]
+            const categoryTags = [loc.category, ...(loc.tags ?? [])]
             const isActive = selected?.id === loc.id
             return (
               <div key={loc.id} data-location-id={loc.id}>
@@ -447,9 +477,16 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
                     <span className="text-sm font-semibold" style={{ color: isActive ? theme.title : theme.text, fontFamily: 'Outfit, sans-serif' }}>
                       {loc.name}
                     </span>
-                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full" style={{ background: themeMode === 'light' ? style.color + '16' : style.dim, color: style.color }}>
-                      {style.label}
-                    </span>
+                    <div className="flex gap-1">
+                      {categoryTags.map(tag => {
+                        const tagStyle = CAT_STYLE[tag]
+                        return (
+                          <span key={tag} className="text-[10px] font-medium px-1.5 py-0.5 rounded-full" style={{ background: themeMode === 'light' ? tagStyle.color + '16' : tagStyle.dim, color: tagStyle.color }}>
+                            {tagStyle.label}
+                          </span>
+                        )
+                      })}
+                    </div>
                   </div>
                   <span className="text-xs" style={{ color: theme.faint }}>{loc.building}</span>
                 </button>
@@ -564,10 +601,10 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
               <image
                 key={marker.buildingId}
                 href={enterIcon}
-                x={marker.x - marker.size / 2}
-                y={marker.y - marker.size / 2}
-                width={marker.size}
-                height={marker.size}
+                x={marker.x - marker.size * ENTRANCE_MARKER_SCALE / 2}
+                y={marker.y - marker.size * ENTRANCE_MARKER_SCALE / 2}
+                width={marker.size * ENTRANCE_MARKER_SCALE}
+                height={marker.size * ENTRANCE_MARKER_SCALE}
                 transform={`rotate(${marker.rotation} ${marker.x} ${marker.y})`}
                 role="img"
                 aria-label={marker.label}
