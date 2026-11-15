@@ -341,7 +341,6 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
     }
     setSearch('')
     setFilter('all')
-    onSidePanelOpenChange(true)
     onSelectLocation(location)
   }
 
@@ -555,6 +554,51 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
             color={theme.faint}
             className="absolute left-5 top-5 z-10"
           />
+        )}
+        {!sidePanelOpen && selected && (
+          <section
+            aria-live="polite"
+            aria-label={`${selected.name} description`}
+            className="absolute right-5 top-[108px] z-10 w-[min(360px,calc(100%-5.5rem))] rounded-2xl border p-4 shadow-xl"
+            style={{ background: theme.panel, borderColor: theme.border }}
+          >
+            <div className="flex items-start gap-3">
+              <span
+                className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ background: CAT_STYLE[selected.category].color }}
+              />
+              <div className="min-w-0">
+                <h2 className="text-sm font-bold" style={{ color: theme.title, fontFamily: 'Outfit, sans-serif' }}>
+                  {selected.name}
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed" style={{ color: theme.muted }}>
+                  {selected.description}
+                </p>
+                <div className="mt-3 border-t pt-3" style={{ borderColor: theme.border }}>
+                  <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider" style={{ color: theme.subtle }}>
+                    Explore a floor
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selected.floors.map(floor => (
+                      <button
+                        key={floor.id}
+                        type="button"
+                        onClick={() => onViewFloorPlan(selected, floor.id)}
+                        className="rounded-lg px-2.5 py-1.5 text-[10px] font-semibold transition-opacity hover:opacity-80"
+                        style={{
+                          background: `${CAT_STYLE[selected.category].color}18`,
+                          border: `1px solid ${CAT_STYLE[selected.category].color}45`,
+                          color: CAT_STYLE[selected.category].color,
+                        }}
+                      >
+                        {floor.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
         )}
         <svg
           ref={svgRef}

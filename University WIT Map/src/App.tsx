@@ -107,6 +107,7 @@ export default function App() {
           room={room}
           sidePanelOpen={sidePanelOpen}
           onSidePanelOpenChange={setSidePanelOpen}
+          onViewFloorPlan={floor => goToFloorPlan(location, floor.id)}
           onBack={() => setRoute({ view: 'floorplan', locationId: location.id, floorId: floor.id })}
         />
       )

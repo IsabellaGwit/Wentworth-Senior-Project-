@@ -9,10 +9,11 @@ interface Props {
   room: Room
   sidePanelOpen: boolean
   onSidePanelOpenChange: (open: boolean) => void
+  onViewFloorPlan: (floor: Floor) => void
   onBack: () => void
 }
 
-export default function StreetView({ building, floor, room, sidePanelOpen, onSidePanelOpenChange, onBack }: Props) {
+export default function StreetView({ building, floor, room, sidePanelOpen, onSidePanelOpenChange, onViewFloorPlan, onBack }: Props) {
   const [currentRoom, setCurrentRoom] = useState(room)
   const catStyle = CAT_STYLE[building.category]
   const configuredHotspots = currentRoom.panoramaHotspots ?? []
@@ -123,15 +124,39 @@ export default function StreetView({ building, floor, room, sidePanelOpen, onSid
           </p>
         </section>
       ) : (
-        <SidePanelToggle
-          open={sidePanelOpen}
-          onToggle={() => onSidePanelOpenChange(true)}
-          controlsId="street-view-room-map"
-          background="rgba(2, 6, 23, .8)"
-          borderColor="rgba(255, 255, 255, .15)"
-          color="rgba(255, 255, 255, .7)"
-          className="absolute right-5 top-5 z-20 backdrop-blur"
-        />
+        <>
+          <SidePanelToggle
+            open={sidePanelOpen}
+            onToggle={() => onSidePanelOpenChange(true)}
+            controlsId="street-view-room-map"
+            background="rgba(2, 6, 23, .8)"
+            borderColor="rgba(255, 255, 255, .15)"
+            color="rgba(255, 255, 255, .7)"
+            className="absolute right-5 top-5 z-20 backdrop-blur"
+          />
+          <section
+            aria-label={`${building.name} description`}
+            className="absolute right-5 top-[60px] z-20 w-[min(360px,calc(100%-2.5rem))] rounded-2xl border border-white/15 bg-slate-950/80 p-4 shadow-xl backdrop-blur-md"
+          >
+            <h2 className="text-sm font-bold" style={{ fontFamily: 'Outfit, sans-serif' }}>{building.name}</h2>
+            <p className="mt-2 text-xs leading-relaxed text-white/70">{building.description}</p>
+            <div className="mt-3 border-t border-white/10 pt-3">
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-white/45">Explore a floor</p>
+              <div className="flex flex-wrap gap-1.5">
+                {building.floors.map(buildingFloor => (
+                  <button
+                    key={buildingFloor.id}
+                    type="button"
+                    onClick={() => onViewFloorPlan(buildingFloor)}
+                    className="rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-2.5 py-1.5 text-[10px] font-semibold text-cyan-200 transition-opacity hover:opacity-80"
+                  >
+                    {buildingFloor.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        </>
       )}
 
       <div className="pointer-events-none absolute bottom-0 left-0 z-20 max-w-2xl px-6 pb-7 pt-16">

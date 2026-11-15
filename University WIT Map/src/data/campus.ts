@@ -1,3 +1,13 @@
+import dobbs306Panorama from '../assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs306.JPG?url'
+import dobbs307Panorama from '../assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs307.JPG?url'
+import dobbs308Panorama from '../assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs308.JPG?url'
+import dobbs310Panorama from '../assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs310.JPG?url'
+import dobbs306HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0097.JPG?url'
+import dobbs306HallwayStartPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0095.JPG?url'
+import dobbs307HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0098.JPG?url'
+import dobbsCornerHallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0099.JPG?url'
+import dobbs310HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0101.JPG?url'
+
 export type Direction = 'N' | 'E' | 'S' | 'W'
 export type Category = 'academic' | 'dining' | 'library' | 'sports' | 'admin' | 'outdoors' | 'fields' | 'parking'
 export type RoomType = 'lobby' | 'classroom' | 'lab' | 'dining' | 'study' | 'office' | 'hallway' | 'bathroom' | 'stairwell' | 'lounge' | 'storage' | 'pool' | 'arena'
@@ -24,8 +34,18 @@ export interface Room {
   type: RoomType
   x: number; y: number; w: number; h: number
   hasStreetView: boolean
+  panorama?: string
+  panoramaHotspots?: PanoramaHotspot[]
   photos?: Record<Direction, string>
   description?: string
+}
+
+export interface PanoramaHotspot {
+  id: string
+  label: string
+  targetRoomId: string
+  yaw: number
+  pitch: number
 }
 
 export interface Floor {
@@ -95,6 +115,7 @@ const simpleCampusLocation = (
   name: string,
   short: string,
   category: Category,
+  floors?: Floor[],
 ): CampusLocation => {
   const photoKey: keyof typeof P =
     category === 'dining' ? 'dining' :
@@ -114,7 +135,7 @@ const simpleCampusLocation = (
     mx: 0, my: 0, mw: 0, mh: 0,
     neighbors: {},
     photos: p4(P[photoKey]),
-    floors: [{
+    floors: floors ?? [{
       id: `${id}-g`,
       label: 'Ground Floor',
       rooms: [
@@ -135,7 +156,7 @@ export const CAMPUS: CampusLocation[] = [
   {
     id: 'library', name: 'Willson Hall', short: 'Willson',
     category: 'academic', building: 'Wentworth Campus',
-    description: 'discripotion to be written',
+    description: 'A welcoming academic hub with classrooms, faculty offices, study areas, and specialized labs for the Wentworth community.',
     hours: 'Mon–Thu 7 am – 2 am · Fri 7 am – 10 pm · Sat–Sun 9 am – 10 pm',
     amenities: ['classrooms','faculty offices',' labs'],
     mx: 55, my: 55, mw: 165, mh: 110,
@@ -393,7 +414,84 @@ export const CAMPUS: CampusLocation[] = [
     ],
   },
   simpleCampusLocation('kingman-hall', 'Kingman Hall', 'Kingman', 'academic'),
-  simpleCampusLocation('dobbs-hall', 'Dobbs Hall', 'Dobbs', 'admin'),
+  simpleCampusLocation('dobbs-hall', 'Dobbs Hall', 'Dobbs', 'admin', [
+    { id: 'dobbs-g', label: 'Ground Floor', rooms: [] },
+    { id: 'dobbs-1', label: 'Floor 1', rooms: [] },
+    { id: 'dobbs-2', label: 'Floor 2', rooms: [] },
+    {
+      id: 'dobbs-3',
+      label: 'Floor 3',
+      rooms: [
+        rm('dobbs-3-305', 'Dobbs 305', 'classroom', 441.27, 395.60, 86.56, 83.34, false, 'lecture', "A laboratory that's closed off to the public for safety reasons."),
+        {
+          ...rm('dobbs-3-306', 'Dobbs 306', 'classroom', 234.99, 288.79, 205.71, 106.68, true, 'lecture'),
+          panorama: dobbs306Panorama,
+          panoramaHotspots: [
+            { id: 'dobbs-3-306-to-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-0098', yaw: 25, pitch: 0 },
+            { id: 'dobbs-3-306-to-start', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-start', yaw: -56, pitch: 0 },
+          ],
+        },
+        {
+          ...rm('dobbs-3-307', 'Dobbs 307', 'classroom', 234.77, 160.35, 97.48, 109.71, true),
+          panorama: dobbs307Panorama,
+          panoramaHotspots: [
+            { id: 'dobbs-3-307-to-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-307-hallway', yaw: -50, pitch: 0 },
+          ],
+        },
+        {
+          ...rm('dobbs-3-308', 'Dobbs 308', 'classroom', 191.74, 40.09, 205.71, 81.13, true),
+          panorama: dobbs308Panorama,
+          panoramaHotspots: [
+            { id: 'dobbs-3-308-to-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-corner-hallway', yaw: 65, pitch: 0 },
+          ],
+        },
+        rm('dobbs-3-309', 'Dobbs 309', 'classroom', 440.22, 79.12, 86.56, 83.34, false, 'office', "Someone's office."),
+        { ...rm('dobbs-3-310', 'Dobbs 310', 'classroom', 352.47, 160.35, 87.91, 109.71, true), panorama: dobbs310Panorama },
+        {
+          ...rm('dobbs-3-hallway-start', 'Dobbs 306 Hallway', 'hallway', 0, 0, 0, 0, true),
+          panorama: dobbs306HallwayStartPanorama,
+          panoramaHotspots: [
+            { id: 'dobbs-3-hallway-start-to-306', label: 'Dobbs 306', targetRoomId: 'dobbs-3-306', yaw: 205, pitch: 0 },
+          ],
+        },
+        {
+          ...rm('dobbs-3-hallway-0098', 'Dobbs 306 Hallway', 'hallway', 0, 0, 0, 0, true),
+          panorama: dobbs306HallwayPanorama,
+          panoramaHotspots: [
+            { id: 'dobbs-306-hallway-to-306', label: 'Dobbs 306', targetRoomId: 'dobbs-3-306', yaw: 10, pitch: 0 },
+            { id: 'dobbs-306-hallway-to-start', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-start', yaw: 95, pitch: 0 },
+            { id: 'dobbs-306-hallway-to-307-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-307-hallway', yaw: -85, pitch: 0 },
+          ],
+        },
+        {
+          ...rm('dobbs-3-307-hallway', 'Dobbs 307 Hallway', 'hallway', 0, 0, 0, 0, true),
+          panorama: dobbs307HallwayPanorama,
+          panoramaHotspots: [
+            { id: 'dobbs-307-hallway-to-307', label: 'Dobbs 307', targetRoomId: 'dobbs-3-307', yaw: 10, pitch: 0 },
+            { id: 'dobbs-307-hallway-to-306-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-0098', yaw: 97, pitch: 0 },
+            { id: 'dobbs-307-hallway-to-corner', label: 'Dobbs Corner Hallway', targetRoomId: 'dobbs-3-corner-hallway', yaw: -75, pitch: 0 },
+          ],
+        },
+        {
+          ...rm('dobbs-3-corner-hallway', 'Dobbs Corner Hallway', 'hallway', 0, 0, 0, 0, true),
+          panorama: dobbsCornerHallwayPanorama,
+          panoramaHotspots: [
+            { id: 'dobbs-corner-hallway-to-308', label: 'Dobbs 308', targetRoomId: 'dobbs-3-308', yaw: 85, pitch: 0 },
+            { id: 'dobbs-corner-hallway-to-307', label: 'Hallway', targetRoomId: 'dobbs-3-307-hallway', yaw: -90, pitch: 0 },
+            { id: 'dobbs-corner-hallway-to-310', label: 'Hallway', targetRoomId: 'dobbs-3-310-hallway', yaw: 180, pitch: 0 },
+          ],
+        },
+        {
+          ...rm('dobbs-3-310-hallway', 'Dobbs 310 Hallway', 'hallway', 0, 0, 0, 0, true),
+          panorama: dobbs310HallwayPanorama,
+          panoramaHotspots: [
+            { id: 'dobbs-310-hallway-to-310', label: 'Dobbs 310', targetRoomId: 'dobbs-3-310', yaw: 55, pitch: 0 },
+            { id: 'dobbs-310-hallway-to-corner', label: 'Dobbs Corner Hallway', targetRoomId: 'dobbs-3-corner-hallway', yaw: 100, pitch: 0 },
+          ],
+        },
+      ],
+    },
+  ]),
   simpleCampusLocation('power-plant', 'Power Plant', 'Power Plant', 'admin'),
   simpleCampusLocation('beatty-hall', 'Beatty Hall', 'Beatty', 'dining'),
   simpleCampusLocation('ira-allen', 'Iran Allan Building', 'Iran Allan', 'academic'),
