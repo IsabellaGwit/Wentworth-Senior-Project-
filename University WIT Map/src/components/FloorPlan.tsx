@@ -5,11 +5,14 @@ import DobbsThirdFloorLight from '../assets/floor-plans/dobbs-hall/third-floor-l
 import DobbsThirdFloorDark from '../assets/floor-plans/dobbs-hall/third-floor-dark.svg'
 import type { ThemeMode } from './MapView'
 import { CAT_STYLE, type CampusLocation, type Floor, type Room } from '../data/campus'
+import SidePanelToggle from './SidePanelToggle'
 
 interface Props {
   location: CampusLocation
   initialFloorId?: string
   themeMode: ThemeMode
+  sidePanelOpen: boolean
+  onSidePanelOpenChange: (open: boolean) => void
   onEnterRoom: (room: Room, floor: Floor) => void
   onFloorChange: (floor: Floor) => void
   onBack: () => void
@@ -61,7 +64,7 @@ function getFloorPlan(locationId: string, floorId: string, themeMode: ThemeMode)
   return null
 }
 
-export default function FloorPlan({ location, initialFloorId, themeMode, onEnterRoom, onFloorChange, onBack }: Props) {
+export default function FloorPlan({ location, initialFloorId, themeMode, sidePanelOpen, onSidePanelOpenChange, onEnterRoom, onFloorChange, onBack }: Props) {
   const { floors, category } = location
   const catStyle = CAT_STYLE[category]
   const theme = FLOOR_THEMES[themeMode]
@@ -154,22 +157,33 @@ export default function FloorPlan({ location, initialFloorId, themeMode, onEnter
 
   return (
     <div className="flex h-screen w-screen overflow-hidden" style={{ background: theme.app, fontFamily: 'Inter, sans-serif' }}>
-      <aside
-        className="flex shrink-0 flex-col overflow-hidden border-r"
-        style={{ width: 320, background: theme.sidebar, borderColor: theme.border }}
+      {sidePanelOpen && <aside
+        id="floor-plan-sidebar"
+        className="absolute inset-y-0 left-0 z-20 flex w-[min(320px,85vw)] shrink-0 flex-col overflow-hidden border-r sm:relative sm:z-auto sm:w-80"
+        style={{ background: theme.sidebar, borderColor: theme.border }}
       >
         <div className="shrink-0 border-b px-6 pb-4 pt-6" style={{ borderColor: theme.border }}>
-          <button
-            type="button"
-            onClick={onBack}
-            className="mb-5 flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors"
-            style={{ color: theme.text }}
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M19 12H5m7 7-7-7 7-7" />
-            </svg>
-            Campus Map
-          </button>
+          <div className="mb-5 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={onBack}
+              className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors"
+              style={{ color: theme.text }}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M19 12H5m7 7-7-7 7-7" />
+              </svg>
+              Campus Map
+            </button>
+            <SidePanelToggle
+              open={sidePanelOpen}
+              onToggle={() => onSidePanelOpenChange(false)}
+              controlsId="floor-plan-sidebar"
+              background={theme.panel}
+              borderColor={theme.border}
+              color={theme.text}
+            />
+          </div>
           <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#4f9cf9' }}>Wentworth</span>
           <h1 className="mt-2 text-2xl font-black leading-tight" style={{ color: theme.title, fontFamily: 'Outfit, sans-serif' }}>{location.name}</h1>
           <div className="mt-2 flex items-center gap-2">
@@ -255,9 +269,20 @@ export default function FloorPlan({ location, initialFloorId, themeMode, onEnter
         <div className="shrink-0 border-t px-6 py-3 text-[10px]" style={{ borderColor: theme.border, color: theme.subtle }}>
           {selectedRoom ? 'Select another room on the plan' : 'Select a room on the plan for details'}
         </div>
-      </aside>
+      </aside>}
 
       <main className="relative min-w-0 flex-1 overflow-hidden" style={{ background: theme.map }}>
+        {!sidePanelOpen && (
+          <SidePanelToggle
+            open={sidePanelOpen}
+            onToggle={() => onSidePanelOpenChange(true)}
+            controlsId="floor-plan-sidebar"
+            background={theme.panel}
+            borderColor={theme.border}
+            color={theme.text}
+            className="absolute left-5 top-[76px] z-10"
+          />
+        )}
         <svg
           ref={svgRef}
           viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`}

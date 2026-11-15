@@ -44,6 +44,7 @@ function resolveRoute(pathname: string): AppRoute | null {
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(() => resolveRoute(window.location.pathname) ?? { view: 'map', selectedLocationId: null })
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark')
+  const [sidePanelOpen, setSidePanelOpen] = useState(() => !window.matchMedia('(max-width: 639px)').matches)
 
   useEffect(() => {
     window.localStorage.setItem(THEME_STORAGE_KEY, themeMode)
@@ -104,6 +105,8 @@ export default function App() {
           building={location}
           floor={floor}
           room={room}
+          sidePanelOpen={sidePanelOpen}
+          onSidePanelOpenChange={setSidePanelOpen}
           onBack={() => setRoute({ view: 'floorplan', locationId: location.id, floorId: floor.id })}
         />
       )
@@ -118,6 +121,8 @@ export default function App() {
           location={location}
           initialFloorId={route.floorId}
           themeMode={themeMode}
+          sidePanelOpen={sidePanelOpen}
+          onSidePanelOpenChange={setSidePanelOpen}
           onEnterRoom={goToStreetView}
           onFloorChange={changeFloor}
           onBack={() => {
@@ -136,6 +141,8 @@ export default function App() {
       onViewFloorPlan={goToFloorPlan}
       themeMode={themeMode}
       onThemeModeChange={setThemeMode}
+      sidePanelOpen={sidePanelOpen}
+      onSidePanelOpenChange={setSidePanelOpen}
     />
   )
 }
