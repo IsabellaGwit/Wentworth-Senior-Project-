@@ -236,6 +236,16 @@ export const CAMPUS: CampusLocation[] = [
           rm('mh-2-ev',    'Event Prep',   'storage',   360,240,330,240, false),
         ],
       },
+      {
+        id: 'mh-3', label: 'Floor 3',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('mh-2-hall'),
+          rm('mh-2-aud',   'Auditorium',   'classroom',  30, 0,440,205, true,  'lecture',  '1,200-seat grand auditorium used for commencements and public lectures.'),
+          rm('mh-2-booth', 'Sound Booth',  'office',    470, 0,220,205, false),
+          rm('mh-2-conf',  'Conference Room','office',   30,240,330,240, false),
+          rm('mh-2-ev',    'Event Prep',   'storage',   360,240,330,240, false),
+        ],
+      }
     ],
   },
 
@@ -379,6 +389,8 @@ export const CAMPUS: CampusLocation[] = [
   },
 
   // ────────────────────────────────────────────────────────── ADMIN
+  // DO NOT TRY TO CHANGE THE ID. IT BREAKS EVERYTHING!!!!!!!!
+  // Idk why it's called admin when its only the ground floor that contains the admin offices, but don't change it. It will break the map!!
   {
     id: 'admin', name: 'Williston Hall', short: 'Williston',
     category: 'admin', building: 'Wentworth Campus',
@@ -402,13 +414,37 @@ export const CAMPUS: CampusLocation[] = [
         ],
       },
       {
-        id: 'adm-1', label: 'Floor 1',
+        id: 'wst-1', label: 'Floor 1',
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('adm-1-hall'),
+          STAIR_L, STAIR_R, CORRIDOR('wst-1-hall'),
           rm('adm-1-pres',   'President\'s Hall','office',    30, 0,440,205, true,  'office',   'Historic President\'s Hall, originally built in 1892. Features original hardwood and portraits of past presidents.'),
           rm('adm-1-dean',   'Dean\'s Suite',    'office',   470, 0,220,205, false),
           rm('adm-1-conf',   'Board Room',       'office',    30,240,440,240, false),
           rm('adm-1-store',  'Records',          'storage',  470,240,220,240, false),
+        ],
+      },
+      {
+        id: 'wst-2', label: 'Floor 2',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('wst-2-hall'),
+          rm('adm-1-pres',   'President\'s Hall','office',    30, 0,440,205, true,  'office',   'Historic President\'s Hall, originally built in 1892. Features original hardwood and portraits of past presidents.'),
+          rm('adm-1-dean',   'Dean\'s Suite',    'office',   470, 0,220,205, false),
+          rm('adm-1-conf',   'Board Room',       'office',    30,240,440,240, false),
+          rm('adm-1-store',  'Records',          'storage',  470,240,220,240, false),
+        ],
+      },
+      {
+        id: 'wst-3', label: 'Floor 3',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('wst-3-hall'),
+          rm('wst-3-ia',   'Institutional Advancement', 'office',    174, 141, 126, 139, true,  'office',   'The Institutional Advancement office, responsible for alumni relations and fundraising.'),
+          rm('wst-3-finance',   'Finance Department',    'office',   415, 2, 125, 139, false),
+        ],
+      },
+      {
+        id: 'wst-4', label: 'Floor 4',
+        rooms: [
+          
         ],
       },
     ],
