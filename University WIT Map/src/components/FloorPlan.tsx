@@ -1,8 +1,17 @@
 import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react'
+
 import willsonGroundFloorPlanLight from '../assets/floor-plans/willson-hall/ground-floor-light.svg'
 import willsonGroundFloorPlanDark from '../assets/floor-plans/willson-hall/ground-floor-dark.svg'
+
 import DobbsThirdFloorLight from '../assets/floor-plans/dobbs-hall/third-floor-light.svg'
 import DobbsThirdFloorDark from '../assets/floor-plans/dobbs-hall/third-floor-dark.svg'
+
+import WentworthThirdFloorDark from '../assets/floor-plans/wentworth-hall/third-floor-dark.svg'
+import WentworthThirdFloorLight from '../assets/floor-plans/wentworth-hall/third-floor-dark.svg'
+
+import willistonThirdFloorDark from '../assets/floor-plans/williston-hall/third-floor-dark.svg'
+import willistonThirdFloorLight from '../assets/floor-plans/williston-hall/third-floor-dark.svg'
+
 import type { ThemeMode } from './MapView'
 import { CAT_STYLE, type CampusLocation, type Floor, type Room } from '../data/campus'
 import SidePanelToggle from './SidePanelToggle'
@@ -23,6 +32,15 @@ const INTERACTIVE_ROOM_TYPES: readonly Room['type'][] = [
 ]
 const MAP_WIDTH = 720
 const MAP_HEIGHT = 480
+const DOBBS_THIRD_FLOOR_SIZE = { width: 325, height: 701 }
+const DOBBS_THIRD_FLOOR_ROOM_BOUNDS: Record<string, { x: number; y: number; width: number; height: number }> = {
+  'dobbs-3-305': { x: 240.485, y: 375, width: 50.0291, height: 50 },
+  'dobbs-3-306': { x: 46, y: 274, width: 195, height: 101 },
+  'dobbs-3-307': { x: 45.7961, y: 152, width: 92.4078, height: 104 },
+  'dobbs-3-308': { x: 5, y: 38, width: 195, height: 77 },
+  'dobbs-3-309': { x: 240.476, y: 75, width: 82.0485, height: 79 },
+  'dobbs-3-310': { x: 157.359, y: 152, width: 83.2816, height: 104 },
+}
 const FLOOR_THEMES = {
   dark: {
     app: '#080d18',
@@ -54,12 +72,20 @@ const FLOOR_THEMES = {
   },
 } as const
 
+// getFloorPlan( locationId comes from campus.ts's ID entries, floorId also comes from campus.ts. )
+
 function getFloorPlan(locationId: string, floorId: string, themeMode: ThemeMode) {
   if (locationId === 'library' && floorId === 'lib-g') {
     return themeMode === 'dark' ? willsonGroundFloorPlanDark : willsonGroundFloorPlanLight
   }
   if (locationId === 'dobbs-hall' && floorId === 'dobbs-3') {
     return themeMode === 'dark' ? DobbsThirdFloorDark : DobbsThirdFloorLight
+  }
+  if (locationId === 'main-hall' && floorId === 'mh-3') {
+    return themeMode === 'dark' ? WentworthThirdFloorDark : WentworthThirdFloorLight
+  }
+  if (locationId === "admin" && floorId === "wst-3") {
+    return themeMode === 'dark' ? willistonThirdFloorDark : willistonThirdFloorLight
   }
   return null
 }
@@ -72,7 +98,8 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
     () => (floors.find(floor => floor.id === initialFloorId) ?? floors[0]).id,
   )
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null)
-  const [hoveredRoomId, setHoveredRoomId] = useState<string | null>(null)
+  const [hoveredRoom, setHoveredRoom] = useState<Room | null>(null)
+  const [pointerCoordinates, setPointerCoordinates] = useState<{ x: number; y: number } | null>(null)
   const [viewBox, setViewBox] = useState({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
   const [drag, setDrag] = useState<{ pointerId: number; x: number; y: number; originX: number; originY: number } | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
@@ -89,12 +116,16 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
   const activeFloor = floors[activeFloorIndex] ?? floors[0]
   const floorPlan = getFloorPlan(location.id, activeFloor.id, themeMode)
   const interactiveRooms = activeFloor.rooms.filter(room => INTERACTIVE_ROOM_TYPES.includes(room.type))
+  const coordinateRoom = hoveredRoom ?? selectedRoom
   const selectedImage = selectedRoom?.photos?.N ?? location.photos.N
+  const updatedDobbsRooms = location.id === 'dobbs-hall' && activeFloor.id === 'dobbs-3' && themeMode === 'dark'
+  const dobbsPlanScale = Math.min(MAP_WIDTH / DOBBS_THIRD_FLOOR_SIZE.width, MAP_HEIGHT / DOBBS_THIRD_FLOOR_SIZE.height)
+  const dobbsPlanOffsetX = (MAP_WIDTH - DOBBS_THIRD_FLOOR_SIZE.width * dobbsPlanScale) / 2
 
   const changeFloor = (floor: Floor) => {
     setActiveFloorId(floor.id)
     setSelectedRoom(null)
-    setHoveredRoomId(null)
+    setHoveredRoom(null)
     setViewBox({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
     onFloorChange(floor)
   }
@@ -112,8 +143,18 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
   }
 
   const movePan = (event: PointerEvent<SVGSVGElement>) => {
+    const svg = svgRef.current
+    const screenTransform = svg?.getScreenCTM()
+    if (svg && screenTransform) {
+      const point = svg.createSVGPoint()
+      point.x = event.clientX
+      point.y = event.clientY
+      const mapPoint = point.matrixTransform(screenTransform.inverse())
+      setPointerCoordinates({ x: mapPoint.x, y: mapPoint.y })
+    }
+
     if (!drag || drag.pointerId !== event.pointerId) return
-    const rect = svgRef.current?.getBoundingClientRect()
+    const rect = svg?.getBoundingClientRect()
     if (!rect) return
     const scale = viewBox.w / rect.width
     setViewBox(current => ({
@@ -292,6 +333,7 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
           style={{ cursor: drag ? 'grabbing' : 'grab', touchAction: 'none', userSelect: 'none' }}
           onPointerDown={startPan}
           onPointerMove={movePan}
+          onPointerLeave={() => setPointerCoordinates(null)}
           onPointerUp={event => {
             if (drag?.pointerId === event.pointerId) setDrag(null)
           }}
@@ -310,7 +352,12 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
               <image href={floorPlan} x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} />
               {interactiveRooms.map(room => {
                 const isSelected = selectedRoom?.id === room.id
-                const isHovered = hoveredRoomId === room.id
+                const isHovered = hoveredRoom === room
+                const updatedBounds = updatedDobbsRooms ? DOBBS_THIRD_FLOOR_ROOM_BOUNDS[room.id] : undefined
+                const roomX = updatedBounds ? dobbsPlanOffsetX + updatedBounds.x * dobbsPlanScale : room.x
+                const roomY = updatedBounds ? updatedBounds.y * dobbsPlanScale : room.y
+                const roomWidth = updatedBounds ? updatedBounds.width * dobbsPlanScale : room.w
+                const roomHeight = updatedBounds ? updatedBounds.height * dobbsPlanScale : room.h
                 return (
                   <g
                     key={room.id}
@@ -326,15 +373,15 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
                         setSelectedRoom(current => current?.id === room.id ? null : room)
                       }
                     }}
-                    onMouseEnter={() => setHoveredRoomId(room.id)}
-                    onMouseLeave={() => setHoveredRoomId(null)}
+                    onMouseEnter={() => setHoveredRoom(room)}
+                    onMouseLeave={() => setHoveredRoom(null)}
                     style={{ cursor: 'pointer', outline: 'none' }}
                   >
                     <rect
-                      x={room.x}
-                      y={room.y}
-                      width={room.w}
-                      height={room.h}
+                      x={roomX}
+                      y={roomY}
+                      width={roomWidth}
+                      height={roomHeight}
                       fill={isSelected ? `${catStyle.color}30` : isHovered ? `${catStyle.color}18` : 'transparent'}
                       stroke={isSelected ? catStyle.color : isHovered ? `${catStyle.color}bb` : 'transparent'}
                       strokeWidth={isSelected ? 3 : 2}
@@ -342,8 +389,8 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
                     />
                     {room.hasStreetView && (
                       <circle
-                        cx={room.x + room.w - 14}
-                        cy={room.y + 14}
+                        cx={roomX + roomWidth - 14}
+                        cy={roomY + 14}
                         r="5"
                         fill={catStyle.color}
                         stroke={theme.map}
@@ -419,8 +466,18 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
           ))}
         </div>
 
-        <div className="pointer-events-none absolute bottom-5 left-5 rounded-lg px-3 py-2 text-[10px]" style={{ background: theme.sidebar, color: theme.subtle }}>
-          Drag to move · Scroll to zoom
+        <div className="pointer-events-none absolute bottom-5 left-5 max-w-[min(90%,420px)] rounded-lg px-3 py-2 text-[10px]" style={{ background: theme.sidebar, color: theme.subtle }}>
+          <p>Drag to move · Scroll to zoom</p>
+          <p className="mt-1 font-mono" style={{ color: theme.text }}>
+            Cursor: {pointerCoordinates
+              ? `x ${pointerCoordinates.x.toFixed(1)}, y ${pointerCoordinates.y.toFixed(1)}`
+              : 'move over the map'}
+          </p>
+          {coordinateRoom && (
+            <p className="mt-1 font-mono" style={{ color: theme.text }}>
+              Room data (campus.ts): {coordinateRoom.name} · x {coordinateRoom.x}, y {coordinateRoom.y}, w {coordinateRoom.w}, h {coordinateRoom.h}
+            </p>
+          )}
         </div>
       </main>
     </div>
