@@ -10,7 +10,7 @@ import dobbsCornerHallwayPanorama from '../assets/floor-plans/dobbs-hall/panoram
 import dobbs310HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0101.JPG?url'
 
 export type Direction = 'N' | 'E' | 'S' | 'W'
-export type Category = 'academic' | 'dining' | 'library' | 'sports' | 'admin' | 'outdoors'
+export type Category = 'academic' | 'dining' | 'library' | 'sports' | 'admin' | 'outdoors' | 'fields' | 'parking'
 export type RoomType = 'lobby' | 'classroom' | 'lab' | 'dining' | 'study' | 'office' | 'hallway' | 'bathroom' | 'stairwell' | 'lounge' | 'storage' | 'pool' | 'arena'
 
 export const TURN_RIGHT: Record<Direction, Direction> = { N: 'E', E: 'S', S: 'W', W: 'N' }
@@ -25,6 +25,8 @@ export const CAT_STYLE: Record<Category, { color: string; dim: string; label: st
   sports:    { color: '#22d3ee', dim: '#052530', label: 'Sports'    },
   admin:     { color: '#fbbf24', dim: '#2a1e00', label: 'Admin'     },
   outdoors:  { color: '#4ade80', dim: '#062210', label: 'Outdoors'  },
+  fields:    { color: '#79A684', dim: '#062210', label: 'Fields'    },
+  parking:    { color: '#B0A5A4', dim: '#062210', label: 'Parking'   },
 }
 
 export interface Room {
@@ -146,9 +148,9 @@ export const CAMPUS: CampusLocation[] = [
   {
     id: 'library', name: 'Willson Hall', short: 'Willson',
     category: 'library', building: 'Wentworth Campus',
-    description: 'A seven-story research library with 2M+ volumes, silent study floors, 40 group rooms, and the university\'s rare manuscript collection.',
+    description: 'A welcoming academic hub with classrooms, faculty offices, study areas, and specialized labs for the Wentworth community.',
     hours: 'Mon–Thu 7 am – 2 am · Fri 7 am – 10 pm · Sat–Sun 9 am – 10 pm',
-    amenities: ['Silent Floors 4–7','Group Study Rooms','Digital Archives','Printing Center','Ground-Floor Café'],
+    amenities: ['classrooms','faculty offices',' labs'],
     mx: 55, my: 55, mw: 165, mh: 110,
     neighbors: { E: 'main-hall', S: 'cafeteria' },
     photos: { N: P.library, E: P.hallway, S: P.hallway, W: P.library },
@@ -544,6 +546,10 @@ export const CAMPUS: CampusLocation[] = [
   simpleCampusLocation('annex-south', 'Annex South', 'Annex South', 'academic'),
   simpleCampusLocation('annex-north', 'Annex North', 'Annex North', 'academic'),
   simpleCampusLocation('annex-east', 'Annex East', 'Annex East', 'academic'),
+  simpleCampusLocation('parking-lot-1', 'Annex Parking Lot', 'Annex Parking Lot', 'parking'),
+  simpleCampusLocation('parking-lot-2', 'East Lot', 'East Lot', 'parking'),
+  simpleCampusLocation('parking-lot-3', 'Halleck Street Lot', 'Halleck Street Lot', 'parking'),
+  simpleCampusLocation('sweeny-field', 'Sweeny Field', 'Sweeny Field', 'parking'),
 ]
 
 export const CAMPUS_MAP = Object.fromEntries(CAMPUS.map(l => [l.id, l]))
