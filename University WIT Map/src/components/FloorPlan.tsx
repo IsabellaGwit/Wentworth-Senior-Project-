@@ -321,7 +321,7 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
             background={theme.panel}
             borderColor={theme.border}
             color={theme.text}
-            className="absolute left-5 top-[76px] z-10"
+            className="absolute right-5 top-5 z-10"
           />
         )}
         <svg
@@ -422,7 +422,7 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
         <div
           role="group"
           aria-label="Floor picker"
-          className="absolute right-4 top-1/2 w-[190px] -translate-y-1/2 rounded-xl border p-2 shadow-xl sm:right-6"
+          className="absolute left-5 top-[76px] w-[190px] rounded-xl border p-2 shadow-xl"
           style={{ background: theme.sidebar, borderColor: theme.border, backdropFilter: 'blur(10px)' }}
         >
           <div className="mb-1 px-1">

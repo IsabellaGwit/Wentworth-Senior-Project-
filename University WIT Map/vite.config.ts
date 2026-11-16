@@ -34,10 +34,13 @@ react(),
       host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
       port: parseInt(process.env.PORT || '8443'),
       strictPort: true,
-      watch: {
-        ignored: [
-          '**/.figma/**',
-],
+     watch: {
+    usePolling: true,
+    interval: 50,
+    binaryInterval: 50,
+    ignored: [
+      '**/.figma/**',
+        ],
       },
     },
     preview: {
