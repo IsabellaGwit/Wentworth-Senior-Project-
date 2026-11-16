@@ -9,6 +9,10 @@ import dobbs307HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/h
 import dobbsCornerHallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0099.JPG?url'
 import dobbs310HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0101.JPG?url'
 
+// Williston 3rd Floor
+import willistonInstitutionalPanorama from '../assets/floor-plans/williston-hall/panorama/classrooms/wst-3-inst.JPG?url'
+import willistonFinancePanorama from '../assets/floor-plans/williston-hall/panorama/classrooms/wst-3-fiance.JPG?url'
+
 export type Direction = 'N' | 'E' | 'S' | 'W'
 export type Category = 'academic' | 'dining' | 'library' | 'sports' | 'admin' | 'outdoors' | 'fields' | 'parking'
 export type RoomType = 'lobby' | 'classroom' | 'lab' | 'dining' | 'study' | 'office' | 'hallway' | 'bathroom' | 'stairwell' | 'lounge' | 'storage' | 'pool' | 'arena'
@@ -439,8 +443,20 @@ export const CAMPUS: CampusLocation[] = [
         id: 'wst-3', label: 'Floor 3',
         rooms: [
           STAIR_L, STAIR_R, CORRIDOR('wst-3-hall'),
-          rm('wst-3-ia',   'Institutional Advancement', 'office',    174, 141, 126, 139, true,  'office',   'The Institutional Advancement office, responsible for alumni relations and fundraising.'),
-          rm('wst-3-finance',   'Finance Department',    'office',   415, 2, 125, 139, false),
+          { ...rm('wst-3-ia',   'Institutional Advancement', 'office',    174, 141, 126, 139, true,  'office',   'The Institutional Advancement office, responsible for alumni relations and fundraising.'),
+            panorama: willistonInstitutionalPanorama,
+            panoramaHotspots: [
+              { id: 'wst-3-ia-to-hallway', label: 'Hallway', targetRoomId: 'wst-3-hallway', yaw: 90, pitch: 0 },
+            ],
+           },
+
+          { ...rm('wst-3-finance',   'Finance Department',    'office',   415, 2, 125, 139, false),
+            panorama: willistonFinancePanorama,
+            panoramaHotspots: [
+              { id: 'wst-3-finance-to-hallway', label: 'Hallway', targetRoomId: 'wst-3-hallway', yaw: 90, pitch: 0 },
+            ],
+          },
+          
         ],
       },
       {
