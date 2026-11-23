@@ -11,6 +11,13 @@ import dobbs310HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/h
 import dobbs302Panorama from '../assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs302.JPG?url'
 import dobbs302HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/Dobbs302Hallway.JPG?url'
 
+// DobbsHall 4th Floor
+import dobbs400HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/Dobbs400Hallway.JPG?url'
+
+// Williston 2nd Floor
+import williston200HallwayPanorama from '../assets/floor-plans/williston-hall/panorama/hallways/wst-2-hallway.JPG?url'
+import williston201Panorama from '../assets/floor-plans/williston-hall/panorama/classrooms/wst-2-201.JPG?url'
+
 // Williston 3rd Floor
 import willistonInstitutionalPanorama from '../assets/floor-plans/williston-hall/panorama/classrooms/wst-3-inst.JPG?url'
 import willistonFinancePanorama from '../assets/floor-plans/williston-hall/panorama/classrooms/wst-3-fiance.JPG?url'
@@ -247,11 +254,7 @@ export const CAMPUS: CampusLocation[] = [
       {
         id: 'mh-2', label: 'Floor 2',
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('mh-2-hall'),
-          rm('mh-2-aud',   'Auditorium',   'classroom',  30, 0,440,205, true,  'lecture',  '1,200-seat grand auditorium used for commencements and public lectures.'),
-          rm('mh-2-booth', 'Sound Booth',  'office',    470, 0,220,205, false),
-          rm('mh-2-conf',  'Conference Room','office',   30,240,330,240, false),
-          rm('mh-2-ev',    'Event Prep',   'storage',   360,240,330,240, false),
+          
         ],
       },
       {
@@ -458,12 +461,46 @@ export const CAMPUS: CampusLocation[] = [
       },
       {
         id: 'wst-2', label: 'Floor 2',
+        connections: [
+          {
+            id: 'williston-2-to-williston-3',
+            label: 'Williston Floor 3',
+            x: 364.0,
+            y: 418.4,
+            targetLocationId: 'admin',
+            targetFloorId: 'wst-3',
+          },
+          {
+            id: 'williston-2-to-williston-1',
+            label: 'Williston Floor 1',
+            x: 491.5,
+            y: 418.4,
+            targetLocationId: 'admin',
+            targetFloorId: 'wst-1',
+          },
+          {
+            id: 'williston-2-to-wentworth-2',
+            label: 'Wentworth Floor 2',
+            x: 489.1,
+            y: 240.4,
+            targetLocationId: 'main-hall',
+            targetFloorId: 'mh-2',
+          },
+        ],
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('wst-2-hall'),
-          rm('adm-1-pres',   'President\'s Hall','office',    30, 0,440,205, true,  'office',   'Historic President\'s Hall, originally built in 1892. Features original hardwood and portraits of past presidents.'),
-          rm('adm-1-dean',   'Dean\'s Suite',    'office',   470, 0,220,205, false),
-          rm('adm-1-conf',   'Board Room',       'office',    30,240,440,240, false),
-          rm('adm-1-store',  'Records',          'storage',  470,240,220,240, false),
+          { ...rm('wst-2-202',   'Health Department',    'office',   415, 2, 125, 139, true),
+            panorama: williston200HallwayPanorama,
+            panoramaHotspots: [
+              { id: 'wst-2-hallway-to-201', label: 'Williston 201', targetRoomId: 'wst-2-201', yaw: 67.1, pitch: -0.4 },
+            ],
+          },
+          {
+            ...rm('wst-2-201',  'Health Department',    'office',   174, 141, 126, 139, true),
+            panorama: williston201Panorama,
+            panoramaHotspots: [
+              { id: 'wst-2-201-to-hallway', label: 'Hallway', targetRoomId: 'wst-2-202', yaw: -140.4, pitch: -3.2 },
+            ],
+          }
         ],
       },
       {
@@ -652,6 +689,37 @@ export const CAMPUS: CampusLocation[] = [
         }
       ],
     },
+    {
+      id: 'dobbs-4', 
+      label: 'Floor 4', 
+      connections: [
+        {
+          id: 'dobbs-4-to-dobbs-3',
+          label: 'Dobbs Floor 3',
+          x: 403.3,
+          y: 376.7,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-3',
+        }
+      ],
+      rooms: [
+        {
+          ...rm('dobbs-4-hallway', 'Dobbs 4 Hallway', 'hallway', 0, 0, 0, 0, true, 'hallway', 'The main hallway on the fourth floor of Dobbs Hall.'),
+          panorama: dobbs400HallwayPanorama,
+          panoramaHotspots: [
+            { id: 'dobbs-4-hallway-to-dobbs-3-hallway', label: 'Dobbs Third Floor Hallway', targetRoomId: 'dobbs-3-302-hallway', yaw: -175.7, pitch: -1.2 },
+          ],
+        },
+
+        {
+          ...rm('dobbs-4-401', 'IEEE', 'lobby', 541.2, 12.7, 154, 172, true, 'office', 'The IEEE student chapter office and meeting space.'),
+          panorama: dobbs400HallwayPanorama,
+          panoramaHotspots: [
+            { id: 'dobbs-4-hallway-to-dobbs-3-hallway', label: 'Dobbs Third Floor Hallway', targetRoomId: 'dobbs-3-302-hallway', yaw: -175.7, pitch: -1.2 },
+          ]
+        },
+      ]
+    }
   ]),
 
   simpleCampusLocation('power-plant', 'Power Plant', 'Power Plant', 'admin'),
