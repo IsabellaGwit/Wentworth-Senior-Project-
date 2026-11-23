@@ -8,6 +8,8 @@ import dobbs306HallwayStartPanorama from '../assets/floor-plans/dobbs-hall/panor
 import dobbs307HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0098.JPG?url'
 import dobbsCornerHallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0099.JPG?url'
 import dobbs310HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0101.JPG?url'
+import dobbs302Panorama from '../assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs302.JPG?url'
+import dobbs302HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/Dobbs302Hallway.JPG?url'
 
 // Williston 3rd Floor
 import willistonInstitutionalPanorama from '../assets/floor-plans/williston-hall/panorama/classrooms/wst-3-inst.JPG?url'
@@ -53,10 +55,20 @@ export interface PanoramaHotspot {
   pitch: number
 }
 
+export interface FloorConnection {
+  id: string
+  label: string
+  x: number
+  y: number
+  targetLocationId: string
+  targetFloorId: string
+}
+
 export interface Floor {
   id: string
   label: string
   rooms: Room[]
+  connections?: FloorConnection[]
 }
 
 export interface CampusLocation {
@@ -244,14 +256,29 @@ export const CAMPUS: CampusLocation[] = [
       },
       {
         id: 'mh-3', label: 'Floor 3',
+        connections: [
+        {
+          id: 'wentworth-3-to-dobbs-3',
+          label: 'Dobbs Floor 3',
+          x: 700.8,
+          y: 183.5,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-3',
+        },
+        {
+          id: 'wentworth-3-to-williston-3',
+          label: 'Williston Floor 3',
+          x: 33.7,
+          y: 183.5,
+          targetLocationId: 'admin',
+          targetFloorId: 'wst-3',
+        },
+      ],
         rooms: [
           STAIR_L, STAIR_R, CORRIDOR('mh-2-hall'),
-          rm('mh-2-aud',   'Auditorium',   'classroom',  30, 0,440,205, true,  'lecture',  '1,200-seat grand auditorium used for commencements and public lectures.'),
-          rm('mh-2-booth', 'Sound Booth',  'office',    470, 0,220,205, false),
-          rm('mh-2-conf',  'Conference Room','office',   30,240,330,240, false),
-          rm('mh-2-ev',    'Event Prep',   'storage',   360,240,330,240, false),
+          rm('mh-3-305',   'Wentworth 305',   'classroom',  175.8, 56.5, 79, 85, true),
         ],
-      }
+      },
     ],
   },
 
@@ -441,6 +468,32 @@ export const CAMPUS: CampusLocation[] = [
       },
       {
         id: 'wst-3', label: 'Floor 3',
+        connections: [
+          {
+          id: 'williston-3-to-wentworth-3',
+          label: 'Wentworth Floor 3',
+          x: 639.0,
+          y: 234.0,
+          targetLocationId: 'main-hall',
+          targetFloorId: 'mh-3',
+          },
+          {
+            id: 'williston-3-to-williston-2',
+            label: 'Williston Floor 2',
+            x: 491.5,
+            y: 418.4,
+            targetLocationId: 'admin',
+            targetFloorId: 'wst-2',
+          },
+          {
+            id: 'williston-3-to-williston-4',
+            label: 'Williston Floor 4',
+            x: 364.0,
+            y: 418.4,
+            targetLocationId: 'admin',
+            targetFloorId: 'wst-4',
+          }
+        ],
         rooms: [
           STAIR_L, STAIR_R, CORRIDOR('wst-3-hall'),
           { ...rm('wst-3-ia',   'Institutional Advancement', 'office',    174, 141, 126, 139, true,  'office',   'The Institutional Advancement office, responsible for alumni relations and fundraising.'),
@@ -450,7 +503,7 @@ export const CAMPUS: CampusLocation[] = [
             ],
            },
 
-          { ...rm('wst-3-finance',   'Finance Department',    'office',   415, 2, 125, 139, false),
+          { ...rm('wst-3-finance',   'Finance Department',    'office',   415, 2, 125, 139, true,  'office',   'The Finance Department office, handling budgeting and financial planning for the university.'),
             panorama: willistonFinancePanorama,
             panoramaHotspots: [
               { id: 'wst-3-finance-to-hallway', label: 'Hallway', targetRoomId: 'wst-3-hallway', yaw: 90, pitch: 0 },
@@ -476,9 +529,54 @@ export const CAMPUS: CampusLocation[] = [
     {
       id: 'dobbs-3',
       label: 'Floor 3',
+      connections: [
+        {
+          id: 'dobbs-3-to-wentworth-3',
+          label: 'Wentworth Floor 3',
+          x: 200.4,
+          y: 353.1,
+          targetLocationId: 'main-hall',
+          targetFloorId: 'mh-3',
+        },
+        {
+          id: 'dobbs-3-to-dobbs-4',
+          label: 'Dobbs Floor 4',
+          x: 268.5,
+          y: 498.9,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-4',
+        },
+        {
+          id: 'dobbs-3-to-dobbs-2',
+          label: 'Dobbs Floor 2',
+          x: 420.4,
+          y: 498.9,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-2',
+        },
+      ],
       // Hitbox coordinates account for the 321×455 SVG being centered in the 720×480 viewer.
       rooms: [
+
         rm('dobbs-3-305', 'Dobbs 305', 'classroom', 441.27, 395.60, 86.56, 83.34, false, 'lecture', "A labatory that's closed off to the public for safety reasons."),
+        
+        {
+          ...rm('dobbs-3-302', 'Dobbs 302', 'classroom', 414.3, 324.5, 56, 124, true),
+          panorama: dobbs302Panorama,
+          panoramaHotspots: [
+            { id: 'dobbs-3-302-to-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-302-hallway', yaw: -48.8, pitch: -1.3 },
+          ],
+        },
+
+        {
+          ...rm('dobbs-3-302-hallway', 'Dobbs 302 Hallway', 'hallway', 0,0,0,0, true),
+          panorama: dobbs302HallwayPanorama,
+          panoramaHotspots: [
+            { id: 'dobbs-3-302-hallway-to-302', label: 'Dobbs 302', targetRoomId: 'dobbs-3-302', yaw: -132.0, pitch: -1.1 },
+            { id: 'dobbs-3-302-hallway-to-306', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-start', yaw: 178.6, pitch: -0.4 },
+          ],
+        },
+
         {
           ...rm('dobbs-3-306', 'Dobbs 306', 'classroom', 234.99, 288.79, 205.71, 106.68, true, 'lecture'),
           panorama: dobbs306Panorama,
@@ -509,6 +607,8 @@ export const CAMPUS: CampusLocation[] = [
             panorama: dobbs306HallwayStartPanorama,
             panoramaHotspots: [
               { id: 'dobbs-3-hallway-start-to-306', label: 'Dobbs 306', targetRoomId: 'dobbs-3-306', yaw: 205, pitch: 0 },
+              { id: 'dobbs-307-hallway-to-306-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-0098', yaw: 153.9, pitch: -3.6},
+              { id: 'dobbs-3-hallway-start-to-302-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-302-hallway', yaw: -28.1, pitch: -2.7 },
             ],
         },
 

@@ -41,6 +41,7 @@ export default function StreetView({ building, floor, room, sidePanelOpen, onSid
       <PanoramaCanvas
         src={currentRoom.panorama ?? currentRoom.photos?.N}
         projection={currentRoom.panorama ? 'dual-fisheye' : 'photo'}
+        roomId={currentRoom.id}
         hotspots={connectedHotspots}
         onNavigate={navigateToRoom}
       />

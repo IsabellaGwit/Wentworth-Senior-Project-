@@ -13,7 +13,7 @@ import willistonThirdFloorDark from '../assets/floor-plans/williston-hall/third-
 import willistonThirdFloorLight from '../assets/floor-plans/williston-hall/third-floor-dark.svg'
 
 import type { ThemeMode } from './MapView'
-import { CAT_STYLE, type CampusLocation, type Floor, type Room } from '../data/campus'
+import { CAT_STYLE, type CampusLocation, type Floor, type FloorConnection, type Room } from '../data/campus'
 import SidePanelToggle from './SidePanelToggle'
 
 interface Props {
@@ -24,6 +24,7 @@ interface Props {
   onSidePanelOpenChange: (open: boolean) => void
   onEnterRoom: (room: Room, floor: Floor) => void
   onFloorChange: (floor: Floor) => void
+  onNavigateToFloor: (connection: FloorConnection) => void
   onBack: () => void
 }
 
@@ -90,7 +91,7 @@ function getFloorPlan(locationId: string, floorId: string, themeMode: ThemeMode)
   return null
 }
 
-export default function FloorPlan({ location, initialFloorId, themeMode, sidePanelOpen, onSidePanelOpenChange, onEnterRoom, onFloorChange, onBack }: Props) {
+export default function FloorPlan({ location, initialFloorId, themeMode, sidePanelOpen, onSidePanelOpenChange, onEnterRoom, onFloorChange, onNavigateToFloor, onBack }: Props) {
   const { floors, category } = location
   const catStyle = CAT_STYLE[category]
   const theme = FLOOR_THEMES[themeMode]
@@ -100,14 +101,18 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null)
   const [hoveredRoom, setHoveredRoom] = useState<Room | null>(null)
   const [pointerCoordinates, setPointerCoordinates] = useState<{ x: number; y: number } | null>(null)
+  const [pinnedCoordinates, setPinnedCoordinates] = useState<{ x: number; y: number } | null>(null)
   const [viewBox, setViewBox] = useState({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
   const [drag, setDrag] = useState<{ pointerId: number; x: number; y: number; originX: number; originY: number } | null>(null)
+  const dragMovedRef = useRef(false)
   const svgRef = useRef<SVGSVGElement>(null)
 
   useEffect(() => {
     if (initialFloorId && floors.some(floor => floor.id === initialFloorId)) {
       setActiveFloorId(initialFloorId)
       setSelectedRoom(null)
+      setPinnedCoordinates(null)
+      setPointerCoordinates(null)
       setViewBox({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
     }
   }, [floors, initialFloorId])
@@ -117,6 +122,7 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
   const floorPlan = getFloorPlan(location.id, activeFloor.id, themeMode)
   const interactiveRooms = activeFloor.rooms.filter(room => INTERACTIVE_ROOM_TYPES.includes(room.type))
   const coordinateRoom = hoveredRoom ?? selectedRoom
+  const coordinateReadout = pinnedCoordinates ?? pointerCoordinates
   const selectedImage = selectedRoom?.photos?.N ?? location.photos.N
   const updatedDobbsRooms = location.id === 'dobbs-hall' && activeFloor.id === 'dobbs-3' && themeMode === 'dark'
   const dobbsPlanScale = Math.min(MAP_WIDTH / DOBBS_THIRD_FLOOR_SIZE.width, MAP_HEIGHT / DOBBS_THIRD_FLOOR_SIZE.height)
@@ -126,12 +132,26 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
     setActiveFloorId(floor.id)
     setSelectedRoom(null)
     setHoveredRoom(null)
+    setPinnedCoordinates(null)
+    setPointerCoordinates(null)
     setViewBox({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
     onFloorChange(floor)
   }
 
+  const getMapCoordinates = (clientX: number, clientY: number) => {
+    const svg = svgRef.current
+    const screenTransform = svg?.getScreenCTM()
+    if (!svg || !screenTransform) return null
+    const point = svg.createSVGPoint()
+    point.x = clientX
+    point.y = clientY
+    const mapPoint = point.matrixTransform(screenTransform.inverse())
+    return { x: mapPoint.x, y: mapPoint.y }
+  }
+
   const startPan = (event: PointerEvent<SVGSVGElement>) => {
-    if ((event.target as SVGElement).closest('[data-room-id]')) return
+    dragMovedRef.current = false
+    if ((event.target as SVGElement).closest('[data-room-id], [data-floor-connection-id]')) return
     event.currentTarget.setPointerCapture(event.pointerId)
     setDrag({
       pointerId: event.pointerId,
@@ -143,18 +163,12 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
   }
 
   const movePan = (event: PointerEvent<SVGSVGElement>) => {
-    const svg = svgRef.current
-    const screenTransform = svg?.getScreenCTM()
-    if (svg && screenTransform) {
-      const point = svg.createSVGPoint()
-      point.x = event.clientX
-      point.y = event.clientY
-      const mapPoint = point.matrixTransform(screenTransform.inverse())
-      setPointerCoordinates({ x: mapPoint.x, y: mapPoint.y })
-    }
+    const mapPoint = getMapCoordinates(event.clientX, event.clientY)
+    if (mapPoint) setPointerCoordinates(mapPoint)
 
     if (!drag || drag.pointerId !== event.pointerId) return
-    const rect = svg?.getBoundingClientRect()
+    if (Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y) > 3) dragMovedRef.current = true
+    const rect = svgRef.current?.getBoundingClientRect()
     if (!rect) return
     const scale = viewBox.w / rect.width
     setViewBox(current => ({
@@ -337,7 +351,19 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
           onPointerUp={event => {
             if (drag?.pointerId === event.pointerId) setDrag(null)
           }}
-          onPointerCancel={() => setDrag(null)}
+          onPointerCancel={() => {
+            dragMovedRef.current = false
+            setDrag(null)
+          }}
+          onClick={event => {
+            if (event.detail === 0) return
+            if (dragMovedRef.current) {
+              dragMovedRef.current = false
+              return
+            }
+            const mapPoint = getMapCoordinates(event.clientX, event.clientY)
+            if (mapPoint) setPinnedCoordinates(mapPoint)
+          }}
           onWheel={zoomMap}
         >
           <rect x="-1000" y="-1000" width="2720" height="2480" fill={theme.map} />
@@ -410,6 +436,61 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
               <text x="360" y="244" textAnchor="middle" fill={theme.subtle} fontSize="10" fontFamily="Inter, sans-serif">{location.name} · {activeFloor.label}</text>
             </g>
           )}
+          {pinnedCoordinates && (
+            <g transform={`translate(${pinnedCoordinates.x} ${pinnedCoordinates.y})`} pointerEvents="none" aria-label="Pinned floor-plan location">
+              <path
+                d="M0 18s-10-11.4-10-18a10 10 0 1 1 20 0c0 6.6-10 18-10 18Z"
+                fill="#f43f5e"
+                stroke="white"
+                strokeWidth="2"
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle r="3" fill="white" />
+            </g>
+          )}
+          {activeFloor.connections?.map(connection => (
+            <g
+              key={connection.id}
+              data-floor-connection-id={connection.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`Go to ${connection.label}`}
+              onClick={event => {
+                event.stopPropagation()
+                onNavigateToFloor(connection)
+              }}
+              onKeyDown={event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  onNavigateToFloor(connection)
+                }
+              }}
+              style={{ cursor: 'pointer', outline: 'none' }}
+            >
+              <rect
+                x={connection.x - 60}
+                y={connection.y - 15}
+                width="120"
+                height="30"
+                rx="7"
+                fill={catStyle.color}
+                stroke="white"
+                strokeWidth="1.5"
+                vectorEffect="non-scaling-stroke"
+              />
+              <text
+                x={connection.x}
+                y={connection.y + 3}
+                textAnchor="middle"
+                fill="#07111f"
+                fontSize="9"
+                fontWeight="700"
+                pointerEvents="none"
+              >
+                {connection.label}
+              </text>
+            </g>
+          ))}
         </svg>
 
         <div className="pointer-events-none absolute left-5 top-5 rounded-lg border px-3 py-2" style={{ background: theme.sidebar, borderColor: theme.border }}>
@@ -417,6 +498,8 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
           <p className="mt-0.5 text-[10px]" style={{ color: theme.faint }}>
             {floorPlan ? `${location.short} · Select a room` : `${location.short} · Plan not added`}
           </p>
+          <p className="mt-1 font-mono text-[9px]" style={{ color: theme.text }}>Building ID: {location.id}</p>
+          <p className="font-mono text-[9px]" style={{ color: theme.text }}>Floor ID: {activeFloor.id}</p>
         </div>
 
         <div
@@ -467,10 +550,10 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
         </div>
 
         <div className="pointer-events-none absolute bottom-5 left-5 max-w-[min(90%,420px)] rounded-lg px-3 py-2 text-[10px]" style={{ background: theme.sidebar, color: theme.subtle }}>
-          <p>Drag to move · Scroll to zoom</p>
+          <p>Click to pin coordinates · Drag to move · Scroll to zoom</p>
           <p className="mt-1 font-mono" style={{ color: theme.text }}>
-            Cursor: {pointerCoordinates
-              ? `x ${pointerCoordinates.x.toFixed(1)}, y ${pointerCoordinates.y.toFixed(1)}`
+            {pinnedCoordinates ? 'Pinned' : 'Cursor'}: {coordinateReadout
+              ? `x ${coordinateReadout.x.toFixed(1)}, y ${coordinateReadout.y.toFixed(1)}`
               : 'move over the map'}
           </p>
           {coordinateRoom && (

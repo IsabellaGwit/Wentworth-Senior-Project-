@@ -4,6 +4,7 @@ import type { PanoramaHotspot } from '../data/campus'
 interface Props {
   src?: string
   projection: 'dual-fisheye' | 'photo'
+  roomId: string
   hotspots: PanoramaHotspot[]
   onNavigate: (targetRoomId: string) => void
 }
@@ -111,7 +112,7 @@ function hotspotPosition(hotspot: PanoramaHotspot, view: ViewState, width: numbe
   return { x, y }
 }
 
-export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }: Props) {
+export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNavigate }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const viewRef = useRef<ViewState>({ yaw: 0, pitch: 0, fov: 105 })
   const previousSrcRef = useRef(src)
@@ -274,6 +275,8 @@ export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }
     })
   }
 
+  const hotspotYaw = ((view.yaw + 180) % 360 + 360) % 360 - 180
+
   return (
     <div className="absolute inset-0 overflow-hidden bg-black">
       {src && projection === 'dual-fisheye' ? (
@@ -324,6 +327,14 @@ export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }
       {src && projection === 'dual-fisheye' && !error && (
         <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full border border-white/10 bg-slate-950/65 px-4 py-2 text-xs text-white/80 backdrop-blur">
           Drag to look around · Scroll to zoom
+        </div>
+      )}
+      {src && projection === 'dual-fisheye' && !error && (
+        <div className="pointer-events-none absolute bottom-16 right-5 rounded-xl border border-white/10 bg-slate-950/75 px-3 py-2 text-xs text-white/85 backdrop-blur">
+          <div className="font-semibold text-white">Viewing direction</div>
+          <code className="mt-1 block">roomId: {roomId}</code>
+          <code className="mt-1 block">yaw: {hotspotYaw.toFixed(1)}°, pitch: {view.pitch.toFixed(1)}°</code>
+          <div className="mt-1 text-[10px] text-white/60">Use as hotspot yaw/pitch</div>
         </div>
       )}
     </div>

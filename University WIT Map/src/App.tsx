@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import MapView, { type ThemeMode } from './components/MapView'
 import FloorPlan from './components/FloorPlan'
 import StreetView from './components/StreetView'
-import { CAMPUS, type CampusLocation, type Floor, type Room } from './data/campus'
+import { CAMPUS, type CampusLocation, type Floor, type FloorConnection, type Room } from './data/campus'
 
 type AppRoute =
   | { view: 'map'; selectedLocationId: string | null }
@@ -82,6 +82,16 @@ export default function App() {
     setRoute({ view: 'floorplan', locationId: location.id, floorId: floor.id })
   }
 
+  const navigateToFloorConnection = (connection: FloorConnection) => {
+    const targetLocation = CAMPUS.find(candidate => candidate.id === connection.targetLocationId)
+    const targetFloor = targetLocation?.floors.find(candidate => candidate.id === connection.targetFloorId)
+    if (!targetLocation || !targetFloor) {
+      console.error(`Invalid floor connection target: ${connection.targetLocationId}/${connection.targetFloorId}`)
+      return
+    }
+    goToFloorPlan(targetLocation, targetFloor.id)
+  }
+
   const changeFloor = (floor: Floor) => {
     if (route.view !== 'floorplan') return
     const location = CAMPUS.find(candidate => candidate.id === route.locationId)
@@ -125,6 +135,7 @@ export default function App() {
           onSidePanelOpenChange={setSidePanelOpen}
           onEnterRoom={goToStreetView}
           onFloorChange={changeFloor}
+          onNavigateToFloor={navigateToFloorConnection}
           onBack={() => {
             window.history.replaceState(null, '', locationPath(location))
             setRoute({ view: 'map', selectedLocationId: location.id })
