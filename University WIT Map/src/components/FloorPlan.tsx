@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type PointerEvent, type WheelEvent } from 'react'
 
 import WillsonGroundFloorPlanLight from '../assets/floor-plans/willson-hall/ground-floor-light.svg'
 import WillsonGroundFloorPlanDark from '../assets/floor-plans/willson-hall/ground-floor-dark.svg'
@@ -23,6 +23,49 @@ import type { ThemeMode } from './MapView'
 import { CAT_STYLE, type CampusLocation, type Floor, type FloorConnection, type Room } from '../data/campus'
 import SidePanelToggle from './SidePanelToggle'
 
+interface FloorPlanEditorProps {
+  open: boolean
+  location: CampusLocation
+  floor: Floor
+  initialRooms: Room[]
+  backgroundImage: string | null
+  onDraftChange: (draft: FloorPlanDebugDraft) => void
+  onClose: () => void
+}
+
+interface FloorPlanDebugDraft {
+  version: number
+  locationId: string
+  floorId: string
+  width: number
+  height: number
+  backgroundSvg?: string
+  rooms?: Room[]
+  doors?: FloorPlanDoor[]
+  elements?: Array<(Room & { kind: 'room' }) | FloorPlanDoor>
+}
+
+interface FloorPlanDoor {
+  kind: 'door'
+  id: string
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+interface FloorPlanDebugModule {
+  default: ComponentType<FloorPlanEditorProps>
+  loadFloorPlanDraft?: (locationId: string, floorFolder: string) => Promise<FloorPlanDebugDraft | null>
+  saveFloorPlanDraft?: (locationId: string, floorFolder: string, draft: FloorPlanDebugDraft) => Promise<void>
+}
+
+const floorPlanEditorModules = import.meta.env.DEV
+  ? import.meta.glob<FloorPlanDebugModule>('./FloorPlanEditor.tsx', { eager: true })
+  : {}
+const floorPlanDebug = Object.values(floorPlanEditorModules)[0]
+const FloorPlanEditor = floorPlanDebug?.default
+
 interface Props {
   location: CampusLocation
   initialFloorId?: string
@@ -35,9 +78,6 @@ interface Props {
   onBack: () => void
 }
 
-const INTERACTIVE_ROOM_TYPES: readonly Room['type'][] = [
-  'lobby', 'classroom', 'lab', 'dining', 'study', 'office', 'bathroom', 'lounge', 'storage', 'pool', 'arena',
-]
 const MAP_WIDTH = 720
 const MAP_HEIGHT = 480
 const DOBBS_THIRD_FLOOR_SIZE = { width: 325, height: 701 }
@@ -80,6 +120,23 @@ const FLOOR_THEMES = {
   },
 } as const
 
+function floorFolder(label: string) {
+  return label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'floor'
+}
+
+function draftRooms(draft: FloorPlanDebugDraft | null): Room[] {
+  if (!draft) return []
+  const normalizeRoom = (item: Room & { kind?: string; previewImage?: string }): Room => {
+    const { kind: _kind, previewImage, ...room } = item
+    return {
+      ...room,
+      photos: room.photos ?? (previewImage ? { N: previewImage, E: previewImage, S: previewImage, W: previewImage } : undefined),
+    }
+  }
+  if (draft.rooms) return draft.rooms.map(room => normalizeRoom(room as Room & { previewImage?: string }))
+  return (draft.elements ?? []).flatMap(element => element.kind === 'room' ? [normalizeRoom(element)] : [])
+}
+
 // getFloorPlan( locationId comes from campus.ts's ID entries, floorId also comes from campus.ts. )
 
 function getFloorPlan(locationId: string, floorId: string, themeMode: ThemeMode) {
@@ -112,6 +169,13 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
     () => (floors.find(floor => floor.id === initialFloorId) ?? floors[0]).id,
   )
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null)
+  const [editorOpen, setEditorOpen] = useState(false)
+  const [debugDraft, setDebugDraft] = useState<FloorPlanDebugDraft | null>(null)
+  const [draftError, setDraftError] = useState('')
+  const [roomEditValues, setRoomEditValues] = useState<Room | null>(null)
+  const [roomEditError, setRoomEditError] = useState('')
+  const [roomEditMessage, setRoomEditMessage] = useState('')
+  const [roomEditSaving, setRoomEditSaving] = useState(false)
   const [hoveredRoom, setHoveredRoom] = useState<Room | null>(null)
   const [pointerCoordinates, setPointerCoordinates] = useState<{ x: number; y: number } | null>(null)
   const [pinnedCoordinates, setPinnedCoordinates] = useState<{ x: number; y: number } | null>(null)
@@ -132,14 +196,50 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
 
   const activeFloorIndex = floors.findIndex(floor => floor.id === activeFloorId)
   const activeFloor = floors[activeFloorIndex] ?? floors[0]
-  const floorPlan = getFloorPlan(location.id, activeFloor.id, themeMode)
-  const interactiveRooms = activeFloor.rooms.filter(room => INTERACTIVE_ROOM_TYPES.includes(room.type))
+  const currentDraft = debugDraft?.locationId === location.id && debugDraft.floorId === activeFloor.id ? debugDraft : null
+  const floorPlan = currentDraft?.backgroundSvg ?? getFloorPlan(location.id, activeFloor.id, themeMode)
+  const mapWidth = currentDraft?.width || MAP_WIDTH
+  const mapHeight = currentDraft?.height || MAP_HEIGHT
+  const roomMap = new Map((currentDraft ? [] : activeFloor.rooms).map(room => [room.id, room]))
+  draftRooms(currentDraft).forEach(room => roomMap.set(room.id, room))
+  const floorRooms = [...roomMap.values()]
+  const interactiveRooms = floorRooms.filter(room => room.w > 0 && room.h > 0)
   const coordinateRoom = hoveredRoom ?? selectedRoom
   const coordinateReadout = pinnedCoordinates ?? pointerCoordinates
   const selectedImage = selectedRoom?.photos?.N ?? location.photos.N
-  const updatedDobbsRooms = location.id === 'dobbs-hall' && activeFloor.id === 'dobbs-3' && themeMode === 'dark'
+  const updatedDobbsRooms = !currentDraft && location.id === 'dobbs-hall' && activeFloor.id === 'dobbs-3' && themeMode === 'dark'
   const dobbsPlanScale = Math.min(MAP_WIDTH / DOBBS_THIRD_FLOOR_SIZE.width, MAP_HEIGHT / DOBBS_THIRD_FLOOR_SIZE.height)
   const dobbsPlanOffsetX = (MAP_WIDTH - DOBBS_THIRD_FLOOR_SIZE.width * dobbsPlanScale) / 2
+  const editorRooms = floorRooms.map(room => {
+    const updatedBounds = updatedDobbsRooms ? DOBBS_THIRD_FLOOR_ROOM_BOUNDS[room.id] : undefined
+    return updatedBounds ? {
+      ...room,
+      x: dobbsPlanOffsetX + updatedBounds.x * dobbsPlanScale,
+      y: updatedBounds.y * dobbsPlanScale,
+      w: updatedBounds.width * dobbsPlanScale,
+      h: updatedBounds.height * dobbsPlanScale,
+    } : room
+  })
+
+  useEffect(() => {
+    if (!floorPlanDebug?.loadFloorPlanDraft) {
+      setDebugDraft(null)
+      return
+    }
+    let disposed = false
+    setDebugDraft(null)
+    setDraftError('')
+    void floorPlanDebug.loadFloorPlanDraft(location.id, floorFolder(activeFloor.label)).then(draft => {
+      if (!disposed) setDebugDraft(draft)
+    }).catch(cause => {
+      if (!disposed) setDraftError(cause instanceof Error ? cause.message : 'Could not load the floor-plan draft.')
+    })
+    return () => { disposed = true }
+  }, [location.id, activeFloor.id, activeFloor.label])
+
+  useEffect(() => {
+    setViewBox({ x: 0, y: 0, w: mapWidth, h: mapHeight })
+  }, [activeFloor.id, mapWidth, mapHeight])
 
   const changeFloor = (floor: Floor) => {
     setActiveFloorId(floor.id)
@@ -147,6 +247,9 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
     setHoveredRoom(null)
     setPinnedCoordinates(null)
     setPointerCoordinates(null)
+    setRoomEditValues(null)
+    setRoomEditError('')
+    setRoomEditMessage('')
     setViewBox({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
     onFloorChange(floor)
   }
@@ -199,8 +302,8 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
     const mx = (event.clientX - rect.left) / rect.width
     const my = (event.clientY - rect.top) / rect.height
     setViewBox(current => {
-      const width = Math.max(300, Math.min(MAP_WIDTH, current.w * factor))
-      const height = width * MAP_HEIGHT / MAP_WIDTH
+      const width = Math.max(mapWidth * 0.05, Math.min(mapWidth, current.w * factor))
+      const height = width * mapHeight / mapWidth
       return {
         x: current.x + (current.w - width) * mx,
         y: current.y + (current.h - height) * my,
@@ -212,8 +315,8 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
 
   const zoomBy = (factor: number) => {
     setViewBox(current => {
-      const width = Math.max(300, Math.min(MAP_WIDTH, current.w * factor))
-      const height = width * MAP_HEIGHT / MAP_WIDTH
+      const width = Math.max(mapWidth * 0.05, Math.min(mapWidth, current.w * factor))
+      const height = width * mapHeight / mapWidth
       return {
         x: current.x + (current.w - width) / 2,
         y: current.y + (current.h - height) / 2,
@@ -221,6 +324,50 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
         h: height,
       }
     })
+  }
+
+  const saveRoomChanges = async () => {
+    if (!selectedRoom || !roomEditValues || !floorPlanDebug?.saveFloorPlanDraft) return
+    const updatedRoom = { ...roomEditValues, id: roomEditValues.id.trim(), name: roomEditValues.name.trim() }
+    if (!updatedRoom.id || !updatedRoom.name) {
+      setRoomEditError('Room ID and name are required.')
+      return
+    }
+    if (floorRooms.some(room => room.id === updatedRoom.id && room.id !== selectedRoom.id)) {
+      setRoomEditError('That room ID is already in use on this floor.')
+      return
+    }
+
+    const rooms = floorRooms.map(room => room.id === selectedRoom.id ? updatedRoom : room).map(room => ({
+      ...room,
+      panoramaHotspots: room.panoramaHotspots?.map(hotspot => hotspot.targetRoomId === selectedRoom.id
+        ? { ...hotspot, targetRoomId: updatedRoom.id }
+        : hotspot),
+    }))
+    const draft: FloorPlanDebugDraft = {
+      version: 2,
+      locationId: location.id,
+      floorId: activeFloor.id,
+      width: currentDraft?.width ?? MAP_WIDTH,
+      height: currentDraft?.height ?? MAP_HEIGHT,
+      backgroundSvg: currentDraft?.backgroundSvg,
+      rooms,
+      doors: currentDraft?.doors ?? (currentDraft?.elements ?? []).filter((element): element is FloorPlanDoor => element.kind === 'door'),
+    }
+
+    setRoomEditSaving(true)
+    setRoomEditError('')
+    try {
+      await floorPlanDebug.saveFloorPlanDraft(location.id, floorFolder(activeFloor.label), draft)
+      setDebugDraft(draft)
+      setSelectedRoom(updatedRoom)
+      setRoomEditValues(null)
+      setRoomEditMessage('Saved to plan.debug.json.')
+    } catch (cause) {
+      setRoomEditError(cause instanceof Error ? cause.message : 'Could not save this room to the debug draft.')
+    } finally {
+      setRoomEditSaving(false)
+    }
   }
 
   return (
@@ -266,7 +413,10 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
               <img src={selectedImage} alt={`${selectedRoom.name} interior`} className="h-full w-full object-cover" />
               <button
                 type="button"
-                onClick={() => setSelectedRoom(null)}
+                onClick={() => {
+                  setSelectedRoom(null)
+                  setRoomEditValues(null)
+                }}
                 aria-label="Close room details"
                 className="absolute right-3 top-3 rounded-full border p-2 transition-colors"
                 style={{ background: theme.panel, borderColor: theme.border, color: theme.text }}
@@ -277,15 +427,138 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
               </button>
             </div>
             <div className="p-6">
-              <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: catStyle.color }}>
-                {activeFloor.label} · {selectedRoom.type}
-              </span>
-              <h2 className="mt-1 text-lg font-bold" style={{ color: theme.title, fontFamily: 'Outfit, sans-serif' }}>{selectedRoom.name}</h2>
-              <p className="mt-2 text-xs" style={{ color: theme.faint }}>{location.name}</p>
-              <p className="mt-4 text-xs leading-relaxed" style={{ color: theme.muted }}>
-                {selectedRoom.description ?? 'Room information will be added here.'}
-              </p>
-              {selectedRoom.hasStreetView && (
+              {import.meta.env.DEV && roomEditValues ? (
+                <form onSubmit={event => {
+                  event.preventDefault()
+                  void saveRoomChanges()
+                }} className="space-y-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">Editing debug draft only</p>
+                  {([
+                    ['Room ID', 'id'],
+                    ['Name', 'name'],
+                  ] as const).map(([label, field]) => (
+                    <label key={field} className="block text-[11px]" style={{ color: theme.muted }}>
+                      {label}
+                      <input
+                        value={roomEditValues[field]}
+                        onChange={event => setRoomEditValues(current => current ? { ...current, [field]: event.target.value } : current)}
+                        className="mt-1 w-full rounded-md border px-2.5 py-2 text-xs outline-none focus:border-sky-400"
+                        style={{ background: theme.panel, borderColor: theme.border, color: theme.title }}
+                      />
+                    </label>
+                  ))}
+                  <label className="block text-[11px]" style={{ color: theme.muted }}>
+                    Room type
+                    <select
+                      value={roomEditValues.type}
+                      onChange={event => setRoomEditValues(current => current ? { ...current, type: event.target.value as Room['type'] } : current)}
+                      className="mt-1 w-full rounded-md border px-2.5 py-2 text-xs outline-none"
+                      style={{ background: theme.panel, borderColor: theme.border, color: theme.title }}
+                    >
+                      {(['lobby', 'classroom', 'lab', 'dining', 'study', 'office', 'hallway', 'bathroom', 'stairwell', 'lounge', 'storage', 'pool', 'arena'] as const).map(type => <option key={type}>{type}</option>)}
+                    </select>
+                  </label>
+                  <label className="block text-[11px]" style={{ color: theme.muted }}>
+                    Description
+                    <textarea
+                      rows={3}
+                      value={roomEditValues.description ?? ''}
+                      onChange={event => setRoomEditValues(current => current ? { ...current, description: event.target.value } : current)}
+                      className="mt-1 w-full rounded-md border px-2.5 py-2 text-xs outline-none"
+                      style={{ background: theme.panel, borderColor: theme.border, color: theme.title }}
+                    />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(['x', 'y', 'w', 'h'] as const).map(field => (
+                      <label key={field} className="text-[11px] uppercase" style={{ color: theme.muted }}>
+                        {field}
+                        <input
+                          type="number"
+                          min={0}
+                          step="0.1"
+                          value={roomEditValues[field]}
+                          onChange={event => setRoomEditValues(current => current ? { ...current, [field]: Number(event.target.value) } : current)}
+                          className="mt-1 w-full rounded-md border px-2.5 py-2 text-xs"
+                          style={{ background: theme.panel, borderColor: theme.border, color: theme.title }}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <fieldset>
+                    <legend className="mb-1 text-[11px]" style={{ color: theme.muted }}>Room photos</legend>
+                    <div className="space-y-2">
+                      {(['N', 'E', 'S', 'W'] as const).map(direction => (
+                        <label key={direction} className="flex items-center gap-2 text-[10px]" style={{ color: theme.muted }}>
+                          <span>{direction}</span>
+                          <input
+                            value={roomEditValues.photos?.[direction] ?? ''}
+                            onChange={event => setRoomEditValues(current => current ? {
+                              ...current,
+                              photos: { ...location.photos, ...current.photos, [direction]: event.target.value },
+                            } : current)}
+                            className="min-w-0 flex-1 rounded-md border px-2 py-1.5 text-[10px]"
+                            style={{ background: theme.panel, borderColor: theme.border, color: theme.title }}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <label className="block text-[11px]" style={{ color: theme.muted }}>
+                    Panorama image URL
+                    <input
+                      value={roomEditValues.panorama ?? ''}
+                      onChange={event => setRoomEditValues(current => current ? { ...current, panorama: event.target.value } : current)}
+                      className="mt-1 w-full rounded-md border px-2.5 py-2 text-xs"
+                      style={{ background: theme.panel, borderColor: theme.border, color: theme.title }}
+                    />
+                  </label>
+                  <label className="flex items-center gap-2 text-[11px]" style={{ color: theme.muted }}>
+                    <input
+                      type="checkbox"
+                      checked={roomEditValues.hasStreetView}
+                      onChange={event => setRoomEditValues(current => current ? { ...current, hasStreetView: event.target.checked } : current)}
+                    />
+                    Panorama available
+                  </label>
+                  {roomEditError && <p role="alert" className="text-xs text-red-400">{roomEditError}</p>}
+                  <div className="flex gap-2">
+                    <button type="submit" disabled={roomEditSaving} className="flex-1 rounded-lg py-2 text-xs font-semibold disabled:opacity-50" style={{ background: catStyle.color, color: '#07111f' }}>
+                      {roomEditSaving ? 'Saving…' : 'Save debug draft'}
+                    </button>
+                    <button type="button" onClick={() => { setRoomEditValues(null); setRoomEditError('') }} className="rounded-lg border px-3 py-2 text-xs" style={{ borderColor: theme.border, color: theme.text }}>
+                      Cancel
+                    </button>
+                  </div>
+                  <p className="text-[10px]" style={{ color: theme.faint }}>This writes only to plan.debug.json. campus.ts is unchanged.</p>
+                </form>
+              ) : (
+                <>
+                  <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: catStyle.color }}>
+                    {activeFloor.label} · {selectedRoom.type}
+                  </span>
+                  <h2 className="mt-1 text-lg font-bold" style={{ color: theme.title, fontFamily: 'Outfit, sans-serif' }}>{selectedRoom.name}</h2>
+                  <p className="mt-2 text-xs" style={{ color: theme.faint }}>{location.name}</p>
+                  <p className="mt-4 text-xs leading-relaxed" style={{ color: theme.muted }}>
+                    {selectedRoom.description ?? 'Room information will be added here.'}
+                  </p>
+                  {import.meta.env.DEV && floorPlanDebug?.saveFloorPlanDraft && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRoomEditValues({ ...selectedRoom })
+                        setRoomEditError('')
+                        setRoomEditMessage('')
+                      }}
+                      className="mt-4 w-full rounded-lg border py-2 text-xs font-semibold"
+                      style={{ borderColor: theme.border, color: theme.title, background: theme.panel }}
+                    >
+                      Edit room details
+                    </button>
+                  )}
+                </>
+              )}
+              {roomEditMessage && !roomEditValues && <p role="status" className="mt-3 text-xs text-emerald-500">{roomEditMessage}</p>}
+              {!roomEditValues && selectedRoom.hasStreetView && (
                 <button
                   type="button"
                   onClick={() => onEnterRoom(selectedRoom, activeFloor)}
@@ -310,13 +583,17 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
               <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider" style={{ color: theme.subtle }}>
                 Rooms · {activeFloor.label}
               </p>
-              {interactiveRooms.length > 0 ? (
+              {floorRooms.length > 0 ? (
                 <div className="flex flex-col">
-                  {interactiveRooms.map(room => (
+                  {floorRooms.map(room => (
                     <button
                       key={room.id}
                       type="button"
-                      onClick={() => setSelectedRoom(room)}
+                      onClick={() => {
+                        setSelectedRoom(room)
+                        setRoomEditValues(null)
+                        setRoomEditMessage('')
+                      }}
                       className="flex items-center justify-between border-b py-2.5 text-left text-xs transition-colors"
                       style={{ borderColor: theme.border, color: theme.text }}
                     >
@@ -330,6 +607,7 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
                   No floor plan or room information has been added for this floor yet.
                 </p>
               )}
+              {draftError && <p role="alert" className="mt-3 text-xs text-red-400">{draftError}</p>}
             </div>
           </div>
         )}
@@ -386,67 +664,75 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
             </pattern>
           </defs>
           <rect x="-1000" y="-1000" width="2720" height="2480" fill="url(#floor-grid)" />
-          {floorPlan ? (
-            <>
-              <image href={floorPlan} x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} />
-              {interactiveRooms.map(room => {
-                const isSelected = selectedRoom?.id === room.id
-                const isHovered = hoveredRoom === room
-                const updatedBounds = updatedDobbsRooms ? DOBBS_THIRD_FLOOR_ROOM_BOUNDS[room.id] : undefined
-                const roomX = updatedBounds ? dobbsPlanOffsetX + updatedBounds.x * dobbsPlanScale : room.x
-                const roomY = updatedBounds ? updatedBounds.y * dobbsPlanScale : room.y
-                const roomWidth = updatedBounds ? updatedBounds.width * dobbsPlanScale : room.w
-                const roomHeight = updatedBounds ? updatedBounds.height * dobbsPlanScale : room.h
-                return (
-                  <g
-                    key={room.id}
-                    data-room-id={room.id}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${room.name}${room.hasStreetView ? ', panorama available' : ''}`}
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedRoom(current => current?.id === room.id ? null : room)}
-                    onKeyDown={event => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault()
-                        setSelectedRoom(current => current?.id === room.id ? null : room)
-                      }
-                    }}
-                    onMouseEnter={() => setHoveredRoom(room)}
-                    onMouseLeave={() => setHoveredRoom(null)}
-                    style={{ cursor: 'pointer', outline: 'none' }}
-                  >
-                    <rect
-                      x={roomX}
-                      y={roomY}
-                      width={roomWidth}
-                      height={roomHeight}
-                      fill={isSelected ? `${catStyle.color}30` : isHovered ? `${catStyle.color}18` : 'transparent'}
-                      stroke={isSelected ? catStyle.color : isHovered ? `${catStyle.color}bb` : 'transparent'}
-                      strokeWidth={isSelected ? 3 : 2}
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    {room.hasStreetView && (
-                      <circle
-                        cx={roomX + roomWidth - 14}
-                        cy={roomY + 14}
-                        r="5"
-                        fill={catStyle.color}
-                        stroke={theme.map}
-                        strokeWidth="2"
-                        vectorEffect="non-scaling-stroke"
-                        pointerEvents="none"
-                      />
-                    )}
-                  </g>
-                )
-              })}
-            </>
-          ) : (
+          {floorPlan && <image href={floorPlan} x="0" y="0" width={mapWidth} height={mapHeight} />}
+          {interactiveRooms.map(room => {
+            const isSelected = selectedRoom?.id === room.id
+            const isHovered = hoveredRoom?.id === room.id
+            const updatedBounds = updatedDobbsRooms ? DOBBS_THIRD_FLOOR_ROOM_BOUNDS[room.id] : undefined
+            const roomX = updatedBounds ? dobbsPlanOffsetX + updatedBounds.x * dobbsPlanScale : room.x
+            const roomY = updatedBounds ? updatedBounds.y * dobbsPlanScale : room.y
+            const roomWidth = updatedBounds ? updatedBounds.width * dobbsPlanScale : room.w
+            const roomHeight = updatedBounds ? updatedBounds.height * dobbsPlanScale : room.h
+            return (
+              <g
+                key={room.id}
+                data-room-id={room.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`${room.name}${room.hasStreetView ? ', panorama available' : ''}`}
+                aria-pressed={isSelected}
+                onClick={() => {
+                  setSelectedRoom(current => current?.id === room.id ? null : room)
+                  setRoomEditValues(null)
+                  setRoomEditMessage('')
+                }}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setSelectedRoom(current => current?.id === room.id ? null : room)
+                    setRoomEditValues(null)
+                    setRoomEditMessage('')
+                  }
+                }}
+                onMouseEnter={() => setHoveredRoom(room)}
+                onMouseLeave={() => setHoveredRoom(null)}
+                style={{ cursor: 'pointer', outline: 'none' }}
+              >
+                <rect
+                  x={roomX}
+                  y={roomY}
+                  width={roomWidth}
+                  height={roomHeight}
+                  fill={isSelected ? `${catStyle.color}30` : isHovered ? `${catStyle.color}18` : floorPlan ? 'transparent' : `${catStyle.color}20`}
+                  stroke={isSelected ? catStyle.color : isHovered ? `${catStyle.color}bb` : floorPlan ? 'transparent' : `${catStyle.color}90`}
+                  strokeWidth={isSelected ? 3 : 2}
+                  vectorEffect="non-scaling-stroke"
+                />
+                {!floorPlan && (
+                  <text x={roomX + roomWidth / 2} y={roomY + roomHeight / 2} textAnchor="middle" dominantBaseline="middle" fill={theme.title} fontSize="12" pointerEvents="none">
+                    {room.name}
+                  </text>
+                )}
+                {room.hasStreetView && (
+                  <circle
+                    cx={roomX + roomWidth - 14}
+                    cy={roomY + 14}
+                    r="5"
+                    fill={catStyle.color}
+                    stroke={theme.map}
+                    strokeWidth="2"
+                    vectorEffect="non-scaling-stroke"
+                    pointerEvents="none"
+                  />
+                )}
+              </g>
+            )
+          })}
+          {!floorPlan && interactiveRooms.length === 0 && (
             <g>
-              <rect x="120" y="130" width="480" height="220" rx="12" fill={theme.sidebar} stroke={theme.border} />
-              <text x="360" y="218" textAnchor="middle" fill={theme.faint} fontSize="13" fontFamily="Inter, sans-serif">Floor plan not added yet</text>
-              <text x="360" y="244" textAnchor="middle" fill={theme.subtle} fontSize="10" fontFamily="Inter, sans-serif">{location.name} · {activeFloor.label}</text>
+              <rect x={mapWidth * 0.17} y={mapHeight * 0.27} width={mapWidth * 0.66} height={mapHeight * 0.46} rx="12" fill={theme.sidebar} stroke={theme.border} />
+              <text x={mapWidth / 2} y={mapHeight * 0.45} textAnchor="middle" fill={theme.faint} fontSize="13" fontFamily="Inter, sans-serif">Floor plan not added yet</text>
+              <text x={mapWidth / 2} y={mapHeight * 0.51} textAnchor="middle" fill={theme.subtle} fontSize="10" fontFamily="Inter, sans-serif">{location.name} · {activeFloor.label}</text>
             </g>
           )}
           {pinnedCoordinates && (
@@ -509,11 +795,22 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
         <div className="pointer-events-none absolute left-5 top-5 rounded-lg border px-3 py-2" style={{ background: theme.sidebar, borderColor: theme.border }}>
           <p className="text-xs font-semibold" style={{ color: theme.title, fontFamily: 'Outfit, sans-serif' }}>{activeFloor.label}</p>
           <p className="mt-0.5 text-[10px]" style={{ color: theme.faint }}>
-            {floorPlan ? `${location.short} · Select a room` : `${location.short} · Plan not added`}
+            {floorPlan ? `${location.short} · Select a room` : floorRooms.length > 0 ? `${location.short} · Debug room draft` : `${location.short} · Plan not added`}
           </p>
           <p className="mt-1 font-mono text-[9px]" style={{ color: theme.text }}>Building ID: {location.id}</p>
           <p className="font-mono text-[9px]" style={{ color: theme.text }}>Floor ID: {activeFloor.id}</p>
         </div>
+
+        {import.meta.env.DEV && FloorPlanEditor && (
+          <button
+            type="button"
+            onClick={() => setEditorOpen(true)}
+            className="absolute left-5 top-[112px] z-10 rounded-lg border px-3 py-2 text-xs font-semibold shadow-lg"
+            style={{ background: theme.sidebar, borderColor: theme.border, color: theme.title }}
+          >
+            Edit floor plan
+          </button>
+        )}
 
         <div
           role="group"
@@ -553,7 +850,7 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
               className="flex h-9 w-9 items-center justify-center text-base font-semibold transition-colors hover:text-[#4f9cf9]"
               style={{ background: theme.panel, color: theme.text }}
               onClick={() => {
-                if (button.factor === 0) setViewBox({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
+                if (button.factor === 0) setViewBox({ x: 0, y: 0, w: mapWidth, h: mapHeight })
                 else zoomBy(button.factor)
               }}
             >
@@ -571,11 +868,22 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
           </p>
           {coordinateRoom && (
             <p className="mt-1 font-mono" style={{ color: theme.text }}>
-              Room data (campus.ts): {coordinateRoom.name} · x {coordinateRoom.x}, y {coordinateRoom.y}, w {coordinateRoom.w}, h {coordinateRoom.h}
+              Room data: {coordinateRoom.name} · x {coordinateRoom.x}, y {coordinateRoom.y}, w {coordinateRoom.w}, h {coordinateRoom.h}
             </p>
           )}
         </div>
       </main>
+      {import.meta.env.DEV && FloorPlanEditor && (
+        <FloorPlanEditor
+          open={editorOpen}
+          location={location}
+          floor={activeFloor}
+          initialRooms={editorRooms}
+          backgroundImage={floorPlan}
+          onDraftChange={setDebugDraft}
+          onClose={() => setEditorOpen(false)}
+        />
+      )}
     </div>
   )
 }

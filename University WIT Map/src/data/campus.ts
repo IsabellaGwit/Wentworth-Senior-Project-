@@ -532,7 +532,7 @@ export const CAMPUS: CampusLocation[] = [
           }
         ],
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('wst-3-hall'),
+          STAIR_L, STAIR_R,
           { ...rm('wst-3-ia',   'Institutional Advancement', 'office',    174, 141, 126, 139, true,  'office',   'The Institutional Advancement office, responsible for alumni relations and fundraising.'),
             panorama: willistonInstitutionalPanorama,
             panoramaHotspots: [

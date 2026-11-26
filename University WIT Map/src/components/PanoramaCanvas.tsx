@@ -1,5 +1,29 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import type { PanoramaHotspot } from '../data/campus'
+
+interface DebugHotspotEntry {
+  roomId: string
+  hotspot: PanoramaHotspot
+}
+
+interface HotspotDebugProps {
+  open: boolean
+  roomId: string
+  yaw: number
+  pitch: number
+  onClose: () => void
+  onSaved: (hotspot: PanoramaHotspot) => void
+}
+
+const debugUiModules = import.meta.env.DEV
+  ? import.meta.glob<{ default: ComponentType<HotspotDebugProps> }>('./HotspotDebug.tsx', { eager: true })
+  : {}
+const HotspotDebug = Object.values(debugUiModules)[0]?.default
+
+const debugDataModules = import.meta.env.DEV
+  ? import.meta.glob<{ debugHotspots: DebugHotspotEntry[] }>('../data/hotspots.debug.ts', { eager: true })
+  : {}
+const savedDebugHotspots = Object.values(debugDataModules)[0]?.debugHotspots ?? []
 
 interface Props {
   src?: string
@@ -121,6 +145,8 @@ export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNa
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 })
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(Boolean(src))
+  const [debugOpen, setDebugOpen] = useState(false)
+  const [recentDebugHotspots, setRecentDebugHotspots] = useState<DebugHotspotEntry[]>([])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -249,6 +275,37 @@ export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNa
     return () => canvas.removeEventListener('wheel', handleWheel)
   }, [])
 
+  useEffect(() => {
+    if (!import.meta.env.DEV || projection !== 'dual-fisheye' || !src) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target
+      if (
+        event.ctrlKey &&
+        !event.altKey &&
+        !event.metaKey &&
+        event.key.toLowerCase() === 't' &&
+        !(target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))
+      ) {
+        event.preventDefault()
+        setDebugOpen(true)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [projection, src])
+
+  useEffect(() => setDebugOpen(false), [roomId])
+
+  const renderedHotspots = useMemo(() => {
+    const byId = new Map(hotspots.map(hotspot => [hotspot.id, { hotspot, debug: false }]))
+    const roomDebugHotspots = [...savedDebugHotspots, ...recentDebugHotspots]
+      .filter(entry => entry.roomId === roomId)
+    for (const { hotspot } of roomDebugHotspots) {
+      byId.set(hotspot.id, { hotspot, debug: true })
+    }
+    return [...byId.values()]
+  }, [hotspots, recentDebugHotspots, roomId])
+
   const updateView = (next: ViewState) => {
     viewRef.current = next
     setView(next)
@@ -309,13 +366,15 @@ export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNa
         </div>
       )}
 
-      {hotspots.map(hotspot => {
+      {renderedHotspots.map(({ hotspot, debug }) => {
         const position = hotspotPosition(hotspot, view, canvasSize.width, canvasSize.height)
         return position ? (
           <button
             key={hotspot.id}
             type="button"
-            className="absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70 bg-sky-500/90 px-3 py-2 text-xs font-semibold text-white shadow-lg transition-transform hover:scale-105"
+            className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border px-3 py-2 text-xs font-semibold text-white shadow-lg transition-transform hover:scale-105 ${
+              debug ? 'border-amber-100 bg-amber-500/95' : 'border-white/70 bg-sky-500/90'
+            }`}
             style={{ left: position.x, top: position.y }}
             onClick={() => onNavigate(hotspot.targetRoomId)}
           >
@@ -336,6 +395,25 @@ export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNa
           <code className="mt-1 block">yaw: {hotspotYaw.toFixed(1)}°, pitch: {view.pitch.toFixed(1)}°</code>
           <div className="mt-1 text-[10px] text-white/60">Use as hotspot yaw/pitch</div>
         </div>
+      )}
+      {import.meta.env.DEV && HotspotDebug && src && projection === 'dual-fisheye' && (
+        <>
+          <button
+            type="button"
+            onClick={() => setDebugOpen(true)}
+            className="absolute bottom-5 right-5 z-20 rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 text-xs text-white shadow-lg hover:bg-slate-800"
+          >
+            Add hotspot <span className="text-white/50">(Ctrl+T)</span>
+          </button>
+          <HotspotDebug
+            open={debugOpen}
+            roomId={roomId}
+            yaw={hotspotYaw}
+            pitch={view.pitch}
+            onClose={() => setDebugOpen(false)}
+            onSaved={hotspot => setRecentDebugHotspots(entries => [...entries, { roomId, hotspot }])}
+          />
+        </>
       )}
     </div>
   )

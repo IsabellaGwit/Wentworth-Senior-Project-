@@ -1,0 +1,98 @@
+{
+  "version": 2,
+  "locationId": "dobbs-hall",
+  "floorId": "dobbs-1",
+  "width": 1000,
+  "height": 700,
+  "rooms": [
+    {
+      "id": "dobbs-1-room-1",
+      "name": "Office",
+      "type": "classroom",
+      "x": 660.9,
+      "y": 259.1,
+      "w": 244.2,
+      "h": 201.4,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    },
+    {
+      "id": "dobbs-1-room-2",
+      "name": "Computer Science Department",
+      "type": "classroom",
+      "x": 475.7,
+      "y": 23,
+      "w": 211.8,
+      "h": 178.3,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    },
+    {
+      "id": "dobbs-1-hallway-3",
+      "name": "Hallway 3",
+      "type": "hallway",
+      "x": 115.9,
+      "y": 326.3,
+      "w": 544,
+      "h": 78.7,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    },
+    {
+      "id": "dobbs-1-hallway-4",
+      "name": "Hallway 4",
+      "type": "hallway",
+      "x": 570.6,
+      "y": 407.3,
+      "w": 90.2,
+      "h": 145.9,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    },
+    {
+      "id": "dobbs-1-stairwell-5",
+      "name": "Stairs 5",
+      "type": "stairwell",
+      "x": 569.4,
+      "y": 553.2,
+      "w": 90.2,
+      "h": 84.5,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    },
+    {
+      "id": "dobbs-1-stairwell-6",
+      "name": "Stairs 6",
+      "type": "stairwell",
+      "x": 483.7,
+      "y": 407.3,
+      "w": 84.5,
+      "h": 167.8,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    },
+    {
+      "id": "dobbs-1-hallway-7",
+      "name": "Hallway 7",
+      "type": "hallway",
+      "x": 375,
+      "y": 402.7,
+      "w": 108.8,
+      "h": 284.7,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    },
+    {
+      "id": "dobbs-1-hallway-8",
+      "name": "Hallway 8",
+      "type": "hallway",
+      "x": 518.5,
+      "y": 203.6,
+      "w": 141.2,
+      "h": 160.9,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    }
+  ],
+  "doors": []
+}
