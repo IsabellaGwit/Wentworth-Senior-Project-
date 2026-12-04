@@ -280,7 +280,7 @@ export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNa
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target
       if (
-        event.ctrlKey &&
+        !event.ctrlKey &&
         !event.altKey &&
         !event.metaKey &&
         event.key.toLowerCase() === 't' &&
@@ -403,7 +403,7 @@ export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNa
             onClick={() => setDebugOpen(true)}
             className="absolute bottom-5 right-5 z-20 rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 text-xs text-white shadow-lg hover:bg-slate-800"
           >
-            Add hotspot <span className="text-white/50">(Ctrl+T)</span>
+            Add hotspot <span className="text-white/50">(T)</span>
           </button>
           <HotspotDebug
             open={debugOpen}

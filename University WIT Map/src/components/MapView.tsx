@@ -36,7 +36,7 @@ const ENTRANCE_MARKERS = [
   { buildingId: 'sweeny-field', label: 'Sweeny Field entrance', x: 355.0, y: 541.0, size: 10, rotation: 210 },
 ]
 
-const BUILDING_GEOMETRY: Record<string, { paths: string[]; labelX: number; labelY: number }> = {
+export const BUILDING_GEOMETRY: Record<string, { paths: string[]; labelX: number; labelY: number }> = {
   library: {
     paths: [
       'm 261.27182,262.97555 -9.09668,16.51415 12.5711,6.22203 -0.92784,1.57792 21.24112,9.90528 10.41049,-18.92926 -19.80865,-10.09996 -0.69297,1.36792 z',

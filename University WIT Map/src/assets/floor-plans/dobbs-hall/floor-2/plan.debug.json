@@ -2,83 +2,32 @@
   "version": 2,
   "locationId": "dobbs-hall",
   "floorId": "dobbs-2",
-  "width": 720,
-  "height": 480,
+  "width": 326,
+  "height": 699,
+  "backgroundSvg": "/src/assets/floor-plans/dobbs-hall/floor-2/second-floor-dark.svg",
   "rooms": [
     {
       "id": "dobbs-2-room-1",
-      "name": "Dobbs 202",
-      "type": "classroom",
-      "x": 421.6,
-      "y": 180.9,
-      "w": 201.7,
-      "h": 181.6,
-      "hasStreetView": true,
-      "panoramaHotspots": [],
-      "panorama": "/src/assets/floor-plans/dobbs-hall/floor-2/dobbs-2-room-1-panorama.jpg",
-      "photos": {
-        "N": "/src/assets/floor-plans/dobbs-hall/floor-2/dobbs-2-room-1-panorama.jpg",
-        "E": "/src/assets/floor-plans/dobbs-hall/floor-2/dobbs-2-room-1-panorama.jpg",
-        "S": "/src/assets/floor-plans/dobbs-hall/floor-2/dobbs-2-room-1-panorama.jpg",
-        "W": "/src/assets/floor-plans/dobbs-hall/floor-2/dobbs-2-room-1-panorama.jpg"
-      },
-      "description": "Classroom for Dobbs 202."
-    },
-    {
-      "id": "dobbs-2-hallway-2",
-      "name": "Hallway",
-      "type": "hallway",
-      "x": 300.8,
-      "y": 149,
-      "w": 120,
-      "h": 277,
-      "hasStreetView": false,
-      "panoramaHotspots": [],
-      "description": "Hallway that leads to Dobbs 202, Wentworth floor 2, and the lab.."
-    },
-    {
-      "id": "dobbs-2-room-3",
       "name": "Electric Labatory",
-      "type": "classroom",
-      "x": 321.7,
-      "y": 19.5,
-      "w": 168.3,
-      "h": 128,
-      "hasStreetView": false,
-      "panoramaHotspots": [],
-      "description": "A restricted labatory."
-    },
-    {
-      "id": "dobbs-2-stairwell-4",
-      "name": "Stairs to Dobbs 3",
-      "type": "stairwell",
-      "x": 302.5,
-      "y": 374.9,
-      "w": 35,
-      "h": 93.4,
+      "type": "lab",
+      "x": 3.2,
+      "y": 35.8,
+      "w": 322.8,
+      "h": 427,
       "hasStreetView": false,
       "panoramaHotspots": []
     },
     {
-      "id": "dobbs-2-stairwell-5",
-      "name": "Stairs to Dobbs 1",
-      "type": "stairwell",
-      "x": 369.2,
-      "y": 374.2,
-      "w": 53.3,
-      "h": 96.6,
+      "id": "dobbs-2-room-2",
+      "name": "Dobbs 2",
+      "type": "classroom",
+      "x": 240.9,
+      "y": 476.3,
+      "w": 84.2,
+      "h": 177,
       "hasStreetView": false,
       "panoramaHotspots": []
     }
   ],
-  "doors": [
-    {
-      "kind": "door",
-      "id": "dobbs-2-door-6",
-      "x": 277.5,
-      "y": 213.3,
-      "w": 63.3,
-      "h": 36.7
-    }
-  ]
+  "doors": []
 }

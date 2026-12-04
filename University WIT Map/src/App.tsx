@@ -105,6 +105,19 @@ export default function App() {
     setRoute({ view: 'streetview', locationId: route.locationId, floorId: floor.id, roomId: room.id })
   }
 
+  const navigateToStreetViewRoom = (roomId: string) => {
+    for (const location of CAMPUS) {
+      for (const floor of location.floors) {
+        const room = floor.rooms.find(candidate => candidate.id === roomId && candidate.panorama)
+        if (!room) continue
+        window.history.replaceState(null, '', floorPath(location, floor))
+        setRoute({ view: 'streetview', locationId: location.id, floorId: floor.id, roomId: room.id })
+        return
+      }
+    }
+    console.error(`Invalid panorama hotspot target: ${roomId}`)
+  }
+
   if (route.view === 'streetview') {
     const location = CAMPUS.find(candidate => candidate.id === route.locationId)
     const floor = location?.floors.find(candidate => candidate.id === route.floorId)
@@ -118,6 +131,7 @@ export default function App() {
           sidePanelOpen={sidePanelOpen}
           onSidePanelOpenChange={setSidePanelOpen}
           onBack={() => setRoute({ view: 'floorplan', locationId: location.id, floorId: floor.id })}
+          onNavigateToRoom={navigateToStreetViewRoom}
         />
       )
     }
@@ -136,6 +150,7 @@ export default function App() {
           onEnterRoom={goToStreetView}
           onFloorChange={changeFloor}
           onNavigateToFloor={navigateToFloorConnection}
+          onViewFloorPlan={goToFloorPlan}
           onBack={() => {
             window.history.replaceState(null, '', locationPath(location))
             setRoute({ view: 'map', selectedLocationId: location.id })

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { CAT_STYLE, type CampusLocation, type Floor, type Room } from '../data/campus'
+import { useEffect } from 'react'
+import { CAMPUS, CAT_STYLE, type CampusLocation, type Floor, type Room } from '../data/campus'
 import PanoramaCanvas from './PanoramaCanvas'
 import SidePanelToggle from './SidePanelToggle'
 
@@ -10,18 +10,24 @@ interface Props {
   sidePanelOpen: boolean
   onSidePanelOpenChange: (open: boolean) => void
   onBack: () => void
+  onNavigateToRoom: (roomId: string) => void
 }
 
-export default function StreetView({ building, floor, room, sidePanelOpen, onSidePanelOpenChange, onBack }: Props) {
-  const [currentRoom, setCurrentRoom] = useState(room)
-  const catStyle = CAT_STYLE[building.category]
-  const configuredHotspots = currentRoom.panoramaHotspots ?? []
-  const connectedHotspots = configuredHotspots.filter(hotspot =>
-    floor.rooms.some(candidate => candidate.id === hotspot.targetRoomId && candidate.panorama),
-  )
-  const unavailableLinks = configuredHotspots.length - connectedHotspots.length
+function findPanoramaRoom(roomId: string) {
+  for (const location of CAMPUS) {
+    for (const floor of location.floors) {
+      const room = floor.rooms.find(candidate => candidate.id === roomId && candidate.panorama)
+      if (room) return { location, floor, room }
+    }
+  }
+  return undefined
+}
 
-  useEffect(() => setCurrentRoom(room), [room.id])
+export default function StreetView({ building, floor, room, sidePanelOpen, onSidePanelOpenChange, onBack, onNavigateToRoom }: Props) {
+  const catStyle = CAT_STYLE[building.category]
+  const configuredHotspots = room.panoramaHotspots ?? []
+  const connectedHotspots = configuredHotspots.filter(hotspot => findPanoramaRoom(hotspot.targetRoomId))
+  const unavailableLinks = configuredHotspots.length - connectedHotspots.length
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -32,16 +38,19 @@ export default function StreetView({ building, floor, room, sidePanelOpen, onSid
   }, [onBack])
 
   const navigateToRoom = (roomId: string) => {
-    const target = floor.rooms.find(candidate => candidate.id === roomId)
-    if (target?.panorama) setCurrentRoom(target)
+    if (findPanoramaRoom(roomId)) {
+      onNavigateToRoom(roomId)
+    } else {
+      console.error(`Invalid panorama hotspot target: ${roomId}`)
+    }
   }
 
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-black text-white">
       <PanoramaCanvas
-        src={currentRoom.panorama ?? currentRoom.photos?.N}
-        projection={currentRoom.panorama ? 'dual-fisheye' : 'photo'}
-        roomId={currentRoom.id}
+        src={room.panorama ?? room.photos?.N}
+        projection={room.panorama ? 'dual-fisheye' : 'photo'}
+        roomId={room.id}
         hotspots={connectedHotspots}
         onNavigate={navigateToRoom}
       />
@@ -58,7 +67,7 @@ export default function StreetView({ building, floor, room, sidePanelOpen, onSid
           Floor Plan
         </button>
         <div className="rounded-full bg-slate-950/65 px-3 py-1.5 text-xs text-white/75 backdrop-blur">
-          {building.short} <span className="mx-1 text-white/40">›</span> {floor.label} <span className="mx-1 text-white/40">›</span> <span style={{ color: catStyle.color }}>{currentRoom.name}</span>
+          {building.short} <span className="mx-1 text-white/40">›</span> {floor.label} <span className="mx-1 text-white/40">›</span> <span style={{ color: catStyle.color }}>{room.name}</span>
         </div>
       </div>
 
@@ -89,7 +98,7 @@ export default function StreetView({ building, floor, room, sidePanelOpen, onSid
           </div>
           <svg viewBox="0 0 720 480" className="w-full rounded-md bg-slate-900/80" role="group" aria-label="Clickable floor map">
             {floor.rooms.map(floorRoom => {
-              const isHere = floorRoom.id === currentRoom.id
+              const isHere = floorRoom.id === room.id
               const available = Boolean(floorRoom.panorama)
               return (
                 <g
@@ -136,8 +145,8 @@ export default function StreetView({ building, floor, room, sidePanelOpen, onSid
       )}
 
       <div className="pointer-events-none absolute bottom-0 left-0 z-20 max-w-2xl px-6 pb-7 pt-16">
-        <h1 className="text-3xl font-black leading-tight" style={{ fontFamily: 'Outfit, sans-serif' }}>{currentRoom.name}</h1>
-        {currentRoom.description && <p className="mt-1 max-w-lg text-sm leading-relaxed text-white/70">{currentRoom.description}</p>}
+        <h1 className="text-3xl font-black leading-tight" style={{ fontFamily: 'Outfit, sans-serif' }}>{room.name}</h1>
+        {room.description && <p className="mt-1 max-w-lg text-sm leading-relaxed text-white/70">{room.description}</p>}
         {unavailableLinks > 0 ? (
           <p role="alert" className="mt-3 text-xs text-amber-200">
             {unavailableLinks} doorway link{unavailableLinks === 1 ? '' : 's'} point to a room without a 360° panorama.
