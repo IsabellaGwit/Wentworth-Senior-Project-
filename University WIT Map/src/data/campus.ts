@@ -137,15 +137,15 @@ export const CAMPUS: CampusLocation[] = [
         ],
       },
       {
-        id: 'academic-3', label: 'Floor 3',
+        id: 'academic-2', label: 'Floor 2',
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('lib-3-hall'),
-          rm('lib-3-silent',  'Silent Study',     'study',   30, 0,440,205, true,  'library',  'Absolute silence enforced. 200 individual carrels.'),
-          rm('lib-3-complab', 'Computer Lab',     'lab',    470, 0,220,205, true,  'lab',      '80-seat computer lab with research software and printing.'),
-          rm('lib-3-ga',      'Group Room A',     'study',   30,240,220,240, false),
-          rm('lib-3-gb',      'Group Room B',     'study',  250,240,220,240, false),
-          rm('lib-3-gc',      'Group Room C',     'study',  470,240,110,240, false),
-          rm('lib-3-lounge',  'Study Lounge',     'lounge', 580,240,110,240, true,  'lounge',   'Casual study lounge with sofas and floor lamps.'),
+          STAIR_L, STAIR_R, CORRIDOR('lib-2-hall'),
+          rm('lib-2-silent',  'Silent Study',     'study',   30, 0,440,205, true,  'library',  'Absolute silence enforced. 200 individual carrels.'),
+          rm('lib-2-complab', 'Computer Lab',     'lab',    470, 0,220,205, true,  'lab',      '80-seat computer lab with research software and printing.'),
+          rm('lib-2-ga',      'Group Room A',     'study',   30,240,220,240, false),
+          rm('lib-2-gb',      'Group Room B',     'study',  250,240,220,240, false),
+          rm('lib-2-gc',      'Group Room C',     'study',  470,240,110,240, false),
+          rm('lib-2-lounge',  'Study Lounge',     'lounge', 580,240,110,240, true,  'lounge',   'Casual study lounge with sofas and floor lamps.'),
         ],
       },
     ],
@@ -222,7 +222,7 @@ export const CAMPUS: CampusLocation[] = [
         ],
       },
       {
-        id: 'sci-1', label: 'Floor 1',
+        id: 'sci-1', label: 'Floor 2',
         rooms: [
           STAIR_L, STAIR_R, CORRIDOR('sci-1-hall'),
           rm('sci-1-bio',    'Biology Lab',      'lab',       30, 0,330,205, true,  'lab',       'Molecular biology and cell culture laboratory.'),
@@ -233,7 +233,14 @@ export const CAMPUS: CampusLocation[] = [
         ],
       },
       {
-        id: 'sci-roof', label: 'Roof / Observatory',
+        id: 'sci-2', label: 'Floor 3',
+        rooms: [
+          STAIR_L, STAIR_R,
+          rm('sci-roof-obs', 'Observatory Deck', 'lab',       30, 0,660,480, true,  'outdoors',  'Rooftop observatory with two 24-inch reflecting telescopes open to students Fri–Sun nights.'),
+        ],
+      },
+      {
+        id: 'sci-3', label: 'Floor 4',
         rooms: [
           STAIR_L, STAIR_R,
           rm('sci-roof-obs', 'Observatory Deck', 'lab',       30, 0,660,480, true,  'outdoors',  'Rooftop observatory with two 24-inch reflecting telescopes open to students Fri–Sun nights.'),
@@ -246,7 +253,7 @@ export const CAMPUS: CampusLocation[] = [
   {
     id: 'cafeteria', name: 'Watson Hall', short: 'Watson',
     category: ['admin', 'academic'], building: 'Wentworth Campus',
-    description: 'Home to the Watson hall auditorium, as well as HR and some classrooms',
+    description: 'Home to the Watson hall auditorium, as well as the locations of HR and some classrooms',
     hours: 'Daily 7 am – 10 pm',
     amenities: ['auditorium','Human resources','accessible entrance','classrooms'],
     mx: 55, my: 385, mw: 165, mh: 115,
@@ -254,7 +261,19 @@ export const CAMPUS: CampusLocation[] = [
     photos: { N: P.dining, E: P.dining, S: P.outdoors, W: P.dining },
     floors: [
       {
-        id: 'caf-g', label: 'Ground Floor',
+        id: 'wat-g', label: 'Ground Floor',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('caf-g-hall'),
+          rm('caf-g-entry',  'Main Entrance',    'lobby',     30, 0,220,205, true,  'hallway',  'Entrance hall with tray return, hand sanitizer stations, and display boards.'),
+          rm('caf-g-grill',  'Grill & Burger',   'dining',   250, 0,220,205, true,  'dining',   'Live grill station serving burgers, sandwiches, and wraps daily.'),
+          rm('caf-g-intl',   'International',    'dining',   470, 0,220,205, true,  'dining',   'Weekly rotating international cuisine station.'),
+          rm('caf-g-main',   'Main Dining Hall', 'dining',    30,240,440,240, true,  'dining',   'Primary seating area with 400 covers, natural light, and a view of the terrace.'),
+          rm('caf-g-allergy','Allergen-Free',    'dining',   470,240,110,240, false),
+          rm('caf-g-kitchen','Kitchen',          'storage',  580,240,110,240, false),
+        ],
+      },
+        {
+        id: 'wat-1', label: 'Floor1',
         rooms: [
           STAIR_L, STAIR_R, CORRIDOR('caf-g-hall'),
           rm('caf-g-entry',  'Main Entrance',    'lobby',     30, 0,220,205, true,  'hallway',  'Entrance hall with tray return, hand sanitizer stations, and display boards.'),
@@ -292,7 +311,16 @@ export const CAMPUS: CampusLocation[] = [
         ],
       },
       {
-        id: 'cc-1', label: 'Floor 1',
+        id: 'cc-1', label: 'Floor 2',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('cc-1-hall'),
+          rm('cc-1-orgs',    'Student Org Offices','office',  30, 0,330,205, false),
+          rm('cc-1-meet',    'Meeting Suite',    'office',   360, 0,330,205, false),
+          rm('cc-1-amphi',   'Amphitheater',     'arena',     30,240,660,240, true,  'outdoors', 'Open-air amphitheater seating 500, used for outdoor concerts and film screenings.'),
+        ],
+      },
+       {
+        id: 'cc-1', label: 'Floor 3',
         rooms: [
           STAIR_L, STAIR_R, CORRIDOR('cc-1-hall'),
           rm('cc-1-orgs',    'Student Org Offices','office',  30, 0,330,205, false),
@@ -381,7 +409,38 @@ export const CAMPUS: CampusLocation[] = [
           rm('adm-1-store',  'Records',          'storage',  470,240,220,240, false),
         ],
       },
+       {
+        id: 'adm-2', label: 'Floor 2',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('adm-2-hall'),
+          rm('adm-2-pres',   'President\'s Hall','office',    30, 0,440,205, true,  'office',   'Historic President\'s Hall, originally built in 1892. Features original hardwood and portraits of past presidents.'),
+          rm('adm-2-dean',   'Dean\'s Suite',    'office',   470, 0,220,205, false),
+          rm('adm-2-conf',   'Board Room',       'office',    30,240,440,240, false),
+          rm('adm-2-store',  'Records',          'storage',  470,240,220,240, false),
+        ],
+      },
+       {
+        id: 'adm-3', label: 'Floor 3',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('adm-3-hall'),
+          rm('adm-3-pres',   'President\'s Hall','office',    30, 0,440,205, true,  'office',   'Historic President\'s Hall, originally built in 1892. Features original hardwood and portraits of past presidents.'),
+          rm('adm-3-dean',   'Dean\'s Suite',    'office',   470, 0,220,205, false),
+          rm('adm-3-conf',   'Board Room',       'office',    30,240,440,240, false),
+          rm('adm-3-store',  'Records',          'storage',  470,240,220,240, false),
+        ],
+      },
+       {
+        id: 'adm-4', label: 'Floor 4',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('adm-4-hall'),
+          rm('adm-4-pres',   'President\'s Hall','office',    30, 0,440,205, true,  'office',   'Historic President\'s Hall, originally built in 1892. Features original hardwood and portraits of past presidents.'),
+          rm('adm-4-dean',   'Dean\'s Suite',    'office',   470, 0,220,205, false),
+          rm('adm-4-conf',   'Board Room',       'office',    30,240,440,240, false),
+          rm('adm-4-store',  'Records',          'storage',  470,240,220,240, false),
+        ],
+      },
     ],
+    
   },
   {
     id: 'kingman-hall', name: 'Kingman Hall', short: 'Kingman',
@@ -516,6 +575,12 @@ export const CAMPUS: CampusLocation[] = [
     photos: p4(P.dining),
     floors: [
       { id: 'beatty-hall-g', label: 'Ground Floor', rooms: [] },
+      { id: 'beatty-hall-1', label: 'Floor 1', rooms: [] },
+      { id: 'beatty-hall-2', label: 'Floor 2', rooms: [] },
+      { id: 'beatty-hall-3', label: 'Floor 3', rooms: [] },
+      { id: 'beatty-hall-g', label: 'Floor 4', rooms: [] },
+      { id: 'beatty-hall-g', label: 'Floor 5', rooms: [] },
+      { id: 'beatty-hall-g', label: 'Floor 6', rooms: [] },
     ],
   },
   {
@@ -529,6 +594,8 @@ export const CAMPUS: CampusLocation[] = [
     photos: p4(P.lecture),
     floors: [
       { id: 'ira-allen-g', label: 'Ground Floor', rooms: [] },
+      { id: 'ira-allen-g', label: 'Floor 1', rooms: [] },
+      { id: 'ira-allen-g', label: 'Floor 2', rooms: [] },
     ],
   },
   {
@@ -542,6 +609,8 @@ export const CAMPUS: CampusLocation[] = [
     photos: p4(P.lecture),
     floors: [
       { id: 'annex-central-g', label: 'Ground Floor', rooms: [] },
+      { id: 'annex-central-g', label: 'Floor 1', rooms: [] },
+      { id: 'annex-central-g', label: 'Floor 2', rooms: [] },
     ],
   },
   {
@@ -625,7 +694,7 @@ export const CAMPUS: CampusLocation[] = [
   {
     id: 'parking-lot-3', name: 'Halleck Street Lot', short: 'Halleck Street Lot',
     category: ['parking'], building: 'Wentworth Campus',
-    description: 'Floor plans and room details for Halleck Street Lot have not been added yet.',
+    description: 'Parking for communiting students as well as overnight parking.',
     hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
     amenities: ['Parking', 'Accessible Entrance'],
     mx: 0, my: 0, mw: 0, mh: 0,
@@ -637,7 +706,7 @@ export const CAMPUS: CampusLocation[] = [
   },
   {
     id: 'sweeny-field', name: 'Sweeny Field', short: 'Sweeny Field',
-    category: ['parking', 'outdoors'], building: 'Wentworth Campus',
+    category: ['outdoors','parking'], building: 'Wentworth Campus',
     description: 'Home to sweeny baseball field. Housed above a parking garage,that containes EV chargers and Facilclty parking. The field is used for intramural and club sports, as well as varsity baseball and softball.',
     hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
     amenities: ['baseball Diamond', 'parking ', 'EV Chargers', 'accessible Entrance'],

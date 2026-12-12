@@ -6,11 +6,13 @@ import DobbsThirdFloorDark from '../assets/floor-plans/dobbs-hall/third-floor-da
 import type { ThemeMode } from './MapView'
 import { CAT_STYLE, type CampusLocation, type Floor, type Room } from '../data/campus'
 import SidePanelToggle from './SidePanelToggle'
+import ThemeModeToggle from './ThemeModeToggle'
 
 interface Props {
   location: CampusLocation
   initialFloorId?: string
   themeMode: ThemeMode
+  onThemeModeChange: (themeMode: ThemeMode) => void
   sidePanelOpen: boolean
   onSidePanelOpenChange: (open: boolean) => void
   onEnterRoom: (room: Room, floor: Floor) => void
@@ -64,7 +66,7 @@ function getFloorPlan(locationId: string, floorId: string, themeMode: ThemeMode)
   return null
 }
 
-export default function FloorPlan({ location, initialFloorId, themeMode, sidePanelOpen, onSidePanelOpenChange, onEnterRoom, onFloorChange, onBack }: Props) {
+export default function FloorPlan({ location, initialFloorId, themeMode, onThemeModeChange, sidePanelOpen, onSidePanelOpenChange, onEnterRoom, onFloorChange, onBack }: Props) {
   const { floors, category } = location
   const catStyle = CAT_STYLE[category[0]]
   const theme = FLOOR_THEMES[themeMode]
@@ -175,14 +177,23 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
               </svg>
               Campus Map
             </button>
-            <SidePanelToggle
-              open={sidePanelOpen}
-              onToggle={() => onSidePanelOpenChange(false)}
-              controlsId="floor-plan-sidebar"
-              background={theme.panel}
-              borderColor={theme.border}
-              color={theme.text}
-            />
+            <div className="flex items-center gap-1.5">
+              <ThemeModeToggle
+                mode={themeMode}
+                onModeChange={onThemeModeChange}
+                background={theme.panel}
+                borderColor={theme.border}
+                color={theme.text}
+              />
+              <SidePanelToggle
+                open={sidePanelOpen}
+                onToggle={() => onSidePanelOpenChange(false)}
+                controlsId="floor-plan-sidebar"
+                background={theme.panel}
+                borderColor={theme.border}
+                color={theme.text}
+              />
+            </div>
           </div>
           <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#4f9cf9' }}>Wentworth</span>
           <h1 className="mt-2 text-2xl font-black leading-tight" style={{ color: theme.title, fontFamily: 'Outfit, sans-serif' }}>{location.name}</h1>
@@ -282,15 +293,23 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
 
       <main className="relative min-w-0 flex-1 overflow-hidden" style={{ background: theme.map }}>
         {!sidePanelOpen && (
-          <SidePanelToggle
-            open={sidePanelOpen}
-            onToggle={() => onSidePanelOpenChange(true)}
-            controlsId="floor-plan-sidebar"
-            background={theme.panel}
-            borderColor={theme.border}
-            color={theme.text}
-            className="absolute right-5 top-5 z-10"
-          />
+          <div className="absolute right-5 top-5 z-10 flex items-center gap-1.5">
+            <ThemeModeToggle
+              mode={themeMode}
+              onModeChange={onThemeModeChange}
+              background={theme.panel}
+              borderColor={theme.border}
+              color={theme.text}
+            />
+            <SidePanelToggle
+              open={sidePanelOpen}
+              onToggle={() => onSidePanelOpenChange(true)}
+              controlsId="floor-plan-sidebar"
+              background={theme.panel}
+              borderColor={theme.border}
+              color={theme.text}
+            />
+          </div>
         )}
         <svg
           ref={svgRef}

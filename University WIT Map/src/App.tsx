@@ -105,6 +105,8 @@ export default function App() {
           building={location}
           floor={floor}
           room={room}
+          themeMode={themeMode}
+          onThemeModeChange={setThemeMode}
           sidePanelOpen={sidePanelOpen}
           onSidePanelOpenChange={setSidePanelOpen}
           onViewFloorPlan={floor => goToFloorPlan(location, floor.id)}
@@ -122,6 +124,7 @@ export default function App() {
           location={location}
           initialFloorId={route.floorId}
           themeMode={themeMode}
+          onThemeModeChange={setThemeMode}
           sidePanelOpen={sidePanelOpen}
           onSidePanelOpenChange={setSidePanelOpen}
           onEnterRoom={goToStreetView}

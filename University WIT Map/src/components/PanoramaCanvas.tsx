@@ -6,6 +6,7 @@ interface Props {
   projection: 'dual-fisheye' | 'photo'
   hotspots: PanoramaHotspot[]
   onNavigate: (targetRoomId: string) => void
+  themeMode: 'dark' | 'light'
 }
 
 interface ViewState {
@@ -111,7 +112,7 @@ function hotspotPosition(hotspot: PanoramaHotspot, view: ViewState, width: numbe
   return { x, y }
 }
 
-export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }: Props) {
+export default function PanoramaCanvas({ src, projection, hotspots, onNavigate, themeMode }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const viewRef = useRef<ViewState>({ yaw: 0, pitch: 0, fov: 105 })
   const previousSrcRef = useRef(src)
@@ -120,6 +121,7 @@ export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 })
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(Boolean(src))
+  const lightMode = themeMode === 'light'
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -275,7 +277,7 @@ export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }
   }
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-black">
+    <div className={`absolute inset-0 overflow-hidden ${lightMode ? 'bg-slate-100' : 'bg-black'}`}>
       {src && projection === 'dual-fisheye' ? (
         <canvas
           ref={canvasRef}
@@ -291,13 +293,13 @@ export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }
       ) : src ? (
         <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />
       ) : (
-        <div className="absolute inset-0 grid place-items-center px-8 text-center text-sm text-white/70">
+        <div className={`absolute inset-0 grid place-items-center px-8 text-center text-sm ${lightMode ? 'text-slate-700' : 'text-white/70'}`}>
           No 360° panorama is configured for this viewpoint yet.
         </div>
       )}
 
       {loading && !error && src && projection === 'dual-fisheye' && (
-        <div className="absolute inset-0 grid place-items-center text-sm text-white/75">Loading 360° panorama…</div>
+        <div className={`absolute inset-0 grid place-items-center text-sm ${lightMode ? 'text-slate-700' : 'text-white/75'}`}>Loading 360° panorama…</div>
       )}
 
       {error && (
@@ -322,7 +324,14 @@ export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }
       })}
 
       {src && projection === 'dual-fisheye' && !error && (
-        <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full border border-white/10 bg-slate-950/65 px-4 py-2 text-xs text-white/80 backdrop-blur">
+        <div
+          className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full border px-4 py-2 text-xs backdrop-blur"
+          style={{
+            borderColor: lightMode ? 'rgba(20, 43, 60, .18)' : 'rgba(255, 255, 255, .1)',
+            background: lightMode ? 'rgba(248, 251, 251, .82)' : 'rgba(2, 6, 23, .65)',
+            color: lightMode ? 'rgba(20, 43, 60, .72)' : 'rgba(255, 255, 255, .8)',
+          }}
+        >
           Drag to look around · Scroll to zoom
         </div>
       )}

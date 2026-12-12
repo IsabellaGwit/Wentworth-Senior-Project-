@@ -566,7 +566,7 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
             <div className="flex items-start gap-3">
               <span
                 className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ background: CAT_STYLE[selected.category].color }}
+                style={{ background: CAT_STYLE[selected.category[0]].color }}
               />
               <div className="min-w-0">
                 <h2 className="text-sm font-bold" style={{ color: theme.title, fontFamily: 'Outfit, sans-serif' }}>
@@ -587,9 +587,9 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
                         onClick={() => onViewFloorPlan(selected, floor.id)}
                         className="rounded-lg px-2.5 py-1.5 text-[10px] font-semibold transition-opacity hover:opacity-80"
                         style={{
-                          background: `${CAT_STYLE[selected.category].color}18`,
-                          border: `1px solid ${CAT_STYLE[selected.category].color}45`,
-                          color: CAT_STYLE[selected.category].color,
+                          background: `${CAT_STYLE[selected.category[0]].color}18`,
+                          border: `1px solid ${CAT_STYLE[selected.category[0]].color}45`,
+                          color: CAT_STYLE[selected.category[0]].color,
                         }}
                       >
                         {floor.label}
