@@ -9,7 +9,7 @@ import dobbsCornerHallwayPanorama from '../assets/floor-plans/dobbs-hall/panoram
 import dobbs310HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0101.JPG?url'
 
 export type Direction = 'N' | 'E' | 'S' | 'W'
-export type Category = 'academic' | 'dining' | 'library' | 'sports' | 'admin' | 'outdoors' | 'fields' | 'parking'
+export type Category = 'academic' | 'dining' | 'library' | 'sports' | 'admin' | 'outdoors' | 'fields' | 'parking' | 'studio' | 'office'
 export type RoomType = 'lobby' | 'classroom' | 'lab' | 'dining' | 'study' | 'office' | 'hallway' | 'bathroom' | 'stairwell' | 'lounge' | 'storage' | 'pool' | 'arena'
 
 export const TURN_RIGHT: Record<Direction, Direction> = { N: 'E', E: 'S', S: 'W', W: 'N' }
@@ -26,6 +26,8 @@ export const CAT_STYLE: Record<Category, { color: string; dim: string; label: st
   outdoors:  { color: '#4ade80', dim: '#062210', label: 'Outdoors'  },
   fields:    { color: '#79A684', dim: '#062210', label: 'Fields'    },
   parking:    { color: '#B0A5A4', dim: '#062210', label: 'Parking'   },
+  studio :    { color: '#f43f5e', dim: '#2a0f10', label: 'Studio'    },
+  office :   { color: '#9b8244', dim: '#2a1e00', label: 'Office'    },
 }
 
 export interface Room {
@@ -58,8 +60,7 @@ export interface CampusLocation {
   id: string
   name: string
   short: string
-  category: Category
-  tags?: Category[]
+  category: [Category, ...Category[]]
   building: string
   description: string
   hours: string
@@ -110,53 +111,12 @@ const STAIR_L: Room = rm('stair-l','Stairwell','stairwell', 0,0,30,480, false)
 const STAIR_R: Room = rm('stair-r','Stairwell','stairwell', 690,0,30,480, false)
 const CORRIDOR = (id: string): Room => rm(id,'Corridor','hallway', 0,205,720,35, false)
 
-const simpleCampusLocation = (
-  id: string,
-  name: string,
-  short: string,
-  category: Category,
-  floors?: Floor[],
-): CampusLocation => {
-  const photoKey: keyof typeof P =
-    category === 'dining' ? 'dining' :
-    category === 'academic' ? 'lecture' :
-    category === 'sports' ? 'sports' :
-    'office'
-
-  return {
-    id,
-    name,
-    short,
-    category,
-    building: 'Wentworth Campus',
-    description: `${name} is part of the Wentworth campus. Select the ground floor to explore available rooms and interior views.`,
-    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
-    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
-    mx: 0, my: 0, mw: 0, mh: 0,
-    neighbors: {},
-    photos: p4(P[photoKey]),
-    floors: floors ?? [{
-      id: `${id}-g`,
-      label: 'Ground Floor',
-      rooms: [
-        STAIR_L,
-        STAIR_R,
-        CORRIDOR(`${id}-hall`),
-        rm(`${id}-lobby`, 'Main Lobby', 'lobby', 30, 0, 220, 205, true, photoKey, `Main entrance and welcome area for ${name}.`),
-        rm(`${id}-main`, 'Main Space', category === 'academic' ? 'classroom' : 'office', 250, 0, 440, 205, true, photoKey),
-        rm(`${id}-suite`, 'Building Suite', 'office', 30, 240, 440, 240, false),
-        rm(`${id}-services`, 'Building Services', 'office', 470, 240, 220, 240, false),
-      ],
-    }],
-  }
-}
-
 export const CAMPUS: CampusLocation[] = [
   // ─────────────────────────────────────────────────────────── LIBRARY
   {
     id: 'library', name: 'Willson Hall', short: 'Willson',
-    category: 'academic', building: 'Wentworth Campus',
-    description: 'A welcoming academic hub with classrooms, faculty offices, study areas, and specialized labs for the Wentworth community.',
+    category: ['academic'], building: 'Wentworth Campus',
+    description: 'A welcoming academic hub with classrooms, faculty offices, and meeting areas  and a veterans lounge.',
     hours: 'Mon–Thu 7 am – 2 am · Fri 7 am – 10 pm · Sat–Sun 9 am – 10 pm',
     amenities: ['classrooms','faculty offices',' labs'],
     mx: 55, my: 55, mw: 165, mh: 110,
@@ -194,8 +154,8 @@ export const CAMPUS: CampusLocation[] = [
   // ─────────────────────────────────────────────────────── MAIN HALL
   {
     id: 'main-hall', name: 'Wentworth Hall', short: 'Wentworth',
-    category: 'academic', building: 'Wentworth Campus',
-    description: 'The historic heart of campus. Home to the College of Arts & Sciences with 40 lecture halls, faculty offices, and the main auditorium.',
+    category: ['academic', 'admin', 'office'], building: 'Wentworth Campus',
+    description: 'Main campus hall, home to the provost, copy center and mail room, Co-op office and more.',
     hours: 'Mon–Fri 7 am – 10 pm · Sat 8 am – 6 pm · Sun Closed',
     amenities: ['Lecture Halls','Main Auditorium','Seminar Rooms','Faculty Offices','Student Lounge'],
     mx: 305, my: 45, mw: 205, mh: 130,
@@ -242,8 +202,8 @@ export const CAMPUS: CampusLocation[] = [
   // ─────────────────────────────────────────────────────── SCIENCE
   {
     id: 'science', name: 'Center for Engineering, Innovation & Sciences', short: 'CEIS',
-    category: 'academic', building: 'Wentworth Campus',
-    description: 'State-of-the-art STEM research facility with wet labs, particle physics suite, robotics workshop, and rooftop observatory.',
+    category: ['academic', 'office'], building: 'Wentworth Campus',
+    description: 'State-of-the-art STEM research facility with labs, robotics workshop, the Makerspace, and Offices.',
     hours: 'Mon–Fri 6 am – 11 pm · Sat 8 am – 8 pm · Sun 10 am – 6 pm',
     amenities: ['Research Labs','Clean Room','Robotics Lab','Observatory Deck','3D Fabrication'],
     mx: 595, my: 55, mw: 180, mh: 120,
@@ -285,10 +245,10 @@ export const CAMPUS: CampusLocation[] = [
   // ────────────────────────────────────────────────────── CAFETERIA
   {
     id: 'cafeteria', name: 'Watson Hall', short: 'Watson',
-    category: 'dining', building: 'Wentworth Campus',
-    description: 'The main dining hall featuring 8 live cooking stations, international cuisines, an allergen-free kitchen, and an outdoor terrace.',
-    hours: 'Daily 7 am – 10 pm · Late-Night Kitchen 10 pm – 1 am',
-    amenities: ['8 Live Stations','International Cuisine','Salad & Grain Bar','Allergen-Free Zone','Outdoor Terrace'],
+    category: ['admin', 'academic'], building: 'Wentworth Campus',
+    description: 'Home to the Watson hall auditorium, as well as HR and some classrooms',
+    hours: 'Daily 7 am – 10 pm',
+    amenities: ['auditorium','Human resources','accessible entrance','classrooms'],
     mx: 55, my: 385, mw: 165, mh: 115,
     neighbors: { N: 'library', E: 'campus-center' },
     photos: { N: P.dining, E: P.dining, S: P.outdoors, W: P.dining },
@@ -311,10 +271,10 @@ export const CAMPUS: CampusLocation[] = [
   // ─────────────────────────────────────────────────── CAMPUS CENTER
   {
     id: 'campus-center', name: 'Rubenstein Hall', short: 'Rubenstein',
-    category: 'outdoors', building: 'Wentworth Campus',
-    description: 'The social core of campus. Houses the student union, event spaces, bookstore, counseling center, and an open-air amphitheater.',
+    category: ['academic'], building: 'Wentworth Campus',
+    description: 'Home to engineering labs and classrooms.',
     hours: 'Mon–Fri 7 am – Midnight · Sat–Sun 9 am – Midnight',
-    amenities: ['Student Union','Event Hall','Bookstore','Health & Counseling','Amphitheater'],
+    amenities: ['Vending machines'],
     mx: 310, my: 370, mw: 200, mh: 120,
     neighbors: { N: 'main-hall', W: 'cafeteria', E: 'sports', S: 'admin' },
     photos: { N: P.outdoors, E: P.outdoors, S: P.outdoors, W: P.outdoors },
@@ -346,10 +306,10 @@ export const CAMPUS: CampusLocation[] = [
   // ──────────────────────────────────────────────────────── SPORTS
   {
     id: 'sports', name: 'Tansey Gym & Nelson Recreation Center', short: 'Tansey Gym',
-    category: 'sports', building: 'Wentworth Campus',
-    description: 'Olympic-grade athletic facilities: indoor arena (8,000 seats), 50m competition pool, fitness center, climbing wall, and squash courts.',
-    hours: 'Mon–Fri 6 am – 11 pm · Sat–Sun 7 am – 9 pm',
-    amenities: ['Indoor Arena','Olympic Pool','Fitness Center','Climbing Wall','Squash Courts'],
+    category: ['sports', 'office'], building: 'Wentworth Campus',
+    description: 'Location for the Mens and womens basketball teams & volleyball team as well as the COFs recreational and intermural programs. can seat 1,000 and was built in 1969 with major renovations starting in the early 2000s.',
+    hours: 'Mon–wen 9 am – 5 pm · Thus 9 am – 11 pm · Fri 9 am – 5 pm · Sat 12 pm – 4 pm · Sun 4 pm – 8 pm',
+    amenities: ['Indoor Arena','baketball & Volleyball Courts',' Stands', 'locker Rooms','fitness Center', 'coaches Office'  ],
     mx: 610, my: 368, mw: 175, mh: 125,
     neighbors: { N: 'science', W: 'campus-center' },
     photos: { N: P.sports, E: P.sports, S: P.sports, W: P.sports },
@@ -366,7 +326,17 @@ export const CAMPUS: CampusLocation[] = [
         ],
       },
       {
-        id: 'sp-1', label: 'Floor 1',
+        id: 'sp-1', label: 'Floor 2',
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('sp-1-hall'),
+          rm('sp-1-arena',   'Main Arena',       'arena',     30, 0,440,205, true,  'sports',   '8,000-seat multi-use indoor arena for Wentworth basketball and volleyball teams.'),
+          rm('sp-1-court',   'Squash Courts',    'arena',    470, 0,220,205, true,  'sports',   '6 glass-backed squash courts available for student reservation.'),
+          rm('sp-1-pool',    'Olympic Pool',     'pool',      30,240,440,240, true,  'sports',   '50m competition pool with 10 lanes. Hosts intercollegiate swim meets.'),
+          rm('sp-1-climb',   'Climbing Wall',    'arena',    470,240,220,240, true,  'sports',   '40-foot indoor climbing wall with bouldering cave. All levels welcome.'),
+        ],
+      },
+       {
+        id: 'sp-1', label: 'Floor 3',
         rooms: [
           STAIR_L, STAIR_R, CORRIDOR('sp-1-hall'),
           rm('sp-1-arena',   'Main Arena',       'arena',     30, 0,440,205, true,  'sports',   '8,000-seat multi-use indoor arena for Wentworth basketball and volleyball teams.'),
@@ -381,8 +351,8 @@ export const CAMPUS: CampusLocation[] = [
   // ────────────────────────────────────────────────────────── ADMIN
   {
     id: 'admin', name: 'Williston Hall', short: 'Williston',
-    category: 'admin', building: 'Wentworth Campus',
-    description: 'The administrative hub: Registrar, Financial Aid, Dean\'s offices, and the historic President\'s Hall dating back to 1892.',
+    category: ['admin'], building: 'Wentworth Campus',
+    description: 'The administrative hub: Registrar, Financial Aid, Dean\'s offices, and the historic President\'s Hall dating back to 1910.',
     hours: 'Mon–Fri 8 am – 5 pm · Sat–Sun Closed',
     amenities: ['Registrar','Financial Aid','Dean\'s Office','President\'s Hall','IT Help Desk'],
     mx: 310, my: 507, mw: 200, mh: 85,
@@ -413,97 +383,280 @@ export const CAMPUS: CampusLocation[] = [
       },
     ],
   },
-  simpleCampusLocation('kingman-hall', 'Kingman Hall', 'Kingman', 'academic'),
-  simpleCampusLocation('dobbs-hall', 'Dobbs Hall', 'Dobbs', 'admin', [
-    { id: 'dobbs-g', label: 'Ground Floor', rooms: [] },
-    { id: 'dobbs-1', label: 'Floor 1', rooms: [] },
-    { id: 'dobbs-2', label: 'Floor 2', rooms: [] },
-    {
-      id: 'dobbs-3',
-      label: 'Floor 3',
-      rooms: [
-        rm('dobbs-3-305', 'Dobbs 305', 'classroom', 441.27, 395.60, 86.56, 83.34, false, 'lecture', "A laboratory that's closed off to the public for safety reasons."),
-        {
-          ...rm('dobbs-3-306', 'Dobbs 306', 'classroom', 234.99, 288.79, 205.71, 106.68, true, 'lecture'),
-          panorama: dobbs306Panorama,
-          panoramaHotspots: [
-            { id: 'dobbs-3-306-to-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-0098', yaw: 25, pitch: 0 },
-            { id: 'dobbs-3-306-to-start', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-start', yaw: -56, pitch: 0 },
-          ],
-        },
-        {
-          ...rm('dobbs-3-307', 'Dobbs 307', 'classroom', 234.77, 160.35, 97.48, 109.71, true),
-          panorama: dobbs307Panorama,
-          panoramaHotspots: [
-            { id: 'dobbs-3-307-to-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-307-hallway', yaw: -50, pitch: 0 },
-          ],
-        },
-        {
-          ...rm('dobbs-3-308', 'Dobbs 308', 'classroom', 191.74, 40.09, 205.71, 81.13, true),
-          panorama: dobbs308Panorama,
-          panoramaHotspots: [
-            { id: 'dobbs-3-308-to-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-corner-hallway', yaw: 65, pitch: 0 },
-          ],
-        },
-        rm('dobbs-3-309', 'Dobbs 309', 'classroom', 440.22, 79.12, 86.56, 83.34, false, 'office', "Someone's office."),
-        { ...rm('dobbs-3-310', 'Dobbs 310', 'classroom', 352.47, 160.35, 87.91, 109.71, true), panorama: dobbs310Panorama },
-        {
-          ...rm('dobbs-3-hallway-start', 'Dobbs 306 Hallway', 'hallway', 0, 0, 0, 0, true),
-          panorama: dobbs306HallwayStartPanorama,
-          panoramaHotspots: [
-            { id: 'dobbs-3-hallway-start-to-306', label: 'Dobbs 306', targetRoomId: 'dobbs-3-306', yaw: 205, pitch: 0 },
-          ],
-        },
-        {
-          ...rm('dobbs-3-hallway-0098', 'Dobbs 306 Hallway', 'hallway', 0, 0, 0, 0, true),
-          panorama: dobbs306HallwayPanorama,
-          panoramaHotspots: [
-            { id: 'dobbs-306-hallway-to-306', label: 'Dobbs 306', targetRoomId: 'dobbs-3-306', yaw: 10, pitch: 0 },
-            { id: 'dobbs-306-hallway-to-start', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-start', yaw: 95, pitch: 0 },
-            { id: 'dobbs-306-hallway-to-307-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-307-hallway', yaw: -85, pitch: 0 },
-          ],
-        },
-        {
-          ...rm('dobbs-3-307-hallway', 'Dobbs 307 Hallway', 'hallway', 0, 0, 0, 0, true),
-          panorama: dobbs307HallwayPanorama,
-          panoramaHotspots: [
-            { id: 'dobbs-307-hallway-to-307', label: 'Dobbs 307', targetRoomId: 'dobbs-3-307', yaw: 10, pitch: 0 },
-            { id: 'dobbs-307-hallway-to-306-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-0098', yaw: 97, pitch: 0 },
-            { id: 'dobbs-307-hallway-to-corner', label: 'Dobbs Corner Hallway', targetRoomId: 'dobbs-3-corner-hallway', yaw: -75, pitch: 0 },
-          ],
-        },
-        {
-          ...rm('dobbs-3-corner-hallway', 'Dobbs Corner Hallway', 'hallway', 0, 0, 0, 0, true),
-          panorama: dobbsCornerHallwayPanorama,
-          panoramaHotspots: [
-            { id: 'dobbs-corner-hallway-to-308', label: 'Dobbs 308', targetRoomId: 'dobbs-3-308', yaw: 85, pitch: 0 },
-            { id: 'dobbs-corner-hallway-to-307', label: 'Hallway', targetRoomId: 'dobbs-3-307-hallway', yaw: -90, pitch: 0 },
-            { id: 'dobbs-corner-hallway-to-310', label: 'Hallway', targetRoomId: 'dobbs-3-310-hallway', yaw: 180, pitch: 0 },
-          ],
-        },
-        {
-          ...rm('dobbs-3-310-hallway', 'Dobbs 310 Hallway', 'hallway', 0, 0, 0, 0, true),
-          panorama: dobbs310HallwayPanorama,
-          panoramaHotspots: [
-            { id: 'dobbs-310-hallway-to-310', label: 'Dobbs 310', targetRoomId: 'dobbs-3-310', yaw: 55, pitch: 0 },
-            { id: 'dobbs-310-hallway-to-corner', label: 'Dobbs Corner Hallway', targetRoomId: 'dobbs-3-corner-hallway', yaw: 100, pitch: 0 },
-          ],
-        },
-      ],
-    },
-  ]),
-  simpleCampusLocation('power-plant', 'Power Plant', 'Power Plant', 'admin'),
-  simpleCampusLocation('beatty-hall', 'Beatty Hall', 'Beatty', 'dining'),
-  simpleCampusLocation('ira-allen', 'Iran Allan Building', 'Iran Allan', 'academic'),
-  simpleCampusLocation('annex-central', 'Annex Central', 'Annex Central', 'academic'),
-  simpleCampusLocation('annex-service', 'Annex Service Building', 'Annex Service', 'admin'),
-  simpleCampusLocation('annex-south', 'Annex South', 'Annex South', 'academic'),
-  simpleCampusLocation('annex-north', 'Annex North', 'Annex North', 'academic'),
-  simpleCampusLocation('annex-east', 'Annex East', 'Annex East', 'academic'),
-  simpleCampusLocation('parking-lot-1', 'Annex Parking Lot', 'Annex Parking Lot', 'parking'),
-  simpleCampusLocation('parking-lot-2', 'East Lot', 'East Lot', 'parking'),
-  simpleCampusLocation('parking-lot-3', 'Halleck Street Lot', 'Halleck Street Lot', 'parking'),
-  { ...simpleCampusLocation('sweeny-field', 'Sweeny Field', 'Sweeny Field', 'fields'), tags: ['parking'] },
+  {
+    id: 'kingman-hall', name: 'Kingman Hall', short: 'Kingman',
+    category: ['academic', 'office'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for Kingman Hall have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.lecture),
+    floors: [
+      { id: 'kingman-hall-g', label: 'Ground Floor', rooms: [] },
+    ],
+  },
+  
+  {
+    id: 'dobbs-hall', name: 'Dobbs Hall', short: 'Dobbs',
+    category: ['academic'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for Dobbs Hall have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.lecture),
+    floors: [
+      { id: 'dobbs-g', label: 'Ground Floor', rooms: [] },
+      { id: 'dobbs-1', label: 'Floor 1', rooms: [] },
+      { id: 'dobbs-2', label: 'Floor 2', rooms: [] },
+      {
+        id: 'dobbs-3',
+        label: 'Floor 3',
+        // Hitbox coordinates account for the 321×455 SVG being centered in the 720×480 viewer.
+        rooms: [
+          rm('dobbs-3-305', 'Dobbs 305', 'classroom', 441.27, 395.60, 86.56, 83.34, false, 'lecture', "A labatory that's closed off to the public for safety reasons."),
+          {
+            ...rm('dobbs-3-306', 'Dobbs 306', 'classroom', 234.99, 288.79, 205.71, 106.68, true, 'lecture'),
+            panorama: dobbs306Panorama,
+            panoramaHotspots: [
+              { id: 'dobbs-3-306-to-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-0098', yaw: 25, pitch: 0 },
+              { id: 'dobbs-3-306-to-start', label: 'Hallway', targetRoomId:'dobbs-3-hallway-start', yaw: -56, pitch: 0 },
+            ],
+          },
+
+          { ...rm('dobbs-3-307', 'Dobbs 307', 'classroom', 234.77, 160.35, 97.48, 109.71, true),
+            panorama: dobbs307Panorama,
+            panoramaHotspots: [
+              { id: 'dobbs-3-307-to-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-307-hallway', yaw: -50, pitch: 0 },
+            ]},
+
+          { ...rm('dobbs-3-308', 'Dobbs 308', 'classroom', 191.74, 40.09, 205.71, 81.13, true),
+            panorama: dobbs308Panorama,
+            panoramaHotspots: [
+              { id: 'dobbs-3-308-to-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-corner-hallway', yaw: 65, pitch: 0 },
+          ]},
+
+          rm('dobbs-3-309', 'Dobbs 309', 'classroom', 440.22, 79.12, 86.56, 83.34, false, 'office', "Someone's office."),
+          { ...rm('dobbs-3-310', 'Dobbs 310', 'classroom', 352.47, 160.35, 87.91, 109.71, true), panorama: dobbs310Panorama },
+
+          // Hallways
+          {
+            ...rm('dobbs-3-hallway-start', 'Dobbs 306 Hallway', 'hallway', 0,0,0,0, true),
+              panorama: dobbs306HallwayStartPanorama,
+              panoramaHotspots: [
+                { id: 'dobbs-3-hallway-start-to-306', label: 'Dobbs 306', targetRoomId: 'dobbs-3-306', yaw: 205, pitch: 0 },
+              ],
+          },
+
+          {
+            ...rm('dobbs-3-hallway-0098', 'Dobbs 306 Hallway', 'hallway', 0,0,0,0, true),
+            panorama: dobbs306HallwayPanorama,
+            panoramaHotspots: [
+              { id: 'dobbs-306-hallway-to-306', label: 'Dobbs 306', targetRoomId: 'dobbs-3-306', yaw: 10, pitch: 0 },
+              { id: 'dobbs-306-hallway-to-start', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-start', yaw: 95, pitch: 0 },
+              { id: 'dobbs-306-hallway-to-307-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-307-hallway', yaw: -85, pitch: 0 },
+            ],
+          },
+
+          {
+            ...rm('dobbs-3-307-hallway', 'Dobbs 307 Hallway', 'hallway', 0,0,0,0, true),
+            panorama: dobbs307HallwayPanorama,
+            panoramaHotspots: [
+              { id: 'dobbs-307-hallway-to-307', label: 'Dobbs 307', targetRoomId: 'dobbs-3-307', yaw: 10, pitch: 0 },
+              { id: 'dobbs-307-hallway-to-306-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-0098', yaw: 97, pitch: 0 },
+              { id: 'dobbs-307-hallway-to-corner', label: 'Dobbs Corner Hallway', targetRoomId: 'dobbs-3-corner-hallway', yaw: -75, pitch: 0 },
+            ],
+          },
+
+          {
+            ...rm('dobbs-3-corner-hallway', 'Dobbs Corner Hallway', 'hallway', 0,0,0,0, true),
+              panorama: dobbsCornerHallwayPanorama,
+              panoramaHotspots: [
+                { id: 'dobbs-corner-hallway-to-308', label: 'Dobbs 308', targetRoomId: 'dobbs-3-308', yaw: 85, pitch: 0 },
+                { id: 'dobbs-corner-hallway-to-307', label: 'Hallway', targetRoomId: 'dobbs-3-307-hallway', yaw: -90, pitch: 0 },
+                { id: 'dobbs-corner-hallway-to-310', label: 'Hallway', targetRoomId: 'dobbs-3-310-hallway', yaw: 180, pitch: 0 },
+              ],
+          },
+
+          {
+            ...rm('dobbs-3-310-hallway', 'Dobbs 310 Hallway', 'hallway', 0,0,0,0, true),
+            panorama: dobbs310HallwayPanorama,
+            panoramaHotspots: [
+              { id: 'dobbs-310-hallway-to-310', label: 'Dobbs 310', targetRoomId: 'dobbs-3-310', yaw: 55, pitch: 0 },
+              { id: 'dobbs-310-hallway-to-corner', label: 'Dobbs Corner Hallway', targetRoomId: 'dobbs-3-corner-hallway', yaw: 100, pitch: 0 },
+            ],
+          }
+        ],
+      },
+    ],
+  },
+
+  {
+    id: 'power-plant', name: 'Power Plant', short: 'Power Plant',
+    category: ['admin', 'office'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for Power Plant have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.office),
+    floors: [
+      { id: 'power-plant-g', label: 'Ground Floor', rooms: [] },
+    ],
+  },
+  {
+    id: 'beatty-hall', name: 'Beatty Hall', short: 'Beatty',
+    category: ['dining', 'library', 'office'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for Beatty Hall have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.dining),
+    floors: [
+      { id: 'beatty-hall-g', label: 'Ground Floor', rooms: [] },
+    ],
+  },
+  {
+    id: 'ira-allen', name: 'Iran Allan Building', short: 'Iran Allan',
+    category: ['academic', 'office'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for Iran Allan Building have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.lecture),
+    floors: [
+      { id: 'ira-allen-g', label: 'Ground Floor', rooms: [] },
+    ],
+  },
+  {
+    id: 'annex-central', name: 'Annex Central', short: 'Annex Central',
+    category: ['academic'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for Annex Central have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.lecture),
+    floors: [
+      { id: 'annex-central-g', label: 'Ground Floor', rooms: [] },
+    ],
+  },
+  {
+    id: 'annex-service', name: 'Annex Service Building', short: 'Annex Service',
+    category: ['admin'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for Annex Service Building have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.office),
+    floors: [
+      { id: 'annex-service-g', label: 'Ground Floor', rooms: [] },
+    ],
+  },
+  {
+    id: 'annex-south', name: 'Annex South', short: 'Annex South',
+    category: ['academic'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for Annex South have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.lecture),
+    floors: [
+      { id: 'annex-south-g', label: 'Ground Floor', rooms: [] },
+    ],
+  },
+  {
+    id: 'annex-north', name: 'Annex North', short: 'Annex North',
+    category: ['academic'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for Annex North have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.lecture),
+    floors: [
+      { id: 'annex-north-g', label: 'Ground Floor', rooms: [] },
+    ],
+  },
+  {
+    id: 'annex-east', name: 'Annex East', short: 'Annex East',
+    category: ['academic'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for Annex East have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.lecture),
+    floors: [
+      { id: 'annex-east-g', label: 'Ground Floor', rooms: [] },
+    ],
+  },
+  {
+    id: 'parking-lot-1', name: 'Annex Parking Lot', short: 'Annex Parking Lot',
+    category: ['parking'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for Annex Parking Lot have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Parking', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.office),
+    floors: [
+      { id: 'parking-lot-1-g', label: 'Ground Floor', rooms: [] },
+    ],
+  },
+  {
+    id: 'parking-lot-2', name: 'East Lot', short: 'East Lot',
+    category: ['parking'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for East Lot have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Parking', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.office),
+    floors: [
+      { id: 'parking-lot-2-g', label: 'Ground Floor', rooms: [] },
+    ],
+  },
+  {
+    id: 'parking-lot-3', name: 'Halleck Street Lot', short: 'Halleck Street Lot',
+    category: ['parking'], building: 'Wentworth Campus',
+    description: 'Floor plans and room details for Halleck Street Lot have not been added yet.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Parking', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.office),
+    floors: [
+      { id: 'parking-lot-3-g', label: 'Ground Floor', rooms: [] },
+    ],
+  },
+  {
+    id: 'sweeny-field', name: 'Sweeny Field', short: 'Sweeny Field',
+    category: ['parking', 'outdoors'], building: 'Wentworth Campus',
+    description: 'Home to sweeny baseball field. Housed above a parking garage,that containes EV chargers and Facilclty parking. The field is used for intramural and club sports, as well as varsity baseball and softball.',
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['baseball Diamond', 'parking ', 'EV Chargers', 'accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P.office),
+    floors: [
+       {
+        id: 'sp-g', label: 'Parking Garage',
+        rooms: [
+        ],
+      },
+         {
+        id: 'sp-g', label: 'Field Floor',
+        rooms: [
+        ],
+      },
+    ],
+  },
 ]
 
 export const CAMPUS_MAP = Object.fromEntries(CAMPUS.map(l => [l.id, l]))

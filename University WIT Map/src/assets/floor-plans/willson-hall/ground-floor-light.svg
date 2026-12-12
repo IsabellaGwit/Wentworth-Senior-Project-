@@ -1,52 +1,550 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480">
-  <defs>
-    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
-      <path d="M50 0H0V50" fill="none" stroke="#dce6e5" stroke-width="1"/>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 720 480"
+   version="1.1"
+   id="svg28"
+   sodipodi:docname="ground-floor-dark.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview28"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="1.3037281"
+     inkscape:cx="344.39696"
+     inkscape:cy="282.26744"
+     inkscape:window-width="1062"
+     inkscape:window-height="1120"
+     inkscape:window-x="725"
+     inkscape:window-y="0"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="svg28"
+     showgrid="true">
+    <inkscape:grid
+       id="grid1"
+       units="px"
+       originx="0"
+       originy="0"
+       spacingx="1"
+       spacingy="1"
+       empcolor="#0099e5"
+       empopacity="0.30196078"
+       color="#0099e5"
+       opacity="0.14901961"
+       empspacing="5"
+       enabled="true"
+       visible="true" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1">
+    <rect
+       x="118.12279"
+       y="65.197643"
+       width="456.3835"
+       height="334.42556"
+       id="rect1" />
+    <rect
+       x="152.63919"
+       y="352.06727"
+       width="135.7645"
+       height="63.66358"
+       id="rect36" />
+    <rect
+       x="156.47434"
+       y="362.03867"
+       width="140.36669"
+       height="42.18671"
+       id="rect35" />
+    <rect
+       x="163.37762"
+       y="114.28763"
+       width="144.20184"
+       height="49.85702"
+       id="rect34" />
+    <linearGradient
+       id="linearGradient32"
+       inkscape:collect="always">
+      <stop
+         style="stop-color:#000000;stop-opacity:1;"
+         offset="0"
+         id="stop33" />
+      <stop
+         style="stop-color:#000000;stop-opacity:0;"
+         offset="1"
+         id="stop34" />
+    </linearGradient>
+    <linearGradient
+       id="swatch28"
+       inkscape:swatch="solid">
+      <stop
+         style="stop-color:#68809b;stop-opacity:1;"
+         offset="0"
+         id="stop28" />
+    </linearGradient>
+    <pattern
+       id="grid"
+       width="50"
+       height="50"
+       patternUnits="userSpaceOnUse">
+      <path
+         d="M50 0H0V50"
+         fill="none"
+         stroke="#0e1825"
+         stroke-width="1"
+         id="path1" />
     </pattern>
+    <rect
+       x="593.68207"
+       y="136.53152"
+       width="164.14465"
+       height="50.624054"
+       id="rect3" />
+    <mask
+       id="mask0_2_45"
+       maskUnits="userSpaceOnUse"
+       x="150"
+       y="576"
+       width="85"
+       height="105">
+      <rect
+         x="150"
+         y="576"
+         width="85"
+         height="7"
+         fill="url(#paint0_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect17" />
+      <rect
+         x="150"
+         y="632"
+         width="85"
+         height="7"
+         fill="url(#paint1_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect18" />
+      <rect
+         x="150"
+         y="604"
+         width="85"
+         height="7"
+         fill="url(#paint2_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect19" />
+      <rect
+         x="150"
+         y="660"
+         width="85"
+         height="7"
+         fill="url(#paint3_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect20" />
+      <rect
+         x="150"
+         y="590"
+         width="85"
+         height="7"
+         fill="url(#paint4_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect21" />
+      <rect
+         x="150"
+         y="646"
+         width="85"
+         height="7"
+         fill="url(#paint5_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect22" />
+      <rect
+         x="150"
+         y="618"
+         width="85"
+         height="7"
+         fill="url(#paint6_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect23" />
+      <rect
+         x="150"
+         y="674"
+         width="85"
+         height="7"
+         fill="url(#paint7_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect24" />
+    </mask>
+    <linearGradient
+       id="paint0_linear_2_45"
+       x1="150"
+       y1="579.5"
+       x2="235"
+       y2="579.5"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#273951"
+         id="stop35" />
+      <stop
+         offset="0.5"
+         stop-color="#8AA8C8"
+         stop-opacity="0.5"
+         id="stop36" />
+      <stop
+         offset="1"
+         stop-color="#273951"
+         id="stop37" />
+    </linearGradient>
+    <linearGradient
+       id="paint1_linear_2_45"
+       x1="150"
+       y1="635.5"
+       x2="235"
+       y2="635.5"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#273951"
+         id="stop38" />
+      <stop
+         offset="0.5"
+         stop-color="#8AA8C8"
+         stop-opacity="0.5"
+         id="stop39" />
+      <stop
+         offset="1"
+         stop-color="#273951"
+         id="stop40" />
+    </linearGradient>
+    <linearGradient
+       id="paint2_linear_2_45"
+       x1="150"
+       y1="607.5"
+       x2="235"
+       y2="607.5"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#273951"
+         id="stop41" />
+      <stop
+         offset="0.5"
+         stop-color="#8AA8C8"
+         stop-opacity="0.5"
+         id="stop42" />
+      <stop
+         offset="1"
+         stop-color="#273951"
+         id="stop43" />
+    </linearGradient>
+    <linearGradient
+       id="paint3_linear_2_45"
+       x1="150"
+       y1="663.5"
+       x2="235"
+       y2="663.5"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#273951"
+         id="stop44" />
+      <stop
+         offset="0.5"
+         stop-color="#8AA8C8"
+         stop-opacity="0.5"
+         id="stop45" />
+      <stop
+         offset="1"
+         stop-color="#273951"
+         id="stop46" />
+    </linearGradient>
+    <linearGradient
+       id="paint4_linear_2_45"
+       x1="150"
+       y1="593.5"
+       x2="235"
+       y2="593.5"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#273951"
+         id="stop47" />
+      <stop
+         offset="0.5"
+         stop-color="#8AA8C8"
+         stop-opacity="0.5"
+         id="stop48" />
+      <stop
+         offset="1"
+         stop-color="#273951"
+         id="stop49" />
+    </linearGradient>
+    <linearGradient
+       id="paint5_linear_2_45"
+       x1="150"
+       y1="649.5"
+       x2="235"
+       y2="649.5"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#273951"
+         id="stop50" />
+      <stop
+         offset="0.5"
+         stop-color="#8AA8C8"
+         stop-opacity="0.5"
+         id="stop51" />
+      <stop
+         offset="1"
+         stop-color="#273951"
+         id="stop52" />
+    </linearGradient>
+    <linearGradient
+       id="paint6_linear_2_45"
+       x1="150"
+       y1="621.5"
+       x2="235"
+       y2="621.5"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#273951"
+         id="stop53" />
+      <stop
+         offset="0.5"
+         stop-color="#8AA8C8"
+         stop-opacity="0.5"
+         id="stop54" />
+      <stop
+         offset="1"
+         stop-color="#273951"
+         id="stop55" />
+    </linearGradient>
+    <linearGradient
+       id="paint7_linear_2_45"
+       x1="150"
+       y1="677.5"
+       x2="235"
+       y2="677.5"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#273951"
+         id="stop56" />
+      <stop
+         offset="0.5"
+         stop-color="#8AA8C8"
+         stop-opacity="0.5"
+         id="stop57" />
+      <stop
+         offset="1"
+         stop-color="#273951"
+         id="stop58" />
+    </linearGradient>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#linearGradient32"
+       id="linearGradient34"
+       x1="182.18361"
+       y1="133.98647"
+       x2="298.50635"
+       y2="133.98647"
+       gradientUnits="userSpaceOnUse" />
   </defs>
-  <rect width="720" height="480" fill="#eef3f2"/>
-  <rect width="720" height="480" fill="url(#grid)"/>
-
-  <g fill="#f8fbfb" stroke="#b8c9ce" stroke-width="2">
-    <rect x="30" y="0" width="220" height="205"/>
-    <rect x="250" y="0" width="220" height="205"/>
-    <rect x="470" y="0" width="220" height="205"/>
-    <rect x="30" y="240" width="220" height="240"/>
-    <rect x="250" y="240" width="220" height="240"/>
-    <rect x="470" y="240" width="110" height="240"/>
-    <rect x="580" y="240" width="110" height="240"/>
+  <path
+     d="m -18.307112,189.62968 -181.414558,-0.14325 0.67408,53.6361 -64.75608,0.42466 -0.31388,107.81844 246.539298,-0.14573 z"
+     fill="#cbd4d9"
+     stroke="#62788b"
+     stroke-width="1.90716"
+     stroke-linejoin="round"
+     id="path69-4-7"
+     sodipodi:nodetypes="ccccccc"
+     inkscape:label="Williston Hall"
+     style="display:none;fill:#030714;fill-opacity:1" />
+  <path
+     d="m 334.71051,160.2011 -89.35606,0.13506 -0.12232,54.38597 89.5963,-0.0205 z"
+     fill="#cbd4d9"
+     stroke="#62788b"
+     stroke-width="0.931077"
+     stroke-linejoin="round"
+     id="path69-4-7-8-5"
+     sodipodi:nodetypes="ccccc"
+     inkscape:label="Williston Hall"
+     style="display:inline;fill:#0a1020;fill-opacity:1" />
+  <path
+     d="m 319.90587,245.60838 -74.7611,-0.27968 0.22375,74.11763 74.59151,0.074 z"
+     fill="#cbd4d9"
+     stroke="#62788b"
+     stroke-width="0.995416"
+     stroke-linejoin="round"
+     id="path69-4-7-8"
+     sodipodi:nodetypes="ccccc"
+     inkscape:label="Williston Hall"
+     style="display:inline;fill:#0a1020;fill-opacity:1" />
+  <path
+     d="m 423.81294,245.87731 -60.09603,-0.27904 0.17986,73.95056 59.95969,0.0739 z"
+     fill="#cbd4d9"
+     stroke="#62788b"
+     stroke-width="0.891455"
+     stroke-linejoin="round"
+     id="path69-4-7-8-48-4"
+     sodipodi:nodetypes="ccccc"
+     inkscape:label="Williston Hall"
+     style="display:inline;fill:#0a1020;fill-opacity:1" />
+  <path
+     d="m 363.58915,245.72427 -42.89021,-0.27956 0.12837,74.08808 42.7929,0.074 z"
+     fill="#cbd4d9"
+     stroke="#62788b"
+     stroke-width="0.753805"
+     stroke-linejoin="round"
+     id="path69-4-7-8-48"
+     sodipodi:nodetypes="ccccc"
+     inkscape:label="Williston Hall"
+     style="display:inline;fill:#0a1020;fill-opacity:1" />
+  <path
+     d="m 384.61871,160.14642 -49.62282,-0.15338 -0.0466,18.65203 49.68634,-0.0455 z"
+     fill="#cbd4d9"
+     stroke="#62788b"
+     stroke-width="0.397335"
+     stroke-linejoin="round"
+     id="path69-4-7-8-5-7"
+     sodipodi:nodetypes="ccccc"
+     inkscape:label="Williston Hall"
+     style="display:inline;fill:#0a1020;fill-opacity:1" />
+  <path
+     d="m 490.17185,229.32005 -65.62567,0.0116 0.22685,90.12699 65.40026,-0.019 z"
+     fill="#cbd4d9"
+     stroke="#62788b"
+     stroke-width="0.999885"
+     stroke-linejoin="round"
+     id="path69-4-7-8-5-5"
+     sodipodi:nodetypes="ccccc"
+     inkscape:label="Williston Hall"
+     style="display:inline;fill:#0a1020;fill-opacity:1" />
+  <path
+     d="m 366.39625,246.38372 -45.87481,-0.15973 0.38128,73.46656 46.01969,-0.0446 z"
+     fill="#cbd4d9"
+     stroke="#62788b"
+     stroke-width="0.776315"
+     stroke-linejoin="round"
+     id="path69-4-7-8-4"
+     sodipodi:nodetypes="ccccc"
+     inkscape:label="Williston Hall"
+     style="display:none;fill:#0a1020;fill-opacity:1" />
+  <path
+     d="m 490.46412,159.20486 -66.20432,0.009 0.22884,70.0754 65.97696,-0.0148 z"
+     fill="#cbd4d9"
+     stroke="#62788b"
+     stroke-width="0.88554"
+     stroke-linejoin="round"
+     id="path69-4-7-8-5-5-2"
+     sodipodi:nodetypes="ccccc"
+     inkscape:label="Williston 101"
+     style="display:inline;fill:#0a1020;fill-opacity:1" />
+  <path
+     d="m 276.10312,229.79207 v -1.18654 h -29.70233 v 1.18654 1.18654 h 29.70233 z m -30.60243,-0.83889 c -0.49713,0.46315 -0.49713,1.21463 0,1.67777 l 8.10105,7.55118 c 0.4971,0.46354 1.30309,0.46354 1.80022,0 0.49713,-0.46316 0.49713,-1.21462 0,-1.67778 l -7.20095,-6.71228 7.20095,-6.71228 c 0.49713,-0.46315 0.49713,-1.21464 0,-1.67778 -0.49713,-0.46355 -1.30312,-0.46355 -1.80022,0 z"
+     fill="#ffffff"
+     id="path35"
+     style="fill:#829ebd;fill-opacity:1;stroke-width:0.409664" />
+  <g
+     mask="url(#mask0_2_45)"
+     id="g25"
+     transform="matrix(-0.00277954,-0.21740975,0.46677635,0.0110605,66.890823,204.96319)"
+     style="fill:#000000;fill-opacity:1">
+    <rect
+       x="156.23988"
+       y="576.00879"
+       width="78.577606"
+       height="106.04707"
+       fill="url(#paint8_linear_2_45)"
+       id="rect25"
+       style="fill:#8aa8c8;fill-opacity:1;stroke-width:0.927335"
+       transform="matrix(1,-3.731699e-5,3.1682569e-4,0.99999995,0,0)" />
   </g>
-
-  <g fill="#e4eceb" stroke="#b8c9ce" stroke-width="2">
-    <rect x="0" y="0" width="30" height="480"/>
-    <rect x="690" y="0" width="30" height="480"/>
-    <rect x="0" y="205" width="720" height="35"/>
-  </g>
-
-  <g fill="none" stroke="#c4d2d4" stroke-width="2">
-    <path d="M6 45h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18"/>
-    <path d="M696 45h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18m-18 12h18"/>
-    <path d="M30 205h660M30 240h660"/>
-  </g>
-
-  <g fill="#38556b" font-family="Inter, Arial, sans-serif" text-anchor="middle">
-    <text x="140" y="96" font-size="15" font-weight="600">Main Lobby</text>
-    <text x="140" y="114" fill="#758b9a" font-size="9" letter-spacing="1">LOBBY</text>
-    <text x="360" y="96" font-size="15" font-weight="600">Open Stacks</text>
-    <text x="360" y="114" fill="#758b9a" font-size="9" letter-spacing="1">LIBRARY</text>
-    <text x="580" y="96" font-size="15" font-weight="600">Research Desk</text>
-    <text x="580" y="114" fill="#758b9a" font-size="9" letter-spacing="1">STAFF AREA</text>
-    <text x="140" y="346" font-size="15" font-weight="600">Café Corner</text>
-    <text x="140" y="364" fill="#758b9a" font-size="9" letter-spacing="1">DINING</text>
-    <text x="360" y="346" font-size="15" font-weight="600">Periodicals</text>
-    <text x="360" y="364" fill="#758b9a" font-size="9" letter-spacing="1">READING AREA</text>
-    <text x="525" y="346" font-size="12" font-weight="600">Print &amp; Copy</text>
-    <text x="635" y="346" font-size="12" font-weight="600">Restrooms</text>
-    <text x="360" y="228" fill="#758b9a" font-size="9" letter-spacing="2">CENTRAL CORRIDOR</text>
-  </g>
-
-  <g fill="#93a4ae" font-family="Inter, Arial, sans-serif" font-size="8" text-anchor="middle">
-    <text x="15" y="238" transform="rotate(-90 15 238)">STAIRS</text>
-    <text x="705" y="238" transform="rotate(-90 705 238)">STAIRS</text>
-  </g>
+  <text
+     xml:space="preserve"
+     style="font-size:8.73947px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-width:0.409664;stroke-opacity:1"
+     x="249.12012"
+     y="293.81155"
+     id="text10-1"
+     transform="scale(1.0357732,0.96546232)"><tspan
+       sodipodi:role="line"
+       id="tspan10-1"
+       x="249.12012"
+       y="293.81155"
+       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-width:0.409664;stroke-opacity:1">Willson 101</tspan></text>
+  <text
+     xml:space="preserve"
+     style="font-size:8.73947px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-width:0.409664;stroke-opacity:1"
+     x="417.18637"
+     y="203.08144"
+     id="text10-7"
+     transform="scale(1.0357732,0.96546232)"><tspan
+       sodipodi:role="line"
+       id="tspan10-6"
+       x="417.18637"
+       y="203.08144"
+       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-width:0.409664;stroke-opacity:1">Willson 101</tspan></text>
+  <text
+     xml:space="preserve"
+     style="font-size:8.73947px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-width:0.409664;stroke-opacity:1"
+     x="418.92886"
+     y="284.36142"
+     id="text10-2"
+     transform="scale(1.0357732,0.96546232)"><tspan
+       sodipodi:role="line"
+       id="tspan10-3"
+       x="418.92886"
+       y="284.36142"
+       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-width:0.409664;stroke-opacity:1">Willson 101</tspan></text>
+  <text
+     xml:space="preserve"
+     style="font-size:8.73947px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-width:0.409664;stroke-opacity:1"
+     x="362.19629"
+     y="286.13458"
+     id="text10-16"
+     transform="scale(1.0357732,0.96546232)"><tspan
+       sodipodi:role="line"
+       id="tspan10-8"
+       x="362.19629"
+       y="286.13458"
+       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-width:0.409664;stroke-opacity:1">Veterans</tspan><tspan
+       sodipodi:role="line"
+       x="362.19629"
+       y="297.05893"
+       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-width:0.409664;stroke-opacity:1"
+       id="tspan37">Lounge</tspan></text>
+  <text
+     xml:space="preserve"
+     style="font-size:7.6773px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-width:0.359872;stroke-opacity:1"
+     x="360.76819"
+     y="256.14719"
+     id="text10-6"
+     transform="scale(0.90324029,1.1071251)"><tspan
+       sodipodi:role="line"
+       id="tspan10-18"
+       x="360.76819"
+       y="256.14719"
+       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-width:0.359872;stroke-opacity:1">Unisex </tspan><tspan
+       sodipodi:role="line"
+       x="360.76819"
+       y="265.74384"
+       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-width:0.359872;stroke-opacity:1"
+       id="tspan36">Bathroom</tspan></text>
+  <text
+     xml:space="preserve"
+     style="writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-opacity:1"
+     x="409.49152"
+     y="367.18643"
+     id="text38"><tspan
+       sodipodi:role="line"
+       id="tspan38" /></text>
+  <path
+     d="m 411.26342,169.85637 v -0.89194 h -23.72137 v 0.89194 0.89193 h 23.72137 z m -24.44022,-0.6306 c -0.39703,0.34815 -0.39703,0.91304 0,1.26119 l 6.4698,5.6763 c 0.397,0.34844 1.04069,0.34844 1.43772,0 0.39702,-0.34817 0.39702,-0.91305 0,-1.26121 l -5.75095,-5.04568 5.75095,-5.04569 c 0.39702,-0.34815 0.39702,-0.91305 0,-1.2612 -0.39703,-0.34846 -1.04072,-0.34846 -1.43772,0 z"
+     fill="#ffffff"
+     id="path35-1"
+     style="fill:#829ebd;fill-opacity:1;stroke-width:0.317415" />
+  <text
+     xml:space="preserve"
+     id="text1"
+     style="text-orientation:auto;stroke:#618fb7;font-size:21.33329964px;fill:#002b1e;-inkscape-font-specification:'Inter, Normal';font-family:Inter;writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect1)" />
 </svg>

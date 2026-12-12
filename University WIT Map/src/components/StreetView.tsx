@@ -15,7 +15,7 @@ interface Props {
 
 export default function StreetView({ building, floor, room, sidePanelOpen, onSidePanelOpenChange, onViewFloorPlan, onBack }: Props) {
   const [currentRoom, setCurrentRoom] = useState(room)
-  const catStyle = CAT_STYLE[building.category]
+  const catStyle = CAT_STYLE[building.category[0]]
   const configuredHotspots = currentRoom.panoramaHotspots ?? []
   const connectedHotspots = configuredHotspots.filter(hotspot =>
     floor.rooms.some(candidate => candidate.id === hotspot.targetRoomId && candidate.panorama),

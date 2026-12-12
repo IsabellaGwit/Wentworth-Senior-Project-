@@ -66,7 +66,7 @@ function getFloorPlan(locationId: string, floorId: string, themeMode: ThemeMode)
 
 export default function FloorPlan({ location, initialFloorId, themeMode, sidePanelOpen, onSidePanelOpenChange, onEnterRoom, onFloorChange, onBack }: Props) {
   const { floors, category } = location
-  const catStyle = CAT_STYLE[category]
+  const catStyle = CAT_STYLE[category[0]]
   const theme = FLOOR_THEMES[themeMode]
   const [activeFloorId, setActiveFloorId] = useState(
     () => (floors.find(floor => floor.id === initialFloorId) ?? floors[0]).id,
@@ -187,7 +187,16 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
           <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#4f9cf9' }}>Wentworth</span>
           <h1 className="mt-2 text-2xl font-black leading-tight" style={{ color: theme.title, fontFamily: 'Outfit, sans-serif' }}>{location.name}</h1>
           <div className="mt-2 flex items-center gap-2">
-            <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ color: catStyle.color, background: `${catStyle.color}18` }}>{catStyle.label}</span>
+            <div className="flex flex-wrap gap-1">
+              {category.map(tag => {
+                const tagStyle = CAT_STYLE[tag]
+                return (
+                  <span key={tag} className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ color: tagStyle.color, background: `${tagStyle.color}18` }}>
+                    {tagStyle.label}
+                  </span>
+                )
+              })}
+            </div>
             <span className="text-xs" style={{ color: theme.faint }}>{location.building}</span>
           </div>
         </div>

@@ -345,12 +345,11 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
   }
 
   const filtered = CAMPUS.filter(l => {
-    const matchCat = filter === 'all' || l.category === filter || l.tags?.includes(filter)
+    const matchCat = filter === 'all' || l.category.includes(filter)
     const normalizedSearch = search.toLowerCase()
     const matchSearch = !search
       || l.name.toLowerCase().includes(normalizedSearch)
-      || CAT_STYLE[l.category].label.toLowerCase().includes(normalizedSearch)
-      || l.tags?.some(tag => CAT_STYLE[tag].label.toLowerCase().includes(normalizedSearch))
+      || l.category.some(tag => CAT_STYLE[tag].label.toLowerCase().includes(normalizedSearch))
     return matchCat && matchSearch
   })
   const filteredIds = new Set(filtered.map(l => l.id))
@@ -366,6 +365,8 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
     { id: 'outdoors', label: 'Outdoors' },
     { id: 'fields', label: 'Fields' },
     { id: 'parking', label: 'Parking' },
+    { id: 'studio', label: 'Studio' },
+    { id: 'office', label: 'Office' },
   ]
 
   return (
@@ -453,8 +454,8 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
             <p className="px-5 py-8 text-sm text-center" style={{ color: theme.faint }}>No locations found</p>
           )}
           {filtered.map(loc => {
-            const style = CAT_STYLE[loc.category]
-            const categoryTags = [loc.category, ...(loc.tags ?? [])]
+            const style = CAT_STYLE[loc.category[0]]
+            const categoryTags = loc.category
             const isActive = selected?.id === loc.id
             return (
               <div key={loc.id} data-location-id={loc.id}>
@@ -472,11 +473,11 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
                   onMouseEnter={() => setHovered(loc.id)}
                   onMouseLeave={() => setHovered(null)}
                 >
-                  <div className="flex items-center justify-between mb-0.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1 mb-0.5">
                     <span className="text-sm font-semibold" style={{ color: isActive ? theme.title : theme.text, fontFamily: 'Outfit, sans-serif' }}>
                       {loc.name}
                     </span>
-                    <div className="flex gap-1">
+                    <div className="flex flex-wrap justify-end gap-1">
                       {categoryTags.map(tag => {
                         const tagStyle = CAT_STYLE[tag]
                         return (
@@ -659,7 +660,7 @@ export default function MapView({ onViewFloorPlan, selectedLocationId, onSelectL
             ))}
             {CAMPUS.map(loc => {
               const geometry = BUILDING_GEOMETRY[loc.id]
-              const style = CAT_STYLE[loc.category]
+              const style = CAT_STYLE[loc.category[0]]
               const isActive = selected?.id === loc.id
               const isHovered = hovered === loc.id
               const inFilter = filteredIds.has(loc.id)
