@@ -8,10 +8,32 @@ import dobbs306HallwayStartPanorama from '../assets/floor-plans/dobbs-hall/panor
 import dobbs307HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0098.JPG?url'
 import dobbsCornerHallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0099.JPG?url'
 import dobbs310HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/360_0101.JPG?url'
+import dobbs302Panorama from '../assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs302.JPG?url'
+import dobbs302HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/Dobbs302Hallway.JPG?url'
+
+// DobbsHall 4th Floor
+import dobbs400HallwayPanorama from '../assets/floor-plans/dobbs-hall/panorama/hallways/Dobbs400Hallway.JPG?url'
+
+// Williston 2nd Floor
+import williston200HallwayPanorama from '../assets/floor-plans/williston-hall/panorama/hallways/wst-2-hallway.JPG?url'
+import williston201Panorama from '../assets/floor-plans/williston-hall/panorama/classrooms/wst-2-201.JPG?url'
 
 // Williston 3rd Floor
 import willistonInstitutionalPanorama from '../assets/floor-plans/williston-hall/panorama/classrooms/wst-3-inst.JPG?url'
 import willistonFinancePanorama from '../assets/floor-plans/williston-hall/panorama/classrooms/wst-3-fiance.JPG?url'
+import willistonHallFloor3Panorama from '../assets/floor-plans/williston-hall/panorama/hallways/wst-3-hallway.JPG?url'
+
+// Wentworth Hall 3rd Floor
+import wentworthHallFloor3_096 from '../assets/floor-plans/wentworth-hall/panorama/hallways/360_0096.JPG?url'
+import wentworthHallFloor3_102 from '../assets/floor-plans/wentworth-hall/panorama/hallways/360_0102.JPG?url'
+import wentworthHallFloor3_104 from '../assets/floor-plans/wentworth-hall/panorama/hallways/360_0104.JPG?url'
+import wentworthHallFloor3_105 from '../assets/floor-plans/wentworth-hall/panorama/hallways/360_0105.JPG?url'
+import wentworthHallFloor3_106 from '../assets/floor-plans/wentworth-hall/panorama/hallways/360_0106.JPG?url'
+import wentworthHallFloor3_107 from '../assets/floor-plans/wentworth-hall/panorama/hallways/360_0107.JPG?url'
+import wentworthHallFloor3_108 from '../assets/floor-plans/wentworth-hall/panorama/hallways/360_0108.JPG?url'
+import wentworthHallFloor3_109 from '../assets/floor-plans/wentworth-hall/panorama/hallways/360_0109.JPG?url'
+import wentworthHallFloor3_110 from '../assets/floor-plans/wentworth-hall/panorama/hallways/360_0110.JPG?url'
+
 
 export type Direction = 'N' | 'E' | 'S' | 'W'
 export type Category = 'academic' | 'dining' | 'library' | 'sports' | 'admin' | 'outdoors' | 'fields' | 'parking'
@@ -40,6 +62,7 @@ export interface Room {
   x: number; y: number; w: number; h: number
   hasStreetView: boolean
   panorama?: string
+  panoramaNorthYaw?: number
   panoramaHotspots?: PanoramaHotspot[]
   photos?: Record<Direction, string>
   description?: string
@@ -53,10 +76,20 @@ export interface PanoramaHotspot {
   pitch: number
 }
 
+export interface FloorConnection {
+  id: string
+  label: string
+  x: number
+  y: number
+  targetLocationId: string
+  targetFloorId: string
+}
+
 export interface Floor {
   id: string
   label: string
   rooms: Room[]
+  connections?: FloorConnection[]
 }
 
 export interface CampusLocation {
@@ -151,49 +184,26 @@ export const CAMPUS: CampusLocation[] = [
   // ─────────────────────────────────────────────────────────── LIBRARY
   {
     id: 'library', name: 'Willson Hall', short: 'Willson',
-    category: 'library', building: 'Wentworth Campus',
-    description: 'A welcoming academic hub with classrooms, faculty offices, study areas, and specialized labs for the Wentworth community.',
+    category: 'academic', building: 'Wentworth Campus',
+    description: 'A building containing a handful of classes and faculty offices, as well as a constantly full unisex bathroom.',
     hours: 'Mon–Thu 7 am – 2 am · Fri 7 am – 10 pm · Sat–Sun 9 am – 10 pm',
-    amenities: ['classrooms','faculty offices',' labs'],
+    amenities: ['classrooms','faculty offices', 'unisex bathroom'],
     mx: 55, my: 55, mw: 165, mh: 110,
     neighbors: { E: 'main-hall', S: 'cafeteria' },
     photos: { N: P.library, E: P.hallway, S: P.hallway, W: P.library },
     floors: [
       {
-        id: 'lib-g', label: 'Ground Floor',
+        id: 'lib-1', label: 'Floor 1',
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('lib-g-hall'),
-          rm('lib-g-lobby',   'Main Lobby',       'lobby',   30, 0,220,205, true,  'library',  'Grand entrance hall with information desk and welcome center.'),
-          rm('lib-g-stacks',  'Open Stacks',      'study',  250, 0,220,205, true,  'hallway',  'Ground-floor open stacks with browsable general collections.'),
-          rm('lib-g-desk',    'Research Desk',    'office', 470, 0,220,205, false, undefined,  'Staff-only research assistance and acquisitions area.'),
-          rm('lib-g-cafe',    'Café Corner',      'dining',  30,240,220,240, true, 'cafe',     'Cozy in-library café serving coffee, pastries, and light meals.'),
-          rm('lib-g-period',  'Periodicals',      'study',  250,240,220,240, true, 'library',  'Current journals, newspapers, and magazine archives.'),
-          rm('lib-g-print',   'Print & Copy',     'office', 470,240,110,240, false),
-          rm('lib-g-bath',    'Restrooms',        'bathroom',580,240,110,240, false),
         ],
       },
       {
-        id: 'lib-3', label: 'Floor 3',
+        id: 'lib-2', label: 'Floor 2',
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('lib-3-hall'),
-          rm('lib-3-silent',  'Silent Study',     'study',   30, 0,440,205, true,  'library',  'Absolute silence enforced. 200 individual carrels.'),
-          rm('lib-3-complab', 'Computer Lab',     'lab',    470, 0,220,205, true,  'lab',      '80-seat computer lab with research software and printing.'),
-          rm('lib-3-ga',      'Group Room A',     'study',   30,240,220,240, false),
-          rm('lib-3-gb',      'Group Room B',     'study',  250,240,220,240, false),
-          rm('lib-3-gc',      'Group Room C',     'study',  470,240,110,240, false),
-          rm('lib-3-lounge',  'Study Lounge',     'lounge', 580,240,110,240, true,  'lounge',   'Casual study lounge with sofas and floor lamps.'),
+        
         ],
       },
-      {
-        id: 'lib-6', label: 'Floor 6 – Special Collections',
-        rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('lib-6-hall'),
-          rm('lib-6-rare',    'Rare Books Room',  'study',   30, 0,440,205, true,  'library',  'Climate-controlled vault housing manuscripts from 1200 CE onward. Gloves required.'),
-          rm('lib-6-staff',   'Staff Archives',   'storage', 470, 0,220,205, false, undefined, 'Restricted staff area.'),
-          rm('lib-6-alcove',  'Reading Alcove',   'study',   30,240,440,240, true,  'library',  'Natural-light reading room for rare-book patrons.'),
-          rm('lib-6-store',   'Conservation Lab', 'storage', 470,240,220,240, false),
-        ],
-      },
+      
     ],
   },
 
@@ -235,23 +245,96 @@ export const CAMPUS: CampusLocation[] = [
       {
         id: 'mh-2', label: 'Floor 2',
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('mh-2-hall'),
-          rm('mh-2-aud',   'Auditorium',   'classroom',  30, 0,440,205, true,  'lecture',  '1,200-seat grand auditorium used for commencements and public lectures.'),
-          rm('mh-2-booth', 'Sound Booth',  'office',    470, 0,220,205, false),
-          rm('mh-2-conf',  'Conference Room','office',   30,240,330,240, false),
-          rm('mh-2-ev',    'Event Prep',   'storage',   360,240,330,240, false),
+          
         ],
       },
       {
         id: 'mh-3', label: 'Floor 3',
+        connections: [
+        {
+          id: 'wentworth-3-to-dobbs-3',
+          label: 'Dobbs Floor 3',
+          x: 700.8,
+          y: 183.5,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-3',
+        },
+        {
+          id: 'wentworth-3-to-williston-3',
+          label: 'Williston Floor 3',
+          x: 33.7,
+          y: 183.5,
+          targetLocationId: 'admin',
+          targetFloorId: 'wst-3',
+        },
+      ],
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('mh-2-hall'),
-          rm('mh-2-aud',   'Auditorium',   'classroom',  30, 0,440,205, true,  'lecture',  '1,200-seat grand auditorium used for commencements and public lectures.'),
-          rm('mh-2-booth', 'Sound Booth',  'office',    470, 0,220,205, false),
-          rm('mh-2-conf',  'Conference Room','office',   30,240,330,240, false),
-          rm('mh-2-ev',    'Event Prep',   'storage',   360,240,330,240, false),
+         {
+          ...rm('wentworth-3-from-dobbs-3', 'Wentworth Hall Floor 3 Hallway', 'hallway', 0,0,0,0, true),
+          panorama: wentworthHallFloor3_096,
+          panoramaHotspots: [
+            { id: 'wentw-3-hallway-to-dobbs-302-hallway', label: 'Dobbs 3 Hallway', targetRoomId: 'dobbs-3-hallway-start', yaw: 159.3, pitch: -0.0 },
+            { id: 'wentw-3-096-to-102', label: 'Hallway', targetRoomId: 'wentworth-3-102', yaw: 68.6, pitch: 0.0},
+            { id: 'wentw-3-096-to-dobbs-302-hallway', label: 'Dobbs Floor 3', targetRoomId: 'dobbs-3-302-hallway', yaw: -99.1, pitch: -10.2},
+          ],
+        },
+
+        {
+          ...rm('wentworth-3-102', 'Wentworth Hall', 'hallway', 0,0,0,0, true),
+          panorama: wentworthHallFloor3_102,
+          panoramaHotspots: [
+            { id: 'went-3-102-to-104', label: 'Hallway', targetRoomId: 'wentworth-3-104', yaw: 174.3, pitch: -0.7},
+            { id: 'went-3-102-to-096', label: 'Hallway', targetRoomId: 'wentworth-3-from-dobbs-3', yaw: -4.0, pitch: 0.0},
+          ],
+        },
+
+        {
+          ...rm('wentworth-3-104', 'Wentworth Hall', 'hallway', 0,0,0,0, true),
+          panorama: wentworthHallFloor3_104,
+          panoramaHotspots: [
+            { id: 'went-3-104-to-105', label: 'Hallway', targetRoomId: 'wentworth-3-105', yaw: -22.4, pitch: -0.2},
+            { id: 'went-3-104-to-102', label: 'Hallway', targetRoomId: 'wentworth-3-102', yaw: 158.3, pitch: -0.7},
+          ],
+        },
+
+        {
+          ...rm('wentworth-3-105', 'Wentworth Hall', 'hallway', 0,0,0,0, true),
+          panorama: wentworthHallFloor3_105,
+          panoramaHotspots: [
+            { id: 'went-3-105-to-104', label: 'Hallway', targetRoomId: 'wentworth-3-104', yaw: 155.9, pitch: 0.2},
+            { id: 'went-3-105-to-106', label: 'Hallway', targetRoomId: 'wentworth-3-106', yaw: -25.1, pitch: 0.2},
+          ],
+        },
+
+        {
+          ...rm('wentworth-3-106', 'Wentworth Hall', 'hallway', 0,0,0,0, true),
+          panorama: wentworthHallFloor3_106,
+          panoramaHotspots: [
+            { id: 'went-3-106-to-107', label: "Hallway", targetRoomId: 'wentworth-3-107', yaw: 88.9, pitch: 1.5},
+            { id: 'went-3-106-to-105', label: "Hallway", targetRoomId: 'wentworth-3-105', yaw: -91.1, pitch: -1.3}
+          ],
+        },
+
+        {
+          ...rm('wentworth-3-107', 'Wentworth Hall', 'hallway', 0,0,0,0, true),
+          panorama: wentworthHallFloor3_107,
+          panoramaHotspots: [
+            { id: 'went-3-107-to-106', label: 'Hallway', targetRoomId: 'wentworth-3-106', yaw: 156.1 , pitch: 0.2 },
+            { id: 'went-3-107-to-109', label: 'Hallway', targetRoomId: 'wentworth-3-109', yaw: -25.3, pitch: -0.3}
+          ],
+        },
+
+        {
+          ...rm('wentworth-3-109', 'Wentworth Hall', 'hallway', 0,0,0,0, true),
+          panorama: wentworthHallFloor3_109,
+          panoramaHotspots: [
+            { id: 'went-3-109-to-107', label: 'Hallway', targetRoomId: 'wentworth-3-107', yaw: -88.0, pitch: -0.8},
+            { id: 'went-3-109-to-wst-3-hallway', label: 'Hallway', targetRoomId: 'wst-3-hallway', yaw: 90.4, pitch: 1.0}
+          ],
+        },
+        
         ],
-      }
+      },
     ],
   },
 
@@ -431,32 +514,99 @@ export const CAMPUS: CampusLocation[] = [
       },
       {
         id: 'wst-2', label: 'Floor 2',
+        connections: [
+          {
+            id: 'williston-2-to-williston-3',
+            label: 'Williston Floor 3',
+            x: 364.0,
+            y: 418.4,
+            targetLocationId: 'admin',
+            targetFloorId: 'wst-3',
+          },
+          {
+            id: 'williston-2-to-williston-1',
+            label: 'Williston Floor 1',
+            x: 491.5,
+            y: 418.4,
+            targetLocationId: 'admin',
+            targetFloorId: 'wst-1',
+          },
+          {
+            id: 'williston-2-to-wentworth-2',
+            label: 'Wentworth Floor 2',
+            x: 489.1,
+            y: 240.4,
+            targetLocationId: 'main-hall',
+            targetFloorId: 'mh-2',
+          },
+        ],
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('wst-2-hall'),
-          rm('adm-1-pres',   'President\'s Hall','office',    30, 0,440,205, true,  'office',   'Historic President\'s Hall, originally built in 1892. Features original hardwood and portraits of past presidents.'),
-          rm('adm-1-dean',   'Dean\'s Suite',    'office',   470, 0,220,205, false),
-          rm('adm-1-conf',   'Board Room',       'office',    30,240,440,240, false),
-          rm('adm-1-store',  'Records',          'storage',  470,240,220,240, false),
+          { ...rm('wst-2-202',   'Health Department',    'office',   415, 2, 125, 139, true),
+            panorama: williston200HallwayPanorama,
+            panoramaHotspots: [
+              { id: 'wst-2-hallway-to-201', label: 'Williston 201', targetRoomId: 'wst-2-201', yaw: 67.1, pitch: -0.4 },
+            ],
+          },
+          {
+            ...rm('wst-2-201',  'Health Department',    'office',   174, 141, 126, 139, true),
+            panorama: williston201Panorama,
+            panoramaHotspots: [
+              { id: 'wst-2-201-to-hallway', label: 'Hallway', targetRoomId: 'wst-2-202', yaw: -140.4, pitch: -3.2 },
+            ],
+          }
         ],
       },
       {
         id: 'wst-3', label: 'Floor 3',
+        connections: [
+          {
+          id: 'williston-3-to-wentworth-3',
+          label: 'Wentworth Floor 3',
+          x: 639.0,
+          y: 234.0,
+          targetLocationId: 'main-hall',
+          targetFloorId: 'mh-3',
+          },
+          {
+            id: 'williston-3-to-williston-2',
+            label: 'Williston Floor 2',
+            x: 491.5,
+            y: 418.4,
+            targetLocationId: 'admin',
+            targetFloorId: 'wst-2',
+          },
+          {
+            id: 'williston-3-to-williston-4',
+            label: 'Williston Floor 4',
+            x: 364.0,
+            y: 418.4,
+            targetLocationId: 'admin',
+            targetFloorId: 'wst-4',
+          }
+        ],
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('wst-3-hall'),
           { ...rm('wst-3-ia',   'Institutional Advancement', 'office',    174, 141, 126, 139, true,  'office',   'The Institutional Advancement office, responsible for alumni relations and fundraising.'),
             panorama: willistonInstitutionalPanorama,
             panoramaHotspots: [
-              { id: 'wst-3-ia-to-hallway', label: 'Hallway', targetRoomId: 'wst-3-hallway', yaw: 90, pitch: 0 },
+              { id: 'wst-3-ia-to-hallway', label: 'Hallway', targetRoomId: 'wst-3-hallway', yaw: -139.4, pitch: -4.2 },
             ],
            },
 
-          { ...rm('wst-3-finance',   'Finance Department',    'office',   415, 2, 125, 139, false),
+          { ...rm('wst-3-finance',   'Finance Department',    'office',   415, 2, 125, 139, true,  'office',   'The Finance Department office, handling budgeting and financial planning for the university.'),
             panorama: willistonFinancePanorama,
             panoramaHotspots: [
-              { id: 'wst-3-finance-to-hallway', label: 'Hallway', targetRoomId: 'wst-3-hallway', yaw: 90, pitch: 0 },
+              { id: 'wst-3-finance-to-hallway', label: 'Hallway', targetRoomId: 'wst-3-hallway', yaw: -139.4, pitch: -4.2 },
             ],
           },
-          
+
+          { ...rm('wst-3-hallway',   'Williston Hall Floor 3 Hallway', 'hallway',    0, 0, 0, 0, true),
+            panorama: willistonHallFloor3Panorama,
+            panoramaHotspots: [
+              { id: 'wst-3-hallway-to-ia', label: 'Institutional Advancement', targetRoomId: 'wst-3-ia', yaw: -27.2, pitch: -2.8 },
+              { id: 'wst-3-hallway-to-finance', label: 'Finance Department', targetRoomId: 'wst-3-finance', yaw: 43.2, pitch: -1.7 },
+              { id: 'wst-3-hallway-to-wentworth-3', label: 'Wentworth Hall Floor 3', targetRoomId: 'wentworth-3-109', yaw: 128.9, pitch: -0.0 },
+            ]
+          }
         ],
       },
       {
@@ -467,18 +617,93 @@ export const CAMPUS: CampusLocation[] = [
       },
     ],
   },
-  simpleCampusLocation('kingman-hall', 'Kingman Hall', 'Kingman', 'academic'),
-  
-  simpleCampusLocation('dobbs-hall', 'Dobbs Hall', 'Dobbs', 'academic', [
+
+  {
+    id: 'kingman-hall',
+    name: 'Kingman Hall',
+    short: 'Kingman',
+    category: 'academic',
+    building: 'Wentworth Campus',
+    description: `Academic building that hosts welding and metalworking classes. Second floor contains a single classroom and faculty offices.`,
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P['lecture']),
+    floors: [
+
+    ],
+  },
+
+  {
+    id: 'dobbs-hall',
+    name: 'Dobbs Hall',
+    short: 'Dobbs',
+    category: 'academic',
+    building: 'Wentworth Campus',
+    description: `Dobbs, Academic building Feautres vertans lounge and unisex bathroom`,
+    hours: 'Mon–Fri 7 am – 10 pm · Weekend hours vary',
+    amenities: ['Campus Access', 'Study & Work Areas', 'Accessible Entrance'],
+    mx: 0, my: 0, mw: 0, mh: 0,
+    neighbors: {},
+    photos: p4(P['lecture']),
+    floors: [
     { id: 'dobbs-g', label: 'Ground Floor', rooms: [] },
     { id: 'dobbs-1', label: 'Floor 1', rooms: [] },
     { id: 'dobbs-2', label: 'Floor 2', rooms: [] },
     {
       id: 'dobbs-3',
       label: 'Floor 3',
+      connections: [
+        {
+          id: 'dobbs-3-to-wentworth-3',
+          label: 'Wentworth Floor 3',
+          x: 200.4,
+          y: 353.1,
+          targetLocationId: 'main-hall',
+          targetFloorId: 'mh-3',
+        },
+        {
+          id: 'dobbs-3-to-dobbs-4',
+          label: 'Dobbs Floor 4',
+          x: 268.5,
+          y: 498.9,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-4',
+        },
+        {
+          id: 'dobbs-3-to-dobbs-2',
+          label: 'Dobbs Floor 2',
+          x: 420.4,
+          y: 498.9,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-2',
+        },
+      ],
       // Hitbox coordinates account for the 321×455 SVG being centered in the 720×480 viewer.
       rooms: [
+
         rm('dobbs-3-305', 'Dobbs 305', 'classroom', 441.27, 395.60, 86.56, 83.34, false, 'lecture', "A labatory that's closed off to the public for safety reasons."),
+        
+        {
+          ...rm('dobbs-3-302', 'Dobbs 302', 'classroom', 414.3, 324.5, 56, 124, true),
+          panorama: dobbs302Panorama,
+          panoramaHotspots: [
+            { id: 'dobbs-3-302-to-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-302-hallway', yaw: -48.8, pitch: -1.3 },
+          ],
+        },
+
+        {
+          ...rm('dobbs-3-302-hallway', 'Dobbs 302 Hallway', 'hallway', 0,0,0,0, true),
+          panorama: dobbs302HallwayPanorama,
+          panoramaHotspots: [
+            { id: 'dobbs-3-302-hallway-to-302', label: 'Dobbs 302', targetRoomId: 'dobbs-3-302', yaw: -132.0, pitch: -1.1 },
+            { id: 'dobbs-3-302-hallway-to-306', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-start', yaw: 178.6, pitch: -0.4 },
+            { id: "dobbs-3-302-hallway-to-wentworth-3", label: "Wentworth Hall Floor 3", targetRoomId: "wentworth-3-from-dobbs-3", yaw: 73.6, pitch: -3.2 },
+            { id: "dobbs-3-302-hallway-to-dobbs-4", label: "Dobbs Floor 4", targetRoomId: "dobbs-4-401", yaw: -3.0, pitch: -3.5}
+          ],
+        },
+
         {
           ...rm('dobbs-3-306', 'Dobbs 306', 'classroom', 234.99, 288.79, 205.71, 106.68, true, 'lecture'),
           panorama: dobbs306Panorama,
@@ -509,6 +734,9 @@ export const CAMPUS: CampusLocation[] = [
             panorama: dobbs306HallwayStartPanorama,
             panoramaHotspots: [
               { id: 'dobbs-3-hallway-start-to-306', label: 'Dobbs 306', targetRoomId: 'dobbs-3-306', yaw: 205, pitch: 0 },
+              { id: 'dobbs-307-hallway-to-306-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-hallway-0098', yaw: 153.9, pitch: -3.6},
+              { id: 'dobbs-3-hallway-start-to-302-hallway', label: 'Hallway', targetRoomId: 'dobbs-3-302-hallway', yaw: -28.1, pitch: -2.7 },
+              { id: "dobbs-3-302-hallway-to-wentworth-3", label: "Wentworth Hall Floor 3", targetRoomId: "wentworth-3-from-dobbs-3", yaw: 46.1, pitch: -0.0 },
             ],
         },
 
@@ -552,7 +780,39 @@ export const CAMPUS: CampusLocation[] = [
         }
       ],
     },
-  ]),
+    {
+      id: 'dobbs-4', 
+      label: 'Floor 4', 
+      connections: [
+        {
+          id: 'dobbs-4-to-dobbs-3',
+          label: 'Dobbs Floor 3',
+          x: 403.3,
+          y: 376.7,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-3',
+        }
+      ],
+      rooms: [
+        {
+          ...rm('dobbs-4-hallway', 'Dobbs 4 Hallway', 'hallway', 317.4, 11.4, 350, 170, true, 'hallway', 'The main hallway on the fourth floor of Dobbs Hall.'),
+          panorama: dobbs400HallwayPanorama,
+          panoramaHotspots: [
+            { id: 'dobbs-4-hallway-to-dobbs-3-hallway', label: 'Dobbs Third Floor Hallway', targetRoomId: 'dobbs-3-302-hallway', yaw: -175.7, pitch: -1.2 },
+          ],
+        },
+
+        {
+          ...rm('dobbs-4-401', 'IEEE', 'lobby', 541.2, 12.7, 154, 172, true, 'hallway', 'The IEEE student chapter office and meeting space.'),
+          panorama: dobbs400HallwayPanorama,
+          panoramaHotspots: [
+            { id: 'dobbs-4-hallway-to-dobbs-3-hallway', label: 'Dobbs Third Floor Hallway', targetRoomId: 'dobbs-3-302-hallway', yaw: -175.7, pitch: -1.2 },
+          ]
+        },
+      ]
+    }
+  ],
+},
 
   simpleCampusLocation('power-plant', 'Power Plant', 'Power Plant', 'admin'),
   simpleCampusLocation('beatty-hall', 'Beatty Hall', 'Beatty', 'dining'),

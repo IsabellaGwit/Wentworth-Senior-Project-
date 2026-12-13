@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "locationId": "dobbs-hall",
+  "floorId": "dobbs-1",
+  "width": 527,
+  "height": 685,
+  "backgroundSvg": "/src/assets/floor-plans/dobbs-hall/floor-1/first-floor-dark.svg",
+  "rooms": [
+    {
+      "id": "dobbs-1-room-2",
+      "name": "Computer Science Department",
+      "type": "office",
+      "x": 191.3,
+      "y": 11.9,
+      "w": 320,
+      "h": 343,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    },
+    {
+      "id": "dobbs-1-room-4",
+      "name": "Office",
+      "type": "office",
+      "x": 429.1,
+      "y": 373,
+      "w": 89.3,
+      "h": 280.3,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    }
+  ],
+  "doors": []
+}

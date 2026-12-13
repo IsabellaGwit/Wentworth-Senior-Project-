@@ -1,17 +1,58 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import type { PanoramaHotspot } from '../data/campus'
+
+interface DebugHotspotEntry {
+  roomId: string
+  hotspot: PanoramaHotspot
+}
+
+interface HotspotDebugProps {
+  open: boolean
+  roomId: string
+  yaw: number
+  pitch: number
+  onClose: () => void
+  onSaved: (hotspot: PanoramaHotspot) => void
+}
+
+const debugUiModules = import.meta.env.DEV
+  ? import.meta.glob<{ default: ComponentType<HotspotDebugProps> }>('./HotspotDebug.tsx', { eager: true })
+  : {}
+const HotspotDebug = Object.values(debugUiModules)[0]?.default
+
+const debugDataModules = import.meta.env.DEV
+  ? import.meta.glob<{ debugHotspots: DebugHotspotEntry[] }>('../data/hotspots.debug.ts', { eager: true })
+  : {}
+const savedDebugHotspots = Object.values(debugDataModules)[0]?.debugHotspots ?? []
 
 interface Props {
   src?: string
   projection: 'dual-fisheye' | 'photo'
+  roomId: string
+  northYaw: number
   hotspots: PanoramaHotspot[]
   onNavigate: (targetRoomId: string) => void
+  onNorthYawChange: (yaw: number) => void
+  northYawFileStatus: NorthYawFileStatus
+  onExportNorthYawCalibrations: () => void
+  onImportNorthYawCalibrations: (file: File) => Promise<void>
 }
 
 interface ViewState {
   yaw: number
   pitch: number
   fov: number
+}
+
+interface NorthYawFileStatus {
+  message: string
+  error: boolean
+}
+
+const normalizeYaw = (yaw: number) => {
+  const wrappedYaw = ((yaw + 180) % 360 + 360) % 360 - 180
+  const roundedYaw = Number(wrappedYaw.toFixed(1))
+  return roundedYaw === 180 ? -180 : roundedYaw
 }
 
 const VERTEX_SHADER = `
@@ -111,15 +152,33 @@ function hotspotPosition(hotspot: PanoramaHotspot, view: ViewState, width: numbe
   return { x, y }
 }
 
-export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }: Props) {
+export default function PanoramaCanvas({
+  src,
+  projection,
+  roomId,
+  northYaw,
+  hotspots,
+  onNavigate,
+  onNorthYawChange,
+  northYawFileStatus,
+  onExportNorthYawCalibrations,
+  onImportNorthYawCalibrations,
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const viewRef = useRef<ViewState>({ yaw: 0, pitch: 0, fov: 105 })
+  const northYawFileInputRef = useRef<HTMLInputElement>(null)
+  const viewRef = useRef<ViewState>({ yaw: northYaw, pitch: 0, fov: 105 })
   const previousSrcRef = useRef(src)
+  const previousRoomRef = useRef({ roomId, northYaw })
   const dragRef = useRef<{ pointerId: number; x: number; y: number; moved: boolean } | null>(null)
   const [view, setView] = useState<ViewState>(viewRef.current)
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 })
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(Boolean(src))
+  const [debugOpen, setDebugOpen] = useState(false)
+  const [recentDebugHotspots, setRecentDebugHotspots] = useState<DebugHotspotEntry[]>([])
+  const [yawInput, setYawInput] = useState(viewRef.current.yaw.toFixed(1))
+  const [pitchInput, setPitchInput] = useState(viewRef.current.pitch.toFixed(1))
+  const [directionInputError, setDirectionInputError] = useState('')
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -233,6 +292,25 @@ export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }
   }, [src])
 
   useEffect(() => {
+    const previous = previousRoomRef.current
+    if (previous.roomId !== roomId) {
+      const nextView = {
+        ...viewRef.current,
+        yaw: normalizeYaw(viewRef.current.yaw - previous.northYaw + northYaw),
+        fov: 105,
+      }
+      viewRef.current = nextView
+      setView(nextView)
+    }
+    previousRoomRef.current = { roomId, northYaw }
+  }, [roomId, northYaw])
+
+  useEffect(() => {
+    setYawInput(view.yaw.toFixed(1))
+    setPitchInput(view.pitch.toFixed(1))
+  }, [view.yaw, view.pitch])
+
+  useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
     const handleWheel = (event: WheelEvent) => {
@@ -248,9 +326,60 @@ export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }
     return () => canvas.removeEventListener('wheel', handleWheel)
   }, [])
 
+  useEffect(() => {
+    if (!import.meta.env.DEV || projection !== 'dual-fisheye' || !src) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target
+      if (
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.metaKey &&
+        event.key.toLowerCase() === 't' &&
+        !(target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))
+      ) {
+        event.preventDefault()
+        setDebugOpen(true)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [projection, src])
+
+  useEffect(() => setDebugOpen(false), [roomId])
+
+  const renderedHotspots = useMemo(() => {
+    const byId = new Map(hotspots.map(hotspot => [hotspot.id, { hotspot, debug: false }]))
+    const roomDebugHotspots = [...savedDebugHotspots, ...recentDebugHotspots]
+      .filter(entry => entry.roomId === roomId)
+    for (const { hotspot } of roomDebugHotspots) {
+      byId.set(hotspot.id, { hotspot, debug: true })
+    }
+    return [...byId.values()]
+  }, [hotspots, recentDebugHotspots, roomId])
+
   const updateView = (next: ViewState) => {
     viewRef.current = next
     setView(next)
+  }
+
+  const applyManualDirection = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const yaw = Number(yawInput)
+    const pitch = Number(pitchInput)
+    if (
+      !yawInput.trim() ||
+      !pitchInput.trim() ||
+      !Number.isFinite(yaw) ||
+      !Number.isFinite(pitch) ||
+      pitch < -85 ||
+      pitch > 85
+    ) {
+      setDirectionInputError('Enter a valid yaw and a pitch between -85° and 85°.')
+      return
+    }
+
+    updateView({ ...viewRef.current, yaw: normalizeYaw(yaw), pitch })
+    setDirectionInputError('')
   }
 
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
@@ -273,6 +402,8 @@ export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }
       pitch: Math.max(-85, Math.min(85, viewRef.current.pitch + dy / rect.height * viewRef.current.fov)),
     })
   }
+
+  const hotspotYaw = normalizeYaw(view.yaw)
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-black">
@@ -306,13 +437,15 @@ export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }
         </div>
       )}
 
-      {hotspots.map(hotspot => {
+      {renderedHotspots.map(({ hotspot, debug }) => {
         const position = hotspotPosition(hotspot, view, canvasSize.width, canvasSize.height)
         return position ? (
           <button
             key={hotspot.id}
             type="button"
-            className="absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70 bg-sky-500/90 px-3 py-2 text-xs font-semibold text-white shadow-lg transition-transform hover:scale-105"
+            className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border px-3 py-2 text-xs font-semibold text-white shadow-lg transition-transform hover:scale-105 ${
+              debug ? 'border-amber-100 bg-amber-500/95' : 'border-white/70 bg-sky-500/90'
+            }`}
             style={{ left: position.x, top: position.y }}
             onClick={() => onNavigate(hotspot.targetRoomId)}
           >
@@ -325,6 +458,108 @@ export default function PanoramaCanvas({ src, projection, hotspots, onNavigate }
         <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full border border-white/10 bg-slate-950/65 px-4 py-2 text-xs text-white/80 backdrop-blur">
           Drag to look around · Scroll to zoom
         </div>
+      )}
+      {src && projection === 'dual-fisheye' && !error && (
+        <div className="absolute bottom-16 right-5 rounded-xl border border-white/10 bg-slate-950/75 px-3 py-2 text-xs text-white/85 backdrop-blur">
+          <div className="font-semibold text-white">Viewing direction</div>
+          <code className="mt-1 block">roomId: {roomId}</code>
+          <form className="mt-1 flex items-center gap-2 font-mono text-[10px]" onSubmit={applyManualDirection}>
+            <label className="flex items-center gap-1">
+              <span>yaw:</span>
+              <input
+                aria-label="Yaw"
+                type="number"
+                step="0.1"
+                value={yawInput}
+                onChange={event => setYawInput(event.target.value)}
+                className="w-14 rounded bg-slate-900 px-1 py-0.5 text-right text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-300"
+              />
+              <span>°</span>
+            </label>
+            <label className="flex items-center gap-1">
+              <span>pitch:</span>
+              <input
+                aria-label="Pitch"
+                type="number"
+                min="-85"
+                max="85"
+                step="0.1"
+                value={pitchInput}
+                onChange={event => setPitchInput(event.target.value)}
+                className="w-14 rounded bg-slate-900 px-1 py-0.5 text-right text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-300"
+              />
+              <span>°</span>
+            </label>
+            <button type="submit" className="rounded border border-white/15 bg-white/10 px-2 py-1 text-[10px] hover:bg-white/15">
+              Apply
+            </button>
+          </form>
+          {directionInputError && <p role="alert" className="mt-1 text-[10px] text-red-200">{directionInputError}</p>}
+          <div className="mt-1 text-[10px] text-white/60">Enter angles or drag to look around</div>
+          <code className="mt-1 block">north yaw: {northYaw.toFixed(1)}°</code>
+          <button
+            type="button"
+            className="mt-2 w-full rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-[10px] font-semibold text-white hover:bg-white/15"
+            onClick={() => onNorthYawChange(hotspotYaw)}
+          >
+            Set current view as North
+          </button>
+          <div className="mt-1 text-[9px] text-white/50">Saved for this room in this browser</div>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              className="rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-[10px] font-semibold text-white hover:bg-white/15"
+              onClick={onExportNorthYawCalibrations}
+            >
+              Export calibrations
+            </button>
+            <button
+              type="button"
+              className="rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-[10px] font-semibold text-white hover:bg-white/15"
+              onClick={() => northYawFileInputRef.current?.click()}
+            >
+              Import file
+            </button>
+            <input
+              ref={northYawFileInputRef}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={event => {
+                const file = event.currentTarget.files?.[0]
+                event.currentTarget.value = ''
+                if (file) void onImportNorthYawCalibrations(file)
+              }}
+            />
+          </div>
+          {northYawFileStatus.message && (
+            <p
+              role={northYawFileStatus.error ? 'alert' : 'status'}
+              className={`mt-1 text-[9px] ${northYawFileStatus.error ? 'text-red-200' : 'text-white/70'}`}
+            >
+              {northYawFileStatus.message}
+            </p>
+          )}
+        </div>
+      )}
+      {import.meta.env.DEV && HotspotDebug && src && projection === 'dual-fisheye' && (
+        <>
+          <button
+            type="button"
+            onClick={() => setDebugOpen(true)}
+            className="absolute bottom-5 right-5 z-20 rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 text-xs text-white shadow-lg hover:bg-slate-800"
+          >
+            Add hotspot <span className="text-white/50">(T)</span>
+          </button>
+          <HotspotDebug
+            open={debugOpen}
+            roomId={roomId}
+            yaw={hotspotYaw}
+            pitch={view.pitch}
+            onClose={() => setDebugOpen(false)}
+            onSaved={hotspot => setRecentDebugHotspots(entries => [...entries, { roomId, hotspot }])}
+          />
+        </>
       )}
     </div>
   )

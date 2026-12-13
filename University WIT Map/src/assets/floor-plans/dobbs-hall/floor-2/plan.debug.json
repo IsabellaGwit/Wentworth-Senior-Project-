@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "locationId": "dobbs-hall",
+  "floorId": "dobbs-2",
+  "width": 326,
+  "height": 699,
+  "backgroundSvg": "/src/assets/floor-plans/dobbs-hall/floor-2/second-floor-dark.svg",
+  "rooms": [
+    {
+      "id": "dobbs-2-room-1",
+      "name": "Electric Labatory",
+      "type": "lab",
+      "x": 3.2,
+      "y": 35.8,
+      "w": 322.8,
+      "h": 427,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    },
+    {
+      "id": "dobbs-2-room-2",
+      "name": "Dobbs 2",
+      "type": "classroom",
+      "x": 240.9,
+      "y": 476.3,
+      "w": 84.2,
+      "h": 177,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    }
+  ],
+  "doors": []
+}

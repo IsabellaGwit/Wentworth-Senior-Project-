@@ -3,7 +3,7 @@
    viewBox="0 0 720 480"
    version="1.1"
    id="svg28"
-   sodipodi:docname="ground-floor-dark.svg"
+   sodipodi:docname="Second-floor-dark.svg"
    inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
@@ -19,17 +19,41 @@
      inkscape:pageopacity="0.0"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
-     inkscape:zoom="0.65186406"
-     inkscape:cx="445.64506"
-     inkscape:cy="343.62993"
-     inkscape:window-width="1062"
-     inkscape:window-height="640"
-     inkscape:window-x="-7"
-     inkscape:window-y="1200"
+     inkscape:zoom="1.3037281"
+     inkscape:cx="322.53658"
+     inkscape:cy="120.42388"
+     inkscape:window-width="1594"
+     inkscape:window-height="1120"
+     inkscape:window-x="12"
+     inkscape:window-y="0"
      inkscape:window-maximized="0"
      inkscape:current-layer="svg28" />
   <defs
      id="defs1">
+    <rect
+       x="234.71152"
+       y="241.23128"
+       width="63.663581"
+       height="69.032799"
+       id="rect2" />
+    <rect
+       x="233.17745"
+       y="247.36753"
+       width="82.072328"
+       height="77.853657"
+       id="rect1" />
+    <linearGradient
+       id="linearGradient38"
+       inkscape:collect="always">
+      <stop
+         style="stop-color:#618fb7;stop-opacity:1;"
+         offset="0"
+         id="stop59" />
+      <stop
+         style="stop-color:#618fb7;stop-opacity:0;"
+         offset="0.96699667"
+         id="stop60" />
+    </linearGradient>
     <rect
        x="152.63919"
        y="352.06727"
@@ -327,183 +351,252 @@
        x2="298.50635"
        y2="133.98647"
        gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#linearGradient38"
+       id="linearGradient60"
+       x1="150"
+       y1="628.5"
+       x2="235"
+       y2="628.5"
+       gradientUnits="userSpaceOnUse" />
+    <mask
+       id="mask0_2_45-5"
+       maskUnits="userSpaceOnUse"
+       x="150"
+       y="576"
+       width="85"
+       height="105">
+      <rect
+         x="150"
+         y="576"
+         width="85"
+         height="7"
+         fill="url(#paint0_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect17-1" />
+      <rect
+         x="150"
+         y="632"
+         width="85"
+         height="7"
+         fill="url(#paint1_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect18-7" />
+      <rect
+         x="150"
+         y="604"
+         width="85"
+         height="7"
+         fill="url(#paint2_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect19-1" />
+      <rect
+         x="150"
+         y="660"
+         width="85"
+         height="7"
+         fill="url(#paint3_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect20-1" />
+      <rect
+         x="150"
+         y="590"
+         width="85"
+         height="7"
+         fill="url(#paint4_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect21-5" />
+      <rect
+         x="150"
+         y="646"
+         width="85"
+         height="7"
+         fill="url(#paint5_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect22-2" />
+      <rect
+         x="150"
+         y="618"
+         width="85"
+         height="7"
+         fill="url(#paint6_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect23-7" />
+      <rect
+         x="150"
+         y="674"
+         width="85"
+         height="7"
+         fill="url(#paint7_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect24-6" />
+    </mask>
+    <linearGradient
+       id="paint8_linear_2_45"
+       x1="192.5"
+       y1="576"
+       x2="192.5"
+       y2="690"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#7A82A8"
+         id="stop59-3" />
+      <stop
+         offset="1"
+         stop-color="#313131"
+         stop-opacity="0"
+         id="stop60-4" />
+    </linearGradient>
+    <mask
+       id="mask0_2_45-5-3"
+       maskUnits="userSpaceOnUse"
+       x="150"
+       y="576"
+       width="85"
+       height="105">
+      <rect
+         x="150"
+         y="576"
+         width="85"
+         height="7"
+         fill="url(#paint0_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect17-1-8" />
+      <rect
+         x="150"
+         y="632"
+         width="85"
+         height="7"
+         fill="url(#paint1_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect18-7-7" />
+      <rect
+         x="150"
+         y="604"
+         width="85"
+         height="7"
+         fill="url(#paint2_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect19-1-4" />
+      <rect
+         x="150"
+         y="660"
+         width="85"
+         height="7"
+         fill="url(#paint3_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect20-1-2" />
+      <rect
+         x="150"
+         y="590"
+         width="85"
+         height="7"
+         fill="url(#paint4_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect21-5-7" />
+      <rect
+         x="150"
+         y="646"
+         width="85"
+         height="7"
+         fill="url(#paint5_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect22-2-7" />
+      <rect
+         x="150"
+         y="618"
+         width="85"
+         height="7"
+         fill="url(#paint6_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect23-7-9" />
+      <rect
+         x="150"
+         y="674"
+         width="85"
+         height="7"
+         fill="url(#paint7_linear_2_45)"
+         fill-opacity="0.5"
+         id="rect24-6-3" />
+    </mask>
+    <linearGradient
+       id="paint8_linear_2_45-3"
+       x1="192.5"
+       y1="576"
+       x2="192.5"
+       y2="690"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#7A82A8"
+         id="stop59-3-4" />
+      <stop
+         offset="1"
+         stop-color="#313131"
+         stop-opacity="0"
+         id="stop60-4-4" />
+    </linearGradient>
   </defs>
   <path
-     d="m 716.91928,71.995876 -427.5431,-0.36217 1.58863,135.610814 -152.61189,1.07369 -0.73974,272.6027 581.0238,-0.36844 z"
+     d="m 604.09545,56.9073 -402.5764,-2.2282 -0.45769,344.35295 404.22913,-0.30825 z"
      fill="#cbd4d9"
      stroke="#62788b"
-     stroke-width="4.65543"
+     stroke-width="3.55179"
      stroke-linejoin="round"
      id="path69-4-7"
-     sodipodi:nodetypes="ccccccc"
+     sodipodi:nodetypes="ccccc"
      inkscape:label="Williston Hall"
      style="display:inline;fill:#030714;fill-opacity:1" />
   <path
-     d="m 561.47566,294.06133 -133.7328,-0.18809 1.58333,186.78791 131.6536,0.34453 z"
+     d="m 336.61925,165.36161 -133.50122,-0.2333 -0.58515,232.35253 133.59136,-0.24539 z"
      fill="#cbd4d9"
      stroke="#62788b"
-     stroke-width="2.06309"
+     stroke-width="2.29568"
      stroke-linejoin="round"
      id="path69-4-7-8-5-6"
      sodipodi:nodetypes="ccccc"
      inkscape:label="Williston Hall"
      style="display:inline;fill:#0a1020;fill-opacity:1" />
   <path
-     d="m 344.63098,70.557176 -208.21451,-0.14323 0.27655,142.839904 209.00668,-0.17308 z"
+     d="M 604.54587,59.39629 470.58208,58.780763 470.983,221.9016 l 134.38882,0.16289 z"
      fill="#cbd4d9"
      stroke="#62788b"
-     stroke-width="2.27279"
-     stroke-linejoin="round"
-     id="path69-4-7-8-5"
-     sodipodi:nodetypes="ccccc"
-     inkscape:label="Williston Hall"
-     style="display:inline;fill:#0a1020;fill-opacity:1" />
-  <path
-     d="m 316.03206,293.65858 -176.19088,-0.70713 0.52729,187.39528 176.74988,0.18712 z"
-     fill="#cbd4d9"
-     stroke="#62788b"
-     stroke-width="2.42984"
+     stroke-width="1.97677"
      stroke-linejoin="round"
      id="path69-4-7-8"
      sodipodi:nodetypes="ccccc"
      inkscape:label="Williston Hall"
      style="display:inline;fill:#0a1020;fill-opacity:1" />
   <path
-     d="m 461.6857,73.206676 -116.60808,-0.75138 0.34208,45.825564 116.64482,0.85451 z"
+     d="m 605.05573,221.99409 -134.43488,0.0226 0.46469,174.54067 133.97314,-0.0369 z"
      fill="#cbd4d9"
      stroke="#62788b"
-     stroke-width="0.969905"
-     stroke-linejoin="round"
-     id="path69-4-7-8-5-7"
-     sodipodi:nodetypes="ccccc"
-     inkscape:label="Williston Hall"
-     style="display:inline;fill:#0a1020;fill-opacity:1" />
-  <path
-     d="m 717.30108,251.79034 -154.66122,0.0295 0.53461,227.87254 154.13001,-0.0481 z"
-     fill="#cbd4d9"
-     stroke="#62788b"
-     stroke-width="2.44074"
+     stroke-width="1.99154"
      stroke-linejoin="round"
      id="path69-4-7-8-5-5"
      sodipodi:nodetypes="ccccc"
      inkscape:label="Williston Hall"
      style="display:inline;fill:#0a1020;fill-opacity:1" />
   <path
-     d="m 425.91636,294.2476 -108.11404,-0.40386 0.89859,185.74917 108.45546,-0.11255 z"
+     d="m 469.40138,271.23834 -52.80697,0.0683 -0.32554,-16.12632 -78.20322,-0.13791 -1.22889,142.78411 134.0978,-0.0768 z"
      fill="#cbd4d9"
      stroke="#62788b"
-     stroke-width="1.89501"
+     stroke-width="1.74141"
      stroke-linejoin="round"
      id="path69-4-7-8-4"
-     sodipodi:nodetypes="ccccc"
+     sodipodi:nodetypes="ccccccc"
      inkscape:label="Williston Hall"
      style="display:inline;fill:#0a1020;fill-opacity:1" />
   <path
-     d="m 717.98988,72.800476 -156.02498,0.0229 0.53932,177.175154 155.48916,-0.0374 z"
-     fill="#cbd4d9"
-     stroke="#62788b"
-     stroke-width="2.16164"
-     stroke-linejoin="round"
-     id="path69-4-7-8-5-5-2"
-     sodipodi:nodetypes="ccccc"
-     inkscape:label="Williston 101"
-     style="display:inline;fill:#0a1020;fill-opacity:1" />
-  <text
-     xml:space="preserve"
-     style="font-size:21.3333px;writing-mode:lr-tb;direction:ltr;stroke:#618fb7;fill-rule:nonzero;fill:#7394b8;fill-opacity:1;stroke-opacity:1"
-     x="181.72528"
-     y="141.92917"
-     id="text10"><tspan
-       sodipodi:role="line"
-       id="tspan10"
-       x="181.72528"
-       y="141.92917"
-       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-opacity:1">Wilson 101</tspan></text>
-  <path
-     d="m 221.58904,248.01276 v -3 h -70 v 3 3 h 70 z m -72.1213,-2.121 c -1.1716,1.171 -1.1716,3.071 0,4.242 l 19.0919,19.092 c 1.1715,1.172 3.071,1.172 4.2426,0 1.1716,-1.171 1.1716,-3.071 0,-4.242 l -16.9706,-16.971 16.9706,-16.971 c 1.1716,-1.171 1.1716,-3.071 0,-4.242 -1.1716,-1.172 -3.0711,-1.172 -4.2426,0 z"
+     d="m 399.00514,137.97687 v -2.03283 h -47.06313 v 2.03283 2.03283 h 47.06313 z m -48.48934,-1.43721 c -0.7877,0.79348 -0.7877,2.08093 0,2.87441 l 12.83606,12.93689 c 0.78764,0.79415 2.06473,0.79415 2.85243,0 0.78771,-0.79348 0.78771,-2.08094 0,-2.87442 l -11.40984,-11.49967 11.40984,-11.49968 c 0.78771,-0.79348 0.78771,-2.08093 0,-2.87442 -0.7877,-0.79415 -2.06479,-0.79415 -2.85243,0 z"
      fill="#ffffff"
      id="path35"
-     style="fill:#829ebd;fill-opacity:1" />
+     style="fill:#829ebd;fill-opacity:1;stroke-width:0.674964" />
   <g
      mask="url(#mask0_2_45)"
      id="g25"
-     transform="matrix(-0.00655059,-0.51363745,1.1000606,0.02613076,-288.26598,177.23526)"
-     style="fill:#000000;fill-opacity:1">
-    <rect
-       x="150"
-       y="576"
-       width="85"
-       height="114"
-       fill="url(#paint8_linear_2_45)"
-       id="rect25"
-       style="fill:#8aa8c8;fill-opacity:1" />
-  </g>
-  <text
-     xml:space="preserve"
-     style="font-size:21.3333px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-opacity:1"
-     x="171.4908"
-     y="396.0473"
-     id="text10-1"><tspan
-       sodipodi:role="line"
-       id="tspan10-1"
-       x="171.4908"
-       y="396.0473"
-       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-opacity:1">Wilson 101</tspan></text>
-  <text
-     xml:space="preserve"
-     style="font-size:21.3333px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-opacity:1"
-     x="581.74506"
-     y="174.57272"
-     id="text10-7"><tspan
-       sodipodi:role="line"
-       id="tspan10-6"
-       x="581.74506"
-       y="174.57272"
-       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-opacity:1">Wilson 101</tspan></text>
-  <text
-     xml:space="preserve"
-     style="font-size:21.3333px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-opacity:1"
-     x="581.52472"
-     y="365.43713"
-     id="text10-2"><tspan
-       sodipodi:role="line"
-       id="tspan10-3"
-       x="581.52472"
-       y="365.43713"
-       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-opacity:1">Wilson 101</tspan></text>
-  <text
-     xml:space="preserve"
-     style="font-size:21.3333px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-opacity:1"
-     x="448.15182"
-     y="375.25067"
-     id="text10-16"><tspan
-       sodipodi:role="line"
-       id="tspan10-8"
-       x="448.15182"
-       y="375.25067"
-       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-opacity:1">Veterans</tspan><tspan
-       sodipodi:role="line"
-       x="448.15182"
-       y="401.9173"
-       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-opacity:1"
-       id="tspan37">Lounge</tspan></text>
-  <text
-     xml:space="preserve"
-     style="font-size:18.7404px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-width:0.878456;stroke-opacity:1"
-     x="380.69443"
-     y="326.66547"
-     id="text10-6"
-     transform="scale(0.87204448,1.1467305)"><tspan
-       sodipodi:role="line"
-       id="tspan10-18"
-       x="380.69443"
-       y="326.66547"
-       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-width:0.878456;stroke-opacity:1">Unisex </tspan><tspan
-       sodipodi:role="line"
-       x="380.69443"
-       y="350.09097"
-       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-width:0.878456;stroke-opacity:1"
-       id="tspan36">Bathroom</tspan></text>
+     transform="matrix(-0.0060311,-0.51363745,1.0128204,0.02613076,-238.13773,177.23526)"
+     style="fill:#000000;fill-opacity:1;stroke:url(#linearGradient60)" />
   <text
      xml:space="preserve"
      style="writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-opacity:1"
@@ -511,5 +604,96 @@
      y="367.18643"
      id="text38"><tspan
        sodipodi:role="line"
-       id="tspan38"></tspan></text>
+       id="tspan38" /></text>
+  <rect
+     x="103.37258"
+     y="-337.93231"
+     width="9.9999962"
+     height="108.7149"
+     fill="#363636"
+     id="rect16"
+     transform="matrix(0.00111201,0.99999938,-0.99999839,0.00179179,0,0)"
+     style="stroke-width:0.887575" />
+  <g
+     mask="url(#mask0_2_45-5)"
+     id="g25-1"
+     transform="matrix(0.00566884,0.62868873,-1.2877787,5.7434733e-4,1078.5912,17.777462)">
+    <rect
+       x="150"
+       y="576"
+       width="85"
+       height="114"
+       fill="url(#paint8_linear_2_45)"
+       id="rect25"
+       style="fill:url(#paint8_linear_2_45)" />
+  </g>
+  <g
+     mask="url(#mask0_2_45-5-3)"
+     id="g25-1-0"
+     transform="matrix(0.00362356,-0.52518241,1.2869318,-0.02751768,-537.26111,198.73512)">
+    <rect
+       x="150"
+       y="576"
+       width="85"
+       height="114"
+       fill="url(#paint8_linear_2_45)"
+       id="rect25-6"
+       style="fill:url(#paint8_linear_2_45-3)" />
+  </g>
+  <text
+     xml:space="preserve"
+     id="text2"
+     style="font-size:21.3333px;writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect2);display:inline;fill:#556165;stroke:#618fb7" />
+  <text
+     xml:space="preserve"
+     style="font-size:21.3333px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-opacity:1"
+     x="211.19768"
+     y="265.72263"
+     id="text10"><tspan
+       sodipodi:role="line"
+       id="tspan10"
+       x="211.19768"
+       y="265.72263"
+       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-opacity:1">Wilson 204</tspan></text>
+  <text
+     xml:space="preserve"
+     style="font-size:21.3333px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-opacity:1"
+     x="344.14383"
+     y="334.14819"
+     id="text10-9"><tspan
+       sodipodi:role="line"
+       id="tspan10-6"
+       x="344.14383"
+       y="334.14819"
+       style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-opacity:1">Wilson 203</tspan></text>
+  <g
+     id="svg28-7"
+     transform="translate(320.81639,294.77914)">
+    <text
+       xml:space="preserve"
+       style="font-size:21.3333px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-opacity:1"
+       x="159.48138"
+       y="14.985521"
+       id="text10-8"><tspan
+         sodipodi:role="line"
+         id="tspan10-8"
+         x="159.48138"
+         y="14.985521"
+         style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-opacity:1">Wilson 202</tspan></text>
+    <g
+       id="svg28-9"
+       transform="translate(85,-235)">
+      <text
+         xml:space="preserve"
+         style="font-size:21.3333px;writing-mode:lr-tb;direction:ltr;fill:#7394b8;fill-opacity:1;fill-rule:nonzero;stroke:#618fb7;stroke-opacity:1"
+         x="73.190376"
+         y="84.785355"
+         id="text10-1"><tspan
+           sodipodi:role="line"
+           id="tspan10-3"
+           x="73.190376"
+           y="84.785355"
+           style="fill:#7394b8;fill-opacity:1;stroke:#618fb7;stroke-opacity:1">Wilson 201</tspan></text>
+    </g>
+  </g>
 </svg>

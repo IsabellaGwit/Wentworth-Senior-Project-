@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import MapView, { type ThemeMode } from './components/MapView'
 import FloorPlan from './components/FloorPlan'
 import StreetView from './components/StreetView'
-import { CAMPUS, type CampusLocation, type Floor, type Room } from './data/campus'
+import { CAMPUS, type CampusLocation, type Floor, type FloorConnection, type Room } from './data/campus'
 
 type AppRoute =
   | { view: 'map'; selectedLocationId: string | null }
@@ -82,6 +82,16 @@ export default function App() {
     setRoute({ view: 'floorplan', locationId: location.id, floorId: floor.id })
   }
 
+  const navigateToFloorConnection = (connection: FloorConnection) => {
+    const targetLocation = CAMPUS.find(candidate => candidate.id === connection.targetLocationId)
+    const targetFloor = targetLocation?.floors.find(candidate => candidate.id === connection.targetFloorId)
+    if (!targetLocation || !targetFloor) {
+      console.error(`Invalid floor connection target: ${connection.targetLocationId}/${connection.targetFloorId}`)
+      return
+    }
+    goToFloorPlan(targetLocation, targetFloor.id)
+  }
+
   const changeFloor = (floor: Floor) => {
     if (route.view !== 'floorplan') return
     const location = CAMPUS.find(candidate => candidate.id === route.locationId)
@@ -93,6 +103,19 @@ export default function App() {
   const goToStreetView = (room: Room, floor: Floor) => {
     if (route.view !== 'floorplan') return
     setRoute({ view: 'streetview', locationId: route.locationId, floorId: floor.id, roomId: room.id })
+  }
+
+  const navigateToStreetViewRoom = (roomId: string) => {
+    for (const location of CAMPUS) {
+      for (const floor of location.floors) {
+        const room = floor.rooms.find(candidate => candidate.id === roomId && candidate.panorama)
+        if (!room) continue
+        window.history.replaceState(null, '', floorPath(location, floor))
+        setRoute({ view: 'streetview', locationId: location.id, floorId: floor.id, roomId: room.id })
+        return
+      }
+    }
+    console.error(`Invalid panorama hotspot target: ${roomId}`)
   }
 
   if (route.view === 'streetview') {
@@ -108,6 +131,7 @@ export default function App() {
           sidePanelOpen={sidePanelOpen}
           onSidePanelOpenChange={setSidePanelOpen}
           onBack={() => setRoute({ view: 'floorplan', locationId: location.id, floorId: floor.id })}
+          onNavigateToRoom={navigateToStreetViewRoom}
         />
       )
     }
@@ -125,6 +149,8 @@ export default function App() {
           onSidePanelOpenChange={setSidePanelOpen}
           onEnterRoom={goToStreetView}
           onFloorChange={changeFloor}
+          onNavigateToFloor={navigateToFloorConnection}
+          onViewFloorPlan={goToFloorPlan}
           onBack={() => {
             window.history.replaceState(null, '', locationPath(location))
             setRoute({ view: 'map', selectedLocationId: location.id })
