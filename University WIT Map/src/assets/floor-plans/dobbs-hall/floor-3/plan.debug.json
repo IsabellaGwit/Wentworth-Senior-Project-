@@ -1,0 +1,384 @@
+{
+  "version": 2,
+  "locationId": "dobbs-hall",
+  "floorId": "dobbs-3",
+  "width": 325,
+  "height": 701,
+  "backgroundSvg": "/src/assets/floor-plans/dobbs-hall/floor-3/third-floor-dark.svg",
+  "rooms": [
+    {
+      "id": "dobbs-3-305",
+      "name": "Dobbs 305",
+      "type": "classroom",
+      "x": 242.3,
+      "y": 375.6,
+      "w": 48,
+      "h": 49,
+      "hasStreetView": false,
+      "description": "A labatory that's closed off to the public for safety reasons.",
+      "photos": {
+        "N": "\\src\\assets\\floor-plans\\dobbs-hall\\screenshots\\floor-3\\photo.png",
+        "E": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80",
+        "S": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80",
+        "W": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80"
+      }
+    },
+    {
+      "id": "dobbs-3-302",
+      "name": "Dobbs 302",
+      "type": "classroom",
+      "x": 241.7,
+      "y": 474.7,
+      "w": 82,
+      "h": 182,
+      "hasStreetView": true,
+      "photos": {
+        "N": "\\src\\assets\\floor-plans\\dobbs-hall\\screenshots\\floor-3\\Dobbs302.png",
+        "E": "",
+        "S": "",
+        "W": ""
+      },
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs302.JPG",
+      "panoramaHotspots": [
+        {
+          "id": "dobbs-3-302-to-hallway",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-302-hallway",
+          "yaw": -48.8,
+          "pitch": -1.3
+        }
+      ]
+    },
+    {
+      "id": "dobbs-3-302-hallway",
+      "name": "Dobbs 302 Hallway",
+      "type": "hallway",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/hallways/Dobbs302Hallway.JPG",
+      "panoramaHotspots": [
+        {
+          "id": "dobbs-3-302-hallway-to-302",
+          "label": "Dobbs 302",
+          "targetRoomId": "dobbs-3-302",
+          "yaw": -132,
+          "pitch": -1.1
+        },
+        {
+          "id": "dobbs-3-302-hallway-to-306",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-hallway-start",
+          "yaw": 178.6,
+          "pitch": -0.4
+        },
+        {
+          "id": "dobbs-3-302-hallway-to-wentworth-3",
+          "label": "Wentworth Hall Floor 3",
+          "targetRoomId": "wentworth-3-from-dobbs-3",
+          "yaw": 73.6,
+          "pitch": -3.2
+        },
+        {
+          "id": "dobbs-3-302-hallway-to-dobbs-4",
+          "label": "Dobbs Floor 4",
+          "targetRoomId": "dobbs-4-401",
+          "yaw": -3,
+          "pitch": -3.5
+        }
+      ]
+    },
+    {
+      "id": "dobbs-3-306",
+      "name": "Dobbs 306",
+      "type": "classroom",
+      "x": 46.2,
+      "y": 276,
+      "w": 193,
+      "h": 100,
+      "hasStreetView": true,
+      "photos": {
+        "N": "\\src\\assets\\floor-plans\\dobbs-hall\\screenshots\\floor-3\\Dobbs306.png",
+        "E": "",
+        "S": "",
+        "W": ""
+      },
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs306.JPG",
+      "panoramaHotspots": [
+        {
+          "id": "dobbs-3-306-to-hallway",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-hallway-0098",
+          "yaw": 25,
+          "pitch": 0
+        },
+        {
+          "id": "dobbs-3-306-to-start",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-hallway-start",
+          "yaw": -56,
+          "pitch": 0
+        }
+      ]
+    },
+    {
+      "id": "dobbs-3-307",
+      "name": "Dobbs 307",
+      "type": "classroom",
+      "x": 45,
+      "y": 153.4,
+      "w": 92,
+      "h": 103,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs307.JPG",
+      "panoramaHotspots": [
+        {
+          "id": "dobbs-3-307-to-hallway",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-307-hallway",
+          "yaw": -50,
+          "pitch": 0
+        }
+      ],
+      "photos": {
+        "N": "\\src\\assets\\floor-plans\\dobbs-hall\\screenshots\\floor-3\\Dobbs307.png",
+        "E": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80",
+        "S": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80",
+        "W": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80"
+      }
+    },
+    {
+      "id": "dobbs-3-308",
+      "name": "Dobbs 308",
+      "type": "classroom",
+      "x": 5.1,
+      "y": 38.1,
+      "w": 194,
+      "h": 76,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs308.JPG",
+      "panoramaHotspots": [
+        {
+          "id": "dobbs-3-308-to-hallway",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-corner-hallway",
+          "yaw": 65,
+          "pitch": 0
+        }
+      ],
+      "photos": {
+        "N": "\\src\\assets\\floor-plans\\dobbs-hall\\screenshots\\floor-3\\Dobbs308.png",
+        "E": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80",
+        "S": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80",
+        "W": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80"
+      }
+    },
+    {
+      "id": "dobbs-3-309",
+      "name": "Dobbs 309",
+      "type": "classroom",
+      "x": 241.4,
+      "y": 74.3,
+      "w": 81,
+      "h": 78,
+      "hasStreetView": false,
+      "description": "Someone's office.",
+      "photos": {
+        "N": "\\src\\assets\\floor-plans\\dobbs-hall\\screenshots\\floor-3\\photo.png",
+        "E": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80",
+        "S": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80",
+        "W": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80"
+      }
+    },
+    {
+      "id": "dobbs-3-310",
+      "name": "Dobbs 310",
+      "type": "classroom",
+      "x": 157.5,
+      "y": 153,
+      "w": 82,
+      "h": 103,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs310.JPG",
+      "photos": {
+        "N": "\\src\\assets\\floor-plans\\dobbs-hall\\screenshots\\floor-3\\Dobbs310.png",
+        "E": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80",
+        "S": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80",
+        "W": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1800&h=1000&fit=crop&auto=format&q=80"
+      }
+    },
+    {
+      "id": "dobbs-3-hallway-start",
+      "name": "Dobbs 306 Hallway",
+      "type": "hallway",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/hallways/360_0095.JPG",
+      "panoramaHotspots": [
+        {
+          "id": "dobbs-3-hallway-start-to-306",
+          "label": "Dobbs 306",
+          "targetRoomId": "dobbs-3-306",
+          "yaw": 205,
+          "pitch": 0
+        },
+        {
+          "id": "dobbs-307-hallway-to-306-hallway",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-hallway-0098",
+          "yaw": 153.9,
+          "pitch": -3.6
+        },
+        {
+          "id": "dobbs-3-hallway-start-to-302-hallway",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-302-hallway",
+          "yaw": -28.1,
+          "pitch": -2.7
+        },
+        {
+          "id": "dobbs-3-302-hallway-to-wentworth-3",
+          "label": "Wentworth Hall Floor 3",
+          "targetRoomId": "wentworth-3-from-dobbs-3",
+          "yaw": 46.1,
+          "pitch": 0
+        }
+      ]
+    },
+    {
+      "id": "dobbs-3-hallway-0098",
+      "name": "Dobbs 306 Hallway",
+      "type": "hallway",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/hallways/360_0097.JPG",
+      "panoramaHotspots": [
+        {
+          "id": "dobbs-306-hallway-to-306",
+          "label": "Dobbs 306",
+          "targetRoomId": "dobbs-3-306",
+          "yaw": 10,
+          "pitch": 0
+        },
+        {
+          "id": "dobbs-306-hallway-to-start",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-hallway-start",
+          "yaw": 95,
+          "pitch": 0
+        },
+        {
+          "id": "dobbs-306-hallway-to-307-hallway",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-307-hallway",
+          "yaw": -85,
+          "pitch": 0
+        }
+      ]
+    },
+    {
+      "id": "dobbs-3-307-hallway",
+      "name": "Dobbs 307 Hallway",
+      "type": "hallway",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/hallways/360_0098.JPG",
+      "panoramaHotspots": [
+        {
+          "id": "dobbs-307-hallway-to-307",
+          "label": "Dobbs 307",
+          "targetRoomId": "dobbs-3-307",
+          "yaw": 10,
+          "pitch": 0
+        },
+        {
+          "id": "dobbs-307-hallway-to-306-hallway",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-hallway-0098",
+          "yaw": 97,
+          "pitch": 0
+        },
+        {
+          "id": "dobbs-307-hallway-to-corner",
+          "label": "Dobbs Corner Hallway",
+          "targetRoomId": "dobbs-3-corner-hallway",
+          "yaw": -75,
+          "pitch": 0
+        }
+      ]
+    },
+    {
+      "id": "dobbs-3-corner-hallway",
+      "name": "Dobbs Corner Hallway",
+      "type": "hallway",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/hallways/360_0099.JPG",
+      "panoramaHotspots": [
+        {
+          "id": "dobbs-corner-hallway-to-308",
+          "label": "Dobbs 308",
+          "targetRoomId": "dobbs-3-308",
+          "yaw": 85,
+          "pitch": 0
+        },
+        {
+          "id": "dobbs-corner-hallway-to-307",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-307-hallway",
+          "yaw": -90,
+          "pitch": 0
+        },
+        {
+          "id": "dobbs-corner-hallway-to-310",
+          "label": "Hallway",
+          "targetRoomId": "dobbs-3-310-hallway",
+          "yaw": 180,
+          "pitch": 0
+        }
+      ]
+    },
+    {
+      "id": "dobbs-3-310-hallway",
+      "name": "Dobbs 310 Hallway",
+      "type": "hallway",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/hallways/360_0101.JPG",
+      "panoramaHotspots": [
+        {
+          "id": "dobbs-310-hallway-to-310",
+          "label": "Dobbs 310",
+          "targetRoomId": "dobbs-3-310",
+          "yaw": 55,
+          "pitch": 0
+        },
+        {
+          "id": "dobbs-310-hallway-to-corner",
+          "label": "Dobbs Corner Hallway",
+          "targetRoomId": "dobbs-3-corner-hallway",
+          "yaw": 100,
+          "pitch": 0
+        }
+      ]
+    }
+  ],
+  "doors": []
+}
