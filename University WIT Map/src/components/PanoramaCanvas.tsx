@@ -29,14 +29,30 @@ interface Props {
   src?: string
   projection: 'dual-fisheye' | 'photo'
   roomId: string
+  northYaw: number
   hotspots: PanoramaHotspot[]
   onNavigate: (targetRoomId: string) => void
+  onNorthYawChange: (yaw: number) => void
+  northYawFileStatus: NorthYawFileStatus
+  onExportNorthYawCalibrations: () => void
+  onImportNorthYawCalibrations: (file: File) => Promise<void>
 }
 
 interface ViewState {
   yaw: number
   pitch: number
   fov: number
+}
+
+interface NorthYawFileStatus {
+  message: string
+  error: boolean
+}
+
+const normalizeYaw = (yaw: number) => {
+  const wrappedYaw = ((yaw + 180) % 360 + 360) % 360 - 180
+  const roundedYaw = Number(wrappedYaw.toFixed(1))
+  return roundedYaw === 180 ? -180 : roundedYaw
 }
 
 const VERTEX_SHADER = `
@@ -136,10 +152,23 @@ function hotspotPosition(hotspot: PanoramaHotspot, view: ViewState, width: numbe
   return { x, y }
 }
 
-export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNavigate }: Props) {
+export default function PanoramaCanvas({
+  src,
+  projection,
+  roomId,
+  northYaw,
+  hotspots,
+  onNavigate,
+  onNorthYawChange,
+  northYawFileStatus,
+  onExportNorthYawCalibrations,
+  onImportNorthYawCalibrations,
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const viewRef = useRef<ViewState>({ yaw: 0, pitch: 0, fov: 105 })
+  const northYawFileInputRef = useRef<HTMLInputElement>(null)
+  const viewRef = useRef<ViewState>({ yaw: northYaw, pitch: 0, fov: 105 })
   const previousSrcRef = useRef(src)
+  const previousRoomRef = useRef({ roomId, northYaw })
   const dragRef = useRef<{ pointerId: number; x: number; y: number; moved: boolean } | null>(null)
   const [view, setView] = useState<ViewState>(viewRef.current)
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 })
@@ -147,6 +176,9 @@ export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNa
   const [loading, setLoading] = useState(Boolean(src))
   const [debugOpen, setDebugOpen] = useState(false)
   const [recentDebugHotspots, setRecentDebugHotspots] = useState<DebugHotspotEntry[]>([])
+  const [yawInput, setYawInput] = useState(viewRef.current.yaw.toFixed(1))
+  const [pitchInput, setPitchInput] = useState(viewRef.current.pitch.toFixed(1))
+  const [directionInputError, setDirectionInputError] = useState('')
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -260,6 +292,25 @@ export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNa
   }, [src])
 
   useEffect(() => {
+    const previous = previousRoomRef.current
+    if (previous.roomId !== roomId) {
+      const nextView = {
+        ...viewRef.current,
+        yaw: normalizeYaw(viewRef.current.yaw - previous.northYaw + northYaw),
+        fov: 105,
+      }
+      viewRef.current = nextView
+      setView(nextView)
+    }
+    previousRoomRef.current = { roomId, northYaw }
+  }, [roomId, northYaw])
+
+  useEffect(() => {
+    setYawInput(view.yaw.toFixed(1))
+    setPitchInput(view.pitch.toFixed(1))
+  }, [view.yaw, view.pitch])
+
+  useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
     const handleWheel = (event: WheelEvent) => {
@@ -311,6 +362,26 @@ export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNa
     setView(next)
   }
 
+  const applyManualDirection = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const yaw = Number(yawInput)
+    const pitch = Number(pitchInput)
+    if (
+      !yawInput.trim() ||
+      !pitchInput.trim() ||
+      !Number.isFinite(yaw) ||
+      !Number.isFinite(pitch) ||
+      pitch < -85 ||
+      pitch > 85
+    ) {
+      setDirectionInputError('Enter a valid yaw and a pitch between -85° and 85°.')
+      return
+    }
+
+    updateView({ ...viewRef.current, yaw: normalizeYaw(yaw), pitch })
+    setDirectionInputError('')
+  }
+
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId)
     dragRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false }
@@ -332,7 +403,7 @@ export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNa
     })
   }
 
-  const hotspotYaw = ((view.yaw + 180) % 360 + 360) % 360 - 180
+  const hotspotYaw = normalizeYaw(view.yaw)
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-black">
@@ -389,11 +460,86 @@ export default function PanoramaCanvas({ src, projection, roomId, hotspots, onNa
         </div>
       )}
       {src && projection === 'dual-fisheye' && !error && (
-        <div className="pointer-events-none absolute bottom-16 right-5 rounded-xl border border-white/10 bg-slate-950/75 px-3 py-2 text-xs text-white/85 backdrop-blur">
+        <div className="absolute bottom-16 right-5 rounded-xl border border-white/10 bg-slate-950/75 px-3 py-2 text-xs text-white/85 backdrop-blur">
           <div className="font-semibold text-white">Viewing direction</div>
           <code className="mt-1 block">roomId: {roomId}</code>
-          <code className="mt-1 block">yaw: {hotspotYaw.toFixed(1)}°, pitch: {view.pitch.toFixed(1)}°</code>
-          <div className="mt-1 text-[10px] text-white/60">Use as hotspot yaw/pitch</div>
+          <form className="mt-1 flex items-center gap-2 font-mono text-[10px]" onSubmit={applyManualDirection}>
+            <label className="flex items-center gap-1">
+              <span>yaw:</span>
+              <input
+                aria-label="Yaw"
+                type="number"
+                step="0.1"
+                value={yawInput}
+                onChange={event => setYawInput(event.target.value)}
+                className="w-14 rounded bg-slate-900 px-1 py-0.5 text-right text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-300"
+              />
+              <span>°</span>
+            </label>
+            <label className="flex items-center gap-1">
+              <span>pitch:</span>
+              <input
+                aria-label="Pitch"
+                type="number"
+                min="-85"
+                max="85"
+                step="0.1"
+                value={pitchInput}
+                onChange={event => setPitchInput(event.target.value)}
+                className="w-14 rounded bg-slate-900 px-1 py-0.5 text-right text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-300"
+              />
+              <span>°</span>
+            </label>
+            <button type="submit" className="rounded border border-white/15 bg-white/10 px-2 py-1 text-[10px] hover:bg-white/15">
+              Apply
+            </button>
+          </form>
+          {directionInputError && <p role="alert" className="mt-1 text-[10px] text-red-200">{directionInputError}</p>}
+          <div className="mt-1 text-[10px] text-white/60">Enter angles or drag to look around</div>
+          <code className="mt-1 block">north yaw: {northYaw.toFixed(1)}°</code>
+          <button
+            type="button"
+            className="mt-2 w-full rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-[10px] font-semibold text-white hover:bg-white/15"
+            onClick={() => onNorthYawChange(hotspotYaw)}
+          >
+            Set current view as North
+          </button>
+          <div className="mt-1 text-[9px] text-white/50">Saved for this room in this browser</div>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              className="rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-[10px] font-semibold text-white hover:bg-white/15"
+              onClick={onExportNorthYawCalibrations}
+            >
+              Export calibrations
+            </button>
+            <button
+              type="button"
+              className="rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-[10px] font-semibold text-white hover:bg-white/15"
+              onClick={() => northYawFileInputRef.current?.click()}
+            >
+              Import file
+            </button>
+            <input
+              ref={northYawFileInputRef}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={event => {
+                const file = event.currentTarget.files?.[0]
+                event.currentTarget.value = ''
+                if (file) void onImportNorthYawCalibrations(file)
+              }}
+            />
+          </div>
+          {northYawFileStatus.message && (
+            <p
+              role={northYawFileStatus.error ? 'alert' : 'status'}
+              className={`mt-1 text-[9px] ${northYawFileStatus.error ? 'text-red-200' : 'text-white/70'}`}
+            >
+              {northYawFileStatus.message}
+            </p>
+          )}
         </div>
       )}
       {import.meta.env.DEV && HotspotDebug && src && projection === 'dual-fisheye' && (

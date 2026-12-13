@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { CAMPUS, CAT_STYLE, type CampusLocation, type Floor, type Room } from '../data/campus'
 import PanoramaCanvas from './PanoramaCanvas'
 import SidePanelToggle from './SidePanelToggle'
@@ -13,6 +13,28 @@ interface Props {
   onNavigateToRoom: (roomId: string) => void
 }
 
+const PANORAMA_NORTH_STORAGE_PREFIX = 'wentworth-map-panorama-north:'
+const PANORAMA_NORTH_FILE_VERSION = 2
+const normalizeYaw = (yaw: number) => {
+  const wrappedYaw = ((yaw + 180) % 360 + 360) % 360 - 180
+  const roundedYaw = Number(wrappedYaw.toFixed(1))
+  return roundedYaw === 180 ? -180 : roundedYaw
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function readPanoramaNorthYaw(room: Room) {
+  const savedYaw = window.localStorage.getItem(`${PANORAMA_NORTH_STORAGE_PREFIX}${room.id}`)
+  if (savedYaw !== null) {
+    const parsedYaw = Number(savedYaw)
+    if (Number.isFinite(parsedYaw)) return normalizeYaw(parsedYaw)
+    console.error(`Invalid saved panorama north coordinate for room ${room.id}: ${savedYaw}`)
+  }
+  return normalizeYaw(room.panoramaNorthYaw ?? 0)
+}
+
 function findPanoramaRoom(roomId: string) {
   for (const location of CAMPUS) {
     for (const floor of location.floors) {
@@ -23,8 +45,74 @@ function findPanoramaRoom(roomId: string) {
   return undefined
 }
 
+function getPanoramaNorthCalibrations() {
+  const calibrations = new Map<string, number>()
+
+  for (let index = 0; index < window.localStorage.length; index += 1) {
+    const key = window.localStorage.key(index)
+    if (!key?.startsWith(PANORAMA_NORTH_STORAGE_PREFIX)) continue
+    const roomId = key.slice(PANORAMA_NORTH_STORAGE_PREFIX.length)
+    const savedYaw = window.localStorage.getItem(key)
+    if (savedYaw === null) continue
+    const parsedYaw = Number(savedYaw)
+    if (!Number.isFinite(parsedYaw)) {
+      console.error(`Invalid saved panorama north coordinate for room ${roomId}: ${savedYaw}`)
+      continue
+    }
+    if (!findPanoramaRoom(roomId)) {
+      console.error(`Saved panorama north coordinate references an unknown room: ${roomId}`)
+      continue
+    }
+    calibrations.set(roomId, normalizeYaw(parsedYaw))
+  }
+
+  return Array.from(calibrations, ([id, northYaw]) => ({ id, northYaw }))
+}
+
+function parsePanoramaNorthCalibrationFile(contents: string) {
+  const parsed: unknown = JSON.parse(contents)
+  if (!isRecord(parsed)) {
+    throw new Error('Expected a versioned panorama North calibration file.')
+  }
+
+  const calibrations: Record<string, number> = {}
+  const addCalibration = (roomId: unknown, yaw: unknown) => {
+    if (typeof roomId !== 'string' || !roomId) {
+      throw new Error('Every calibration must include a room id.')
+    }
+    if (!findPanoramaRoom(roomId)) {
+      throw new Error(`The file references a room without a panorama: ${roomId}`)
+    }
+    if (typeof yaw !== 'number' || !Number.isFinite(yaw)) {
+      throw new Error(`The North yaw for room ${roomId} must be a finite number.`)
+    }
+    if (Object.prototype.hasOwnProperty.call(calibrations, roomId)) {
+      throw new Error(`The file contains duplicate calibrations for room ${roomId}.`)
+    }
+    calibrations[roomId] = normalizeYaw(yaw)
+  }
+
+  if (parsed.version === 1 && isRecord(parsed.calibrations)) {
+    for (const [roomId, yaw] of Object.entries(parsed.calibrations)) addCalibration(roomId, yaw)
+    return calibrations
+  }
+
+  if (parsed.version !== PANORAMA_NORTH_FILE_VERSION || !Array.isArray(parsed.calibrations)) {
+    throw new Error('Expected a version 2 panorama North calibration file with an array of room entries.')
+  }
+
+  for (const entry of parsed.calibrations) {
+    if (!isRecord(entry)) throw new Error('Every calibration entry must be an object with id and northYaw fields.')
+    addCalibration(entry.id, entry.northYaw)
+  }
+  return calibrations
+}
+
 export default function StreetView({ building, floor, room, sidePanelOpen, onSidePanelOpenChange, onBack, onNavigateToRoom }: Props) {
   const catStyle = CAT_STYLE[building.category]
+  const [northYawOverrides, setNorthYawOverrides] = useState<Record<string, number>>({})
+  const [northYawFileStatus, setNorthYawFileStatus] = useState({ message: '', error: false })
+  const panoramaNorthYaw = northYawOverrides[room.id] ?? readPanoramaNorthYaw(room)
   const configuredHotspots = room.panoramaHotspots ?? []
   const connectedHotspots = configuredHotspots.filter(hotspot => findPanoramaRoom(hotspot.targetRoomId))
   const unavailableLinks = configuredHotspots.length - connectedHotspots.length
@@ -45,14 +133,74 @@ export default function StreetView({ building, floor, room, sidePanelOpen, onSid
     }
   }
 
+  const savePanoramaNorthYaw = (yaw: number) => {
+    const normalizedYaw = normalizeYaw(yaw)
+    window.localStorage.setItem(`${PANORAMA_NORTH_STORAGE_PREFIX}${room.id}`, String(normalizedYaw))
+    setNorthYawOverrides(current => ({ ...current, [room.id]: normalizedYaw }))
+  }
+
+  const exportPanoramaNorthCalibrations = () => {
+    let downloadUrl: string | undefined
+    let link: HTMLAnchorElement | undefined
+    try {
+      const calibrations = getPanoramaNorthCalibrations()
+      const fileContents = JSON.stringify({
+        version: PANORAMA_NORTH_FILE_VERSION,
+        calibrations,
+      }, null, 2)
+      downloadUrl = URL.createObjectURL(new Blob([fileContents], { type: 'application/json' }))
+      link = document.createElement('a')
+      link.href = downloadUrl
+      link.download = 'panorama-north-calibrations.json'
+      document.body.appendChild(link)
+      link.click()
+      setNorthYawFileStatus({
+        message: `Exported ${calibrations.length} room calibration${calibrations.length === 1 ? '' : 's'}.`,
+        error: false,
+      })
+    } catch (cause) {
+      console.error('Could not export panorama North calibrations.', cause)
+      setNorthYawFileStatus({ message: 'Export failed. See the console for details.', error: true })
+    } finally {
+      link?.remove()
+      if (downloadUrl) {
+        const url = downloadUrl
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }
+    }
+  }
+
+  const importPanoramaNorthCalibrations = async (file: File) => {
+    try {
+      const calibrations = parsePanoramaNorthCalibrationFile(await file.text())
+      for (const [roomId, yaw] of Object.entries(calibrations)) {
+        window.localStorage.setItem(`${PANORAMA_NORTH_STORAGE_PREFIX}${roomId}`, String(yaw))
+      }
+      setNorthYawOverrides(current => ({ ...current, ...calibrations }))
+      setNorthYawFileStatus({
+        message: `Imported ${Object.keys(calibrations).length} calibration${Object.keys(calibrations).length === 1 ? '' : 's'}. Other rooms were left unchanged.`,
+        error: false,
+      })
+    } catch (cause) {
+      console.error('Could not import panorama North calibrations.', cause)
+      const reason = cause instanceof Error ? cause.message : 'Unknown file or storage error.'
+      setNorthYawFileStatus({ message: `Import failed: ${reason}`, error: true })
+    }
+  }
+
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-black text-white">
       <PanoramaCanvas
         src={room.panorama ?? room.photos?.N}
         projection={room.panorama ? 'dual-fisheye' : 'photo'}
         roomId={room.id}
+        northYaw={panoramaNorthYaw}
         hotspots={connectedHotspots}
         onNavigate={navigateToRoom}
+        onNorthYawChange={savePanoramaNorthYaw}
+        northYawFileStatus={northYawFileStatus}
+        onExportNorthYawCalibrations={exportPanoramaNorthCalibrations}
+        onImportNorthYawCalibrations={importPanoramaNorthCalibrations}
       />
 
       <div className="absolute left-5 top-5 z-20 flex flex-col gap-2">

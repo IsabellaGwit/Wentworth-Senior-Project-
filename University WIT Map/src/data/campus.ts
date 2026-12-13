@@ -62,6 +62,7 @@ export interface Room {
   x: number; y: number; w: number; h: number
   hasStreetView: boolean
   panorama?: string
+  panoramaNorthYaw?: number
   panoramaHotspots?: PanoramaHotspot[]
   photos?: Record<Direction, string>
   description?: string
