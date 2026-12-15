@@ -1,7 +1,7 @@
-# Wentworth Senior Project — University WIT Map
+# Wentworth Senior Project — Virtual WIT
 
 ## Overview
-<!-- Brief 1–2 sentence description of your project -->
+A virtual map dedicated to Wentworth Institute of Technology. This is made for our Fall 2026 Senior Project class.
 
 ## File Hierarchy
 ```text
