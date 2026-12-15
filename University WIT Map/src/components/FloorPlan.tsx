@@ -194,6 +194,7 @@ function draftRooms(draft: FloorPlanDebugDraft | null): Room[] {
     const { kind: _kind, previewImage, ...room } = item
     return {
       ...room,
+      hasStreetView: room.hasStreetView || Boolean(room.panorama),
       photos: room.photos ?? (previewImage ? { N: previewImage, E: previewImage, S: previewImage, W: previewImage } : undefined),
     }
   }
@@ -291,9 +292,28 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
   const [pinnedCoordinates, setPinnedCoordinates] = useState<{ x: number; y: number } | null>(null)
   const [viewBox, setViewBox] = useState({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
   const [drag, setDrag] = useState<{ pointerId: number; x: number; y: number; originX: number; originY: number } | null>(null)
+  const [measureMode, setMeasureMode] = useState(false)
   const [streetViewDrag, setStreetViewDrag] = useState<StreetViewDrag | null>(null)
   const dragMovedRef = useRef(false)
+  const measureStartRef = useRef<{ pointerId: number; x: number; y: number } | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'p' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches('input, textarea, select'))) return
+
+      event.preventDefault()
+      measureStartRef.current = null
+      dragMovedRef.current = false
+      setDrag(null)
+      setHoveredRoom(null)
+      setMeasureMode(current => !current)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   useEffect(() => {
     if (initialFloorId && floors.some(floor => floor.id === initialFloorId)) {
@@ -315,6 +335,8 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
   const floorPlan = currentDraft?.backgroundSvg ?? getFloorPlan(location.id, activeFloor.id, themeMode)
   const mapWidth = currentDraft?.width || MAP_WIDTH
   const mapHeight = currentDraft?.height || MAP_HEIGHT
+  const connectionScaleX = activeFloor.connectionCoordinateSize ? mapWidth / activeFloor.connectionCoordinateSize.width : 1
+  const connectionScaleY = activeFloor.connectionCoordinateSize ? mapHeight / activeFloor.connectionCoordinateSize.height : 1
   const roomMap = new Map((currentDraft ? [] : activeFloor.rooms).map(room => [room.id, room]))
   draftRooms(currentDraft).forEach(room => roomMap.set(room.id, room))
   const floorRooms = [...roomMap.values()]
@@ -391,8 +413,22 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
     return { x: mapPoint.x, y: mapPoint.y }
   }
 
+  const formatCoordinate = (value: number) => {
+    const rounded = Math.round(value * 10) / 10
+    return String(Object.is(rounded, -0) ? 0 : rounded)
+  }
+
   const startPan = (event: ReactPointerEvent<SVGSVGElement>) => {
     dragMovedRef.current = false
+    if (measureMode) {
+      if (event.button !== 0) return
+      const start = getMapCoordinates(event.clientX, event.clientY)
+      if (!start) return
+      event.preventDefault()
+      event.currentTarget.setPointerCapture(event.pointerId)
+      measureStartRef.current = { pointerId: event.pointerId, ...start }
+      return
+    }
     if ((event.target as SVGElement).closest('[data-room-id], [data-floor-connection-id]')) return
     event.currentTarget.setPointerCapture(event.pointerId)
     setDrag({
@@ -405,6 +441,7 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
   }
 
   const movePan = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (measureStartRef.current?.pointerId === event.pointerId) return
     const mapPoint = getMapCoordinates(event.clientX, event.clientY)
     if (mapPoint) setPointerCoordinates(mapPoint)
 
@@ -913,12 +950,40 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
           style={{ cursor: drag ? 'grabbing' : 'grab', touchAction: 'none', userSelect: 'none' }}
           onPointerDown={startPan}
           onPointerMove={movePan}
+          onClickCapture={event => {
+            if (!measureMode) return
+            event.preventDefault()
+            event.stopPropagation()
+          }}
           onPointerLeave={() => setPointerCoordinates(null)}
           onPointerUp={event => {
+            const start = measureStartRef.current
+            if (start?.pointerId === event.pointerId) {
+              event.preventDefault()
+              event.stopPropagation()
+              measureStartRef.current = null
+              const end = getMapCoordinates(event.clientX, event.clientY)
+              if (!end) return
+
+              const x = Math.min(start.x, end.x)
+              const y = Math.min(start.y, end.y)
+              const w = Math.abs(end.x - start.x)
+              const h = Math.abs(end.y - start.y)
+              const coordinates = `x: ${formatCoordinate(x)}, y: ${formatCoordinate(y)}, w: ${formatCoordinate(w)}, h: ${formatCoordinate(h)},`
+              if (!navigator.clipboard?.writeText) {
+                console.error('Clipboard access is unavailable; could not copy the floor-plan measurement.')
+                return
+              }
+              void navigator.clipboard.writeText(coordinates).catch(error => {
+                console.error('Could not copy the floor-plan measurement to the clipboard.', error)
+              })
+              return
+            }
             if (drag?.pointerId === event.pointerId) setDrag(null)
           }}
           onPointerCancel={() => {
             dragMovedRef.current = false
+            measureStartRef.current = null
             setDrag(null)
           }}
           onClick={event => {
@@ -969,8 +1034,12 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
                     setRoomEditMessage('')
                   }
                 }}
-                onMouseEnter={() => setHoveredRoom(room)}
-                onMouseLeave={() => setHoveredRoom(null)}
+                onMouseEnter={() => {
+                  if (!measureMode) setHoveredRoom(room)
+                }}
+                onMouseLeave={() => {
+                  if (!measureMode) setHoveredRoom(null)
+                }}
                 style={{ cursor: 'pointer', outline: 'none' }}
               >
                 <rect
@@ -1022,49 +1091,54 @@ export default function FloorPlan({ location, initialFloorId, themeMode, sidePan
               <circle r="3" fill="white" />
             </g>
           )}
-          {activeFloor.connections?.map(connection => (
-            <g
-              key={connection.id}
-              data-floor-connection-id={connection.id}
-              role="button"
-              tabIndex={0}
-              aria-label={`Go to ${connection.label}`}
-              onClick={event => {
-                event.stopPropagation()
-                onNavigateToFloor(connection)
-              }}
-              onKeyDown={event => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
+          {activeFloor.connections?.map(connection => {
+            const x = connection.x * connectionScaleX
+            const y = connection.y * connectionScaleY
+            return (
+              <g
+                key={connection.id}
+                data-floor-connection-id={connection.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Go to ${connection.label}`}
+                onClick={event => {
+                  event.stopPropagation()
                   onNavigateToFloor(connection)
-                }
-              }}
-              style={{ cursor: 'pointer', outline: 'none' }}
-            >
-              <rect
-                x={connection.x - 60}
-                y={connection.y - 15}
-                width="120"
-                height="30"
-                rx="7"
-                fill={catStyle.color}
-                stroke="white"
-                strokeWidth="1.5"
-                vectorEffect="non-scaling-stroke"
-              />
-              <text
-                x={connection.x}
-                y={connection.y + 3}
-                textAnchor="middle"
-                fill="#07111f"
-                fontSize="9"
-                fontWeight="700"
-                pointerEvents="none"
+                }}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    onNavigateToFloor(connection)
+                  }
+                }}
+                style={{ cursor: 'pointer', outline: 'none' }}
               >
-                {connection.label}
-              </text>
-            </g>
-          ))}
+                <rect
+                  x={x - 60 * connectionScaleX}
+                  y={y - 15 * connectionScaleY}
+                  width={120 * connectionScaleX}
+                  height={30 * connectionScaleY}
+                  rx={7 * connectionScaleX}
+                  ry={7 * connectionScaleY}
+                  fill={catStyle.color}
+                  stroke="white"
+                  strokeWidth="1.5"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <text
+                  x={x}
+                  y={y + 3 * connectionScaleY}
+                  textAnchor="middle"
+                  fill="#07111f"
+                  fontSize={9 * connectionScaleY}
+                  fontWeight="700"
+                  pointerEvents="none"
+                >
+                  {connection.label}
+                </text>
+              </g>
+            )
+          })}
         </svg>
 
         <div className="pointer-events-none absolute left-5 top-5 rounded-lg border px-3 py-2" style={{ background: theme.sidebar, borderColor: theme.border }}>

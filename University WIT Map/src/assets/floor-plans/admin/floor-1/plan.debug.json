@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "locationId": "admin",
+  "floorId": "wst-1",
+  "width": 918,
+  "height": 518,
+  "backgroundSvg": "/src/assets/floor-plans/williston-hall/floor-1/first-floor-dark.svg",
+  "rooms": [
+    {
+      "id": "wst-1-room-1",
+      "name": "Financial Aid, Student Account Office",
+      "type": "office",
+      "x": 46.1,
+      "y": 30.3,
+      "w": 217.1,
+      "h": 235.8,
+      "hasStreetView": false,
+      "panoramaHotspots": [],
+      "description": "An office for students to get help relating to finances and student accounts. "
+    },
+    {
+      "id": "wst-1-room-2",
+      "name": "Office",
+      "type": "classroom",
+      "x": 701.9,
+      "y": 294.6,
+      "w": 90,
+      "h": 101,
+      "hasStreetView": false,
+      "panoramaHotspots": [],
+      "description": "The office for a specific professor."
+    }
+  ],
+  "doors": []
+}

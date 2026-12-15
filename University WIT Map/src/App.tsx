@@ -7,7 +7,7 @@ import { CAMPUS, type CampusLocation, type Floor, type FloorConnection, type Roo
 type AppRoute =
   | { view: 'map'; selectedLocationId: string | null }
   | { view: 'floorplan'; locationId: string; floorId: string }
-  | { view: 'streetview'; locationId: string; floorId: string; roomId: string }
+  | { view: 'streetview'; locationId: string; floorId: string; roomId: string; room?: Room }
 
 const THEME_STORAGE_KEY = 'wentworth-map-theme'
 
@@ -102,7 +102,7 @@ export default function App() {
 
   const goToStreetView = (room: Room, floor: Floor) => {
     if (route.view !== 'floorplan') return
-    setRoute({ view: 'streetview', locationId: route.locationId, floorId: floor.id, roomId: room.id })
+    setRoute({ view: 'streetview', locationId: route.locationId, floorId: floor.id, roomId: room.id, room })
   }
 
   const navigateToStreetViewRoom = (roomId: string) => {
@@ -111,7 +111,7 @@ export default function App() {
         const room = floor.rooms.find(candidate => candidate.id === roomId && candidate.panorama)
         if (!room) continue
         window.history.replaceState(null, '', floorPath(location, floor))
-        setRoute({ view: 'streetview', locationId: location.id, floorId: floor.id, roomId: room.id })
+        setRoute({ view: 'streetview', locationId: location.id, floorId: floor.id, roomId: room.id, room })
         return
       }
     }
@@ -121,7 +121,9 @@ export default function App() {
   if (route.view === 'streetview') {
     const location = CAMPUS.find(candidate => candidate.id === route.locationId)
     const floor = location?.floors.find(candidate => candidate.id === route.floorId)
-    const room = floor?.rooms.find(candidate => candidate.id === route.roomId)
+    const room = route.room?.id === route.roomId
+      ? route.room
+      : floor?.rooms.find(candidate => candidate.id === route.roomId)
     if (location && floor && room) {
       return (
         <StreetView

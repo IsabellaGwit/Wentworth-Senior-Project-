@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "locationId": "ruben",
+  "floorId": "rb-1",
+  "width": 657,
+  "height": 1127,
+  "backgroundSvg": "/src/assets/floor-plans/rubenstein/floor-1/first-floor-dark.svg",
+  "rooms": [
+    {
+      "id": "rb-103",
+      "name": "Rubenstein 103",
+      "type": "classroom",
+      "x": 169.8,
+      "y": 615.1,
+      "w": 169,
+      "h": 171.5,
+      "hasStreetView": false,
+      "description": "Classroom located in Rubenstein 103."
+    },
+    {
+      "id": "rb-104",
+      "name": "Rubenstein 104",
+      "type": "classroom",
+      "x": 441,
+      "y": 415.8,
+      "w": 134,
+      "h": 164,
+      "hasStreetView": false,
+      "description": "Classroom located in Rubenstein 104."
+    },
+    {
+      "id": "rb-1-room-3",
+      "name": "Rubenstein 105",
+      "type": "classroom",
+      "x": 440.2,
+      "y": 242,
+      "w": 135.4,
+      "h": 152.5,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    },
+    {
+      "id": "rb-1-room-4",
+      "name": "Rubenstein 104",
+      "type": "lab",
+      "x": 327.5,
+      "y": 869.6,
+      "w": 230.8,
+      "h": 162.1,
+      "hasStreetView": false,
+      "panoramaHotspots": [],
+      "description": "Laboratory with electric equipment."
+    }
+  ],
+  "doors": []
+}

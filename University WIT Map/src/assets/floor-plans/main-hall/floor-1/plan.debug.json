@@ -1,0 +1,57 @@
+{
+  "version": 2,
+  "locationId": "main-hall",
+  "floorId": "mh-1",
+  "width": 1361,
+  "height": 648,
+  "backgroundSvg": "/src/assets/floor-plans/wentworth-hall/floor-1/first-floor-dark.svg",
+  "rooms": [
+    {
+      "id": "mh-1-room-1",
+      "name": "Copy & Mail Center",
+      "type": "office",
+      "x": 266.7,
+      "y": 220.7,
+      "w": 117,
+      "h": 115.5,
+      "hasStreetView": false,
+      "panoramaHotspots": [],
+      "description": "A place to print and get mail."
+    },
+    {
+      "id": "mh-1-room-2",
+      "name": "Information Center",
+      "type": "office",
+      "x": 385.3,
+      "y": 220.7,
+      "w": 115.5,
+      "h": 115.5,
+      "hasStreetView": false,
+      "panoramaHotspots": [],
+      "description": "A place where you can ask for help and information about Wentworth."
+    },
+    {
+      "id": "mh-1-room-3",
+      "name": "The Office of Provost",
+      "type": "office",
+      "x": 500.8,
+      "y": 437,
+      "w": 317.1,
+      "h": 112.2,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    },
+    {
+      "id": "mh-1-room-4",
+      "name": "CO-OPS + Careers",
+      "type": "office",
+      "x": 886.2,
+      "y": 219.1,
+      "w": 175.6,
+      "h": 120.3,
+      "hasStreetView": false,
+      "panoramaHotspots": []
+    }
+  ],
+  "doors": []
+}

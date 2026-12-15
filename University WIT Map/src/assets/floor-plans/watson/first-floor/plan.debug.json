@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "locationId": "watson",
+  "floorId": "wat-1",
+  "width": 1323,
+  "height": 761,
+  "backgroundSvg": "/src/assets/floor-plans/watson-hall/floor-1/first-floor-dark.svg",
+  "rooms": [
+    {
+      "id": "wat-1-room-1",
+      "name": "Auditorium",
+      "type": "arena",
+      "x": 616.5,
+      "y": 87.3,
+      "w": 362,
+      "h": 377,
+      "hasStreetView": false,
+      "panoramaHotspots": [],
+      "description": "A place where the school hosts events from time to time. It also contains a piano."
+    }
+  ],
+  "doors": []
+}

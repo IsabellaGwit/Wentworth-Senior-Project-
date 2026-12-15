@@ -69,9 +69,14 @@ function makeInitialElements(rooms: Room[]): EditorElement[] {
 
 function elementsFromDraft(draft: FloorPlanDraft | null, initialRooms: Room[]): EditorElement[] {
   if (!draft) return makeInitialElements(initialRooms)
-  if (draft.elements) return draft.elements
+  const enablePanorama = (element: EditorElement): EditorElement => (
+    element.kind === 'room' && element.panorama && !element.hasStreetView
+      ? { ...element, hasStreetView: true }
+      : element
+  )
+  if (draft.elements) return draft.elements.map(enablePanorama)
   return [
-    ...draft.rooms.map(room => ({ ...room, kind: 'room' as const })),
+    ...draft.rooms.map(room => enablePanorama({ ...room, kind: 'room' as const })),
     ...draft.doors,
   ]
 }

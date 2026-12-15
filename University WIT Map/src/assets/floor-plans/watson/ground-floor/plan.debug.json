@@ -1,0 +1,82 @@
+{
+  "version": 2,
+  "locationId": "watson",
+  "floorId": "wat-g",
+  "width": 1080,
+  "height": 1026,
+  "backgroundSvg": "/src/assets/floor-plans/watson-hall/floor-g/ground-floor-dark.svg",
+  "rooms": [
+    {
+      "id": "wat-g-room-05",
+      "name": "Watson 005",
+      "type": "classroom",
+      "x": 834,
+      "y": 93.7,
+      "w": 126.9,
+      "h": 194.9,
+      "hasStreetView": true,
+      "panoramaHotspots": [],
+      "description": "A class that's right next to Human Resources",
+      "panorama": "/src/assets/floor-plans/watson/panorama/classrooms/360_0063.JPG",
+      "photos": {
+        "N": "/src/assets/floor-plans/watson/ground-floor/wat-g-room-1-panorama.jpg",
+        "E": "/src/assets/floor-plans/watson/ground-floor/wat-g-room-1-panorama.jpg",
+        "S": "/src/assets/floor-plans/watson/ground-floor/wat-g-room-1-panorama.jpg",
+        "W": "/src/assets/floor-plans/watson/ground-floor/wat-g-room-1-panorama.jpg"
+      }
+    },
+    {
+      "id": "wat-g-room-04",
+      "name": "Watson 004",
+      "type": "classroom",
+      "x": 861.4,
+      "y": 302,
+      "w": 128.4,
+      "h": 176.7,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/classrooms/360_0062.JPG",
+      "panoramaHotspots": [],
+      "description": "A big classroom with non-openable windows."
+    },
+    {
+      "id": "wat-g-room-hr",
+      "name": "Human Resources",
+      "type": "classroom",
+      "x": 680.6,
+      "y": 92,
+      "w": 152.6,
+      "h": 122.3,
+      "hasStreetView": false,
+      "panoramaHotspots": [],
+      "description": "An office for Human Resources. They have a neon sign that lets you know when they're open."
+    },
+    {
+      "id": "wat-g-room-01",
+      "name": "Watson 001",
+      "type": "classroom",
+      "x": 598.2,
+      "y": 363.9,
+      "w": 129.9,
+      "h": 176.8,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/classrooms/360_0061.JPG",
+      "panoramaHotspots": [],
+      "description": "A big classroom."
+    },
+    {
+      "id": "wat-g-room-02",
+      "name": "Watson 002",
+      "type": "classroom",
+      "x": 839.6,
+      "y": 490.8,
+      "w": 128.5,
+      "h": 193.4,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/classrooms/360_0060.JPG",
+      "panoramaHotspots": [
+        ""
+      ]
+    }
+  ],
+  "doors": []
+}

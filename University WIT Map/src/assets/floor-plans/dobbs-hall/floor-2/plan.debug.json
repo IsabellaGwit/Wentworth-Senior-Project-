@@ -19,13 +19,14 @@
     },
     {
       "id": "dobbs-2-room-2",
-      "name": "Dobbs 2",
+      "name": "Dobbs 202",
       "type": "classroom",
       "x": 240.9,
       "y": 476.3,
       "w": 84.2,
       "h": 177,
-      "hasStreetView": false,
+      "hasStreetView": true,
+      "panorama": "/src/assets/floor-plans/dobbs-hall/panorama/classrooms/Dobbs201.jpg",
       "panoramaHotspots": []
     }
   ],
