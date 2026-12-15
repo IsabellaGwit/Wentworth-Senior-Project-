@@ -189,7 +189,7 @@ export const CAMPUS: CampusLocation[] = [
     hours: 'Mon–Thu 7 am – 2 am · Fri 7 am – 10 pm · Sat–Sun 9 am – 10 pm',
     amenities: ['classrooms','faculty offices', 'unisex bathroom'],
     mx: 55, my: 55, mw: 165, mh: 110,
-    neighbors: { E: 'main-hall', S: 'cafeteria' },
+    neighbors: { E: 'main-hall', S: 'watson' },
     photos: { N: P.library, E: P.hallway, S: P.hallway, W: P.library },
     floors: [
       {
@@ -215,7 +215,7 @@ export const CAMPUS: CampusLocation[] = [
     hours: 'Mon–Fri 7 am – 10 pm · Sat 8 am – 6 pm · Sun Closed',
     amenities: ['Lecture Halls','Main Auditorium','Seminar Rooms','Faculty Offices','Student Lounge'],
     mx: 305, my: 45, mw: 205, mh: 130,
-    neighbors: { W: 'library', E: 'science', S: 'campus-center' },
+    neighbors: { W: 'library', E: 'science', S: 'ruben' },
     photos: { N: P.lecture, E: P.hallway, S: P.lecture, W: P.hallway },
     floors: [
       {
@@ -232,18 +232,63 @@ export const CAMPUS: CampusLocation[] = [
       },
       {
         id: 'mh-1', label: 'Floor 1',
+        connections: [
+          { 
+          id: 'wentworth-1-to-williston-1',
+          label: 'Williston Floor 1',
+          x: 82.0,
+          y: 270.0,
+          targetLocationId: 'admin',
+          targetFloorId: 'wst-1',
+          },
+          { 
+          id: 'wentworth-1-to-dobbs-1',
+          label: 'Dobbs Floor 1',
+          x: 642.0,
+          y: 270.0,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-1',
+          },
+          { 
+          id: 'wentworth-1-to-wentworth-2',
+          label: 'Wentworth Floor 2',
+          x: 205.0,
+          y: 330.0,
+          targetLocationId: 'main-hall',
+          targetFloorId: 'mh-2',
+          },
+          { 
+          id: 'wentworth-1-to-wentworth-2',
+          label: 'Wentworth Floor 2',
+          x: 495.0,
+          y: 330.0,
+          targetLocationId: 'main-hall',
+          targetFloorId: 'mh-2',
+          },
+        ],
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('mh-1-hall'),
-          rm('mh-1-sem1',  'Seminar 201',  'classroom',  30, 0,110,205, false),
-          rm('mh-1-sem2',  'Seminar 202',  'classroom', 140, 0,110,205, false),
-          rm('mh-1-sem3',  'Seminar 203',  'classroom', 250, 0,110,205, false),
-          rm('mh-1-lh201', 'Lecture 201',  'classroom', 360, 0,330,205, true,  'lecture', '200-seat lecture hall with updated AV system.'),
-          rm('mh-1-fac1',  'Faculty Suite A','office',   30,240,330,240, false),
-          rm('mh-1-fac2',  'Faculty Suite B','office',  360,240,330,240, false),
         ],
       },
       {
         id: 'mh-2', label: 'Floor 2',
+        connections: [
+        {
+          id: 'wentworth-2-to-dobbs-2',
+          label: 'Dobbs Floor 2',
+          x: 695.5,
+          y: 210.5,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-2',
+        },
+        {
+          id: 'wentworth-2-to-williston-2',
+          label: 'Williston Floor 2',
+          x: 33.7,
+          y: 210.5,
+          targetLocationId: 'admin',
+          targetFloorId: 'wst-2',
+        },
+      ],
         rooms: [
           
         ],
@@ -254,8 +299,8 @@ export const CAMPUS: CampusLocation[] = [
         {
           id: 'wentworth-3-to-dobbs-3',
           label: 'Dobbs Floor 3',
-          x: 700.8,
-          y: 183.5,
+          x: 695.5,
+          y: 210.5,
           targetLocationId: 'dobbs-hall',
           targetFloorId: 'dobbs-3',
         },
@@ -263,7 +308,7 @@ export const CAMPUS: CampusLocation[] = [
           id: 'wentworth-3-to-williston-3',
           label: 'Williston Floor 3',
           x: 33.7,
-          y: 183.5,
+          y: 210.5,
           targetLocationId: 'admin',
           targetFloorId: 'wst-3',
         },
@@ -383,25 +428,72 @@ export const CAMPUS: CampusLocation[] = [
 
   // ────────────────────────────────────────────────────── CAFETERIA
   {
-    id: 'cafeteria', name: 'Watson Hall', short: 'Watson',
+    id: 'watson', name: 'Watson Hall', short: 'Watson',
     category: 'dining', building: 'Wentworth Campus',
     description: 'The main dining hall featuring 8 live cooking stations, international cuisines, an allergen-free kitchen, and an outdoor terrace.',
     hours: 'Daily 7 am – 10 pm · Late-Night Kitchen 10 pm – 1 am',
     amenities: ['8 Live Stations','International Cuisine','Salad & Grain Bar','Allergen-Free Zone','Outdoor Terrace'],
     mx: 55, my: 385, mw: 165, mh: 115,
-    neighbors: { N: 'library', E: 'campus-center' },
+    neighbors: { N: 'library', E: 'ruben' },
     photos: { N: P.dining, E: P.dining, S: P.outdoors, W: P.dining },
     floors: [
       {
-        id: 'caf-g', label: 'Ground Floor',
+        id: 'wat-g', label: 'Ground Floor',
+        connections: [
+          {
+          id: 'watson-g-to-watson-1',
+          label: 'Watson Floor 1',
+          x: 380.0,
+          y: 411.0,
+          targetLocationId: 'watson',
+          targetFloorId: 'wat-1',
+        },
+        {
+          id: 'watson-g-to-watson-1',
+          label: 'Watson Floor 1',
+          x: 565.0,
+          y: 411.0,
+          targetLocationId: 'watson',
+          targetFloorId: 'wat-1',
+        },
+        ],
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('caf-g-hall'),
-          rm('caf-g-entry',  'Main Entrance',    'lobby',     30, 0,220,205, true,  'hallway',  'Entrance hall with tray return, hand sanitizer stations, and display boards.'),
-          rm('caf-g-grill',  'Grill & Burger',   'dining',   250, 0,220,205, true,  'dining',   'Live grill station serving burgers, sandwiches, and wraps daily.'),
-          rm('caf-g-intl',   'International',    'dining',   470, 0,220,205, true,  'dining',   'Weekly rotating international cuisine station.'),
-          rm('caf-g-main',   'Main Dining Hall', 'dining',    30,240,440,240, true,  'dining',   'Primary seating area with 400 covers, natural light, and a view of the terrace.'),
-          rm('caf-g-allergy','Allergen-Free',    'dining',   470,240,110,240, false),
-          rm('caf-g-kitchen','Kitchen',          'storage',  580,240,110,240, false),
+          STAIR_L, STAIR_R, CORRIDOR('wat-g-hall'),
+          rm('wat-g-entry',  'Main Entrance',    'lobby',     30, 0,220,205, true,  'hallway',  'Entrance hall with tray return, hand sanitizer stations, and display boards.'),
+        ],
+      },
+      {
+        id: 'wat-1', label: 'First Floor',
+        connections: [
+        {
+          id: 'wentworth-2-to-williston-2',
+          label: 'Williston Floor 2',
+          x: 82.0,
+          y: 309.0,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-1',
+        },
+        {
+          id: 'watson-1-to-watson-g',
+          label: 'Watson Floor Ground',
+          x: 360.0,
+          y: 355.0,
+          targetLocationId: 'watson',
+          targetFloorId: 'wat-g',
+        },
+        {
+          id: 'watson-1-to-watson-g',
+          label: 'Watson Floor Ground',
+          x: 505.0,
+          y: 355.0,
+          targetLocationId: 'watson',
+          targetFloorId: 'wat-g',
+        },
+        
+      ],
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('wat-1-hall'),
+          rm('wat-1-entry',  'Main Entrance',    'lobby',     30, 0,220,205, true,  'hallway',  'Entrance hall with tray return, hand sanitizer stations, and display boards.'),
         ],
       },
     ],
@@ -409,17 +501,17 @@ export const CAMPUS: CampusLocation[] = [
 
   // ─────────────────────────────────────────────────── CAMPUS CENTER
   {
-    id: 'campus-center', name: 'Rubenstein Hall', short: 'Rubenstein',
+    id: 'ruben', name: 'Rubenstein Hall', short: 'Rubenstein',
     category: 'outdoors', building: 'Wentworth Campus',
     description: 'The social core of campus. Houses the student union, event spaces, bookstore, counseling center, and an open-air amphitheater.',
     hours: 'Mon–Fri 7 am – Midnight · Sat–Sun 9 am – Midnight',
     amenities: ['Student Union','Event Hall','Bookstore','Health & Counseling','Amphitheater'],
     mx: 310, my: 370, mw: 200, mh: 120,
-    neighbors: { N: 'main-hall', W: 'cafeteria', E: 'sports', S: 'admin' },
+    neighbors: { N: 'main-hall', W: 'watson', E: 'sports', S: 'admin' },
     photos: { N: P.outdoors, E: P.outdoors, S: P.outdoors, W: P.outdoors },
     floors: [
       {
-        id: 'cc-g', label: 'Ground Floor',
+        id: 'rb-g', label: 'Ground Floor',
         rooms: [
           STAIR_L, STAIR_R, CORRIDOR('cc-g-hall'),
           rm('cc-g-lobby',   'Central Atrium',   'lobby',     30, 0,220,205, true,  'hallway',  'Open atrium connecting all wings, with campus info kiosks.'),
@@ -431,12 +523,45 @@ export const CAMPUS: CampusLocation[] = [
         ],
       },
       {
-        id: 'cc-1', label: 'Floor 1',
+        id: 'rb-1', label: 'Floor 1',
+        connections: [
+          {
+          id: 'rubenstein-1-to-williston-1',
+          label: 'Williston Floor 1',
+          x: 386.0,
+          y: 43.0,
+          targetLocationId: 'admin',
+          targetFloorId: 'wst-1',
+          },
+          {
+          id: 'rubenstein-1-to-rubenstein-2',
+          label: 'Rubenstein Floor 2',
+          x: 437.0,
+          y: 335.0,
+          targetLocationId: 'ruben',
+          targetFloorId: 'rb-2',
+          },
+        ],
         rooms: [
           STAIR_L, STAIR_R, CORRIDOR('cc-1-hall'),
-          rm('cc-1-orgs',    'Student Org Offices','office',  30, 0,330,205, false),
-          rm('cc-1-meet',    'Meeting Suite',    'office',   360, 0,330,205, false),
           rm('cc-1-amphi',   'Amphitheater',     'arena',     30,240,660,240, true,  'outdoors', 'Open-air amphitheater seating 500, used for outdoor concerts and film screenings.'),
+        ],
+      },
+      {
+        id: 'rb-2', label: 'Floor 2',
+        connections: [
+          {
+          id: 'rubenstein-2-to-rubenstein-1',
+          label: 'Rubenstein Floor 1',
+          x: 438.0,
+          y: 128.0,
+          targetLocationId: 'ruben',
+          targetFloorId: 'rb-1',
+          },
+        ],
+        rooms: [
+          STAIR_L, STAIR_R, CORRIDOR('cc-2-hall'),
+          rm('cc-2-orgs',    'Student Org Offices','office',  30, 0,330,205, false),
         ],
       },
     ],
@@ -450,7 +575,7 @@ export const CAMPUS: CampusLocation[] = [
     hours: 'Mon–Fri 6 am – 11 pm · Sat–Sun 7 am – 9 pm',
     amenities: ['Indoor Arena','Olympic Pool','Fitness Center','Climbing Wall','Squash Courts'],
     mx: 610, my: 368, mw: 175, mh: 125,
-    neighbors: { N: 'science', W: 'campus-center' },
+    neighbors: { N: 'science', W: 'ruben' },
     photos: { N: P.sports, E: P.sports, S: P.sports, W: P.sports },
     floors: [
       {
@@ -480,6 +605,7 @@ export const CAMPUS: CampusLocation[] = [
   // ────────────────────────────────────────────────────────── ADMIN
   // DO NOT TRY TO CHANGE THE ID. IT BREAKS EVERYTHING!!!!!!!!
   // Idk why it's called admin when its only the ground floor that contains the admin offices, but don't change it. It will break the map!!
+  // UPDATE: IF YOU CHANGE THE ID, YOU'LL HAVE TO CHANGE THE NEIGHBORS SECTION TOO; MIGHT BE BETTER TO JUST REMOVE IT!!
   {
     id: 'admin', name: 'Williston Hall', short: 'Williston',
     category: 'admin', building: 'Wentworth Campus',
@@ -487,7 +613,7 @@ export const CAMPUS: CampusLocation[] = [
     hours: 'Mon–Fri 8 am – 5 pm · Sat–Sun Closed',
     amenities: ['Registrar','Financial Aid','Dean\'s Office','President\'s Hall','IT Help Desk'],
     mx: 310, my: 507, mw: 200, mh: 85,
-    neighbors: { N: 'campus-center' },
+    neighbors: { N: 'ruben' },
     photos: { N: P.office, E: P.office, S: P.hallway, W: P.hallway },
     floors: [
       {
@@ -504,12 +630,41 @@ export const CAMPUS: CampusLocation[] = [
       },
       {
         id: 'wst-1', label: 'Floor 1',
+        connections: [
+          {
+            id: 'williston-1-to-rubenstein-1',
+            label: 'Rubenstein Floor 1',
+            x: 269.0,
+            y: 348.0,
+            targetLocationId: 'ruben',
+            targetFloorId: 'rb-1',
+          },
+          {
+            id: 'williston-1-to-williston-g',
+            label: 'Williston Floor Ground',
+            x: 390.0,
+            y: 348.0,
+            targetLocationId: 'admin',
+            targetFloorId: 'wst-g',
+          },
+          {
+            id: 'williston-1-to-williston-2',
+            label: 'Williston 2 Ground',
+            x: 500.0,
+            y: 348.0,
+            targetLocationId: 'admin',
+            targetFloorId: 'wst-2',
+          },
+          {
+            id: 'williston-1-to-wentworth-1',
+            label: 'Wentworth Floor 1',
+            x: 656.0,
+            y: 230.0,
+            targetLocationId: 'main-hall',
+            targetFloorId: 'mh-1',
+          },
+        ],
         rooms: [
-          STAIR_L, STAIR_R, CORRIDOR('wst-1-hall'),
-          rm('adm-1-pres',   'President\'s Hall','office',    30, 0,440,205, true,  'office',   'Historic President\'s Hall, originally built in 1892. Features original hardwood and portraits of past presidents.'),
-          rm('adm-1-dean',   'Dean\'s Suite',    'office',   470, 0,220,205, false),
-          rm('adm-1-conf',   'Board Room',       'office',    30,240,440,240, false),
-          rm('adm-1-store',  'Records',          'storage',  470,240,220,240, false),
         ],
       },
       {
@@ -649,8 +804,73 @@ export const CAMPUS: CampusLocation[] = [
     photos: p4(P['lecture']),
     floors: [
     { id: 'dobbs-g', label: 'Ground Floor', rooms: [] },
-    { id: 'dobbs-1', label: 'Floor 1', rooms: [] },
-    { id: 'dobbs-2', label: 'Floor 2', rooms: [] },
+    { id: 'dobbs-1', 
+      label: 'Floor 1', 
+      connections: [
+        {
+           id: 'dobbs-1-to-wentworth-1',
+          label: 'Wentworth Floor 1',
+          x: 80.5,
+          y: 495.1,
+          targetLocationId: 'main-hall',
+          targetFloorId: 'mh-1',
+        },
+        {
+           id: 'dobbs-1-to-watson-1',
+          label: 'Watson Floor 1',
+          x: 146.0,
+          y: 638.0,
+          targetLocationId: 'watson',
+          targetFloorId: 'wat-1',
+        },
+        {
+          id: 'dobbs-1-to-dobbs-2',
+          label: 'Dobbs Floor 2',
+          x: 269.0,
+          y: 685.5,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-2',
+        },
+        {
+          id: 'dobbs-1-to-dobbs-g',
+          label: 'Dobbs Floor Ground',
+          x: 389.0,
+          y: 685.5,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-g',
+        },
+      ],
+      rooms: [] },
+
+    { id: 'dobbs-2', 
+      label: 'Floor 2', 
+      connections: [
+        {
+          id: 'dobbs-2-to-wentworth-2',
+          label: 'Wentworth Floor 2',
+          x: 80.5,
+          y: 515.1,
+          targetLocationId: 'main-hall',
+          targetFloorId: 'mh-2',
+        },
+        {
+          id: 'dobbs-2-to-dobbs-3',
+          label: 'Dobbs Floor 3',
+          x: 80.2,
+          y: 685.5,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-3',
+        },
+        {
+          id: 'dobbs-2-to-dobbs-1',
+          label: 'Dobbs Floor 1',
+          x: 200.2,
+          y: 685.5,
+          targetLocationId: 'dobbs-hall',
+          targetFloorId: 'dobbs-1',
+        },
+      ],
+      rooms: [] },
     {
       id: 'dobbs-3',
       label: 'Floor 3',
@@ -658,24 +878,24 @@ export const CAMPUS: CampusLocation[] = [
         {
           id: 'dobbs-3-to-wentworth-3',
           label: 'Wentworth Floor 3',
-          x: 200.4,
-          y: 353.1,
+          x: 80.5,
+          y: 515.1,
           targetLocationId: 'main-hall',
           targetFloorId: 'mh-3',
         },
         {
           id: 'dobbs-3-to-dobbs-4',
           label: 'Dobbs Floor 4',
-          x: 268.5,
-          y: 498.9,
+          x: 80.2,
+          y: 685.5,
           targetLocationId: 'dobbs-hall',
           targetFloorId: 'dobbs-4',
         },
         {
           id: 'dobbs-3-to-dobbs-2',
           label: 'Dobbs Floor 2',
-          x: 420.4,
-          y: 498.9,
+          x: 200.2,
+          y: 685.5,
           targetLocationId: 'dobbs-hall',
           targetFloorId: 'dobbs-2',
         },

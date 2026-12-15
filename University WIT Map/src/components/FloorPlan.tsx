@@ -1,38 +1,75 @@
 import { useEffect, useRef, useState, type ComponentType, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react'
 
-import WillsonGroundFloorPlanLight from '../assets/floor-plans/willson-hall/floor-1/ground-floor-light.svg'
-import WillsonGroundFloorPlanDark from '../assets/floor-plans/willson-hall/floor-1/ground-floor-dark.svg'
 import SomeGuyDark from '../assets/some-guy/dark.png'
 import SomeGuyLight from '../assets/some-guy/light.png'
+
 import wentworthCampus from '../assets/wentworth-campus.svg'
 import wentworthCampusLight from '../assets/wentworth-campus-light.svg'
 
-import WillsonSecondFloorPlanLight from '../assets/floor-plans/willson-hall/floor-2/second-floor-light.svg'
-import WillsonSecondFloorPlanDark from '../assets/floor-plans/willson-hall/floor-2/second-floor-dark.svg'
+// SVG Floor plans imports
+// DO NOT WILLY NILLY JUST IMPORT SVGs. PLEASE IMPORT THEM BASED ON ALPHABETICAL ORDER!!
+// IT MAKES IT EASIER TO COMPARE WHAT'S BEEN IMPORTED AND WHAT HASNT BEEN. Thanks! - Kerry
 
-import DobbsThirdFloorLight from '../assets/floor-plans/dobbs-hall/floor-3/third-floor-light.svg'
-import DobbsThirdFloorDark from '../assets/floor-plans/dobbs-hall/floor-3/third-floor-dark.svg'
-
-import WentworthThirdFloorDark from '../assets/floor-plans/wentworth-hall/third-floor-dark.svg'
-import WentworthThirdFloorLight from '../assets/floor-plans/wentworth-hall/third-floor-dark.svg'
-
-import WillistonSecondFloorDark from '../assets/floor-plans/williston-hall/second-floor-dark.svg'
-import WillistonSecondFloorLight from '../assets/floor-plans/williston-hall/second-floor-dark.svg'
-
-import WillistonThirdFloorDark from '../assets/floor-plans/williston-hall/third-floor-dark.svg'
-import WillistonThirdFloorLight from '../assets/floor-plans/williston-hall/third-floor-dark.svg'
-
-import DobbsFourthFloorDark from '../assets/floor-plans/dobbs-hall/floor-4/fourth-floor-dark.svg'
-import DobbsFourthFloorLight from '../assets/floor-plans/dobbs-hall/floor-4/fourth-floor-dark.svg'
-
-import WillistonFourthFloorDark from '../assets/floor-plans/williston-hall/fourth-floor-dark.svg'
-import WillistonFourthFloorLight from '../assets/floor-plans/williston-hall/fourth-floor-dark.svg'
+// Dobbs Hall floor plans [K]
 
 import DobbsFirstFloorLight from '../assets/floor-plans/dobbs-hall/floor-1/first-floor-dark.svg'
 import DobbsFirstFloorDark from '../assets/floor-plans/dobbs-hall/floor-1/first-floor-dark.svg'
 
 import DobbsSecondFloorLight from '../assets/floor-plans/dobbs-hall/floor-2/second-floor-dark.svg'
 import DobbsSecondFloorDark from '../assets/floor-plans/dobbs-hall/floor-2/second-floor-dark.svg'
+
+import DobbsThirdFloorLight from '../assets/floor-plans/dobbs-hall/floor-3/third-floor-light.svg'
+import DobbsThirdFloorDark from '../assets/floor-plans/dobbs-hall/floor-3/third-floor-dark.svg'
+
+import DobbsFourthFloorDark from '../assets/floor-plans/dobbs-hall/floor-4/fourth-floor-dark.svg'
+import DobbsFourthFloorLight from '../assets/floor-plans/dobbs-hall/floor-4/fourth-floor-dark.svg'
+
+
+// Rubenstein Hall floor plans [K]
+
+import RubensteinFirstFloorDark from '../assets/floor-plans/rubenstein/floor-1/first-floor-dark.svg'
+
+import RubensteinSecondFloorDark from '../assets/floor-plans/rubenstein/floor-2/second-floor-dark.svg'
+
+
+// Watson Hall floor plans [K]
+
+import WatsonGroundFloorDark from '../assets/floor-plans/watson-hall/floor-g/ground-floor-dark.svg'
+
+import WatsonFirstFloorDark from '../assets/floor-plans/watson-hall/floor-1/first-floor-dark.svg'
+
+
+// Wentworth Hall floor plans [K]
+
+import WentworthFirstFloorDark from '../assets/floor-plans/wentworth-hall/floor-1/first-floor-dark.svg'
+
+import WentworthSecondFloorDark from '../assets/floor-plans/wentworth-hall/floor-2/second-floor-dark.svg'
+
+import WentworthThirdFloorDark from '../assets/floor-plans/wentworth-hall/floor-3/third-floor-dark.svg'
+import WentworthThirdFloorLight from '../assets/floor-plans/wentworth-hall/floor-3/third-floor-dark.svg'
+
+
+// Williston Hall floor plans [K]
+
+import WillistonFirstFloorDark from '../assets/floor-plans/williston-hall/floor-1/first-floor-dark.svg'
+
+import WillistonSecondFloorDark from '../assets/floor-plans/williston-hall/floor-2/second-floor-dark.svg'
+import WillistonSecondFloorLight from '../assets/floor-plans/williston-hall/floor-2/second-floor-dark.svg'
+
+import WillistonThirdFloorDark from '../assets/floor-plans/williston-hall/floor-3/third-floor-dark.svg'
+import WillistonThirdFloorLight from '../assets/floor-plans/williston-hall/floor-3/third-floor-dark.svg'
+
+import WillistonFourthFloorDark from '../assets/floor-plans/williston-hall/floor-4/fourth-floor-dark.svg'
+import WillistonFourthFloorLight from '../assets/floor-plans/williston-hall/floor-4/fourth-floor-dark.svg'
+
+
+// Willson Hall floor plans
+
+import WillsonGroundFloorPlanLight from '../assets/floor-plans/willson-hall/floor-1/ground-floor-light.svg'
+import WillsonGroundFloorPlanDark from '../assets/floor-plans/willson-hall/floor-1/ground-floor-dark.svg'
+
+import WillsonSecondFloorPlanLight from '../assets/floor-plans/willson-hall/floor-2/second-floor-light.svg'
+import WillsonSecondFloorPlanDark from '../assets/floor-plans/willson-hall/floor-2/second-floor-dark.svg'
 
 
 import { BUILDING_GEOMETRY, type ThemeMode } from './MapView'
@@ -128,7 +165,7 @@ const FLOOR_THEMES = {
     muted: '#6080a0',
     faint: '#4a6080',
     subtle: '#2a3e54',
-    map: '#080d18',
+    map: '#0e1d3b',
     grid: '#0e1825',
   },
   light: {
@@ -169,11 +206,12 @@ function draftRooms(draft: FloorPlanDebugDraft | null): Room[] {
 //    return themeMode === 'dark' ? importSVGAssetDARK : importSVGAssetLIGHT
 
 function getFloorPlan(locationId: string, floorId: string, themeMode: ThemeMode) {
-  if (locationId === 'library' && floorId === 'lib-1') {
-    return themeMode === 'dark' ? WillsonGroundFloorPlanDark : WillsonGroundFloorPlanLight
+  // Dobbs Hall floor plans
+  if (locationId === "dobbs-hall" && floorId === "dobbs-1") {
+    return themeMode === 'dark' ? DobbsFirstFloorDark : DobbsFirstFloorLight
   }
-  if (locationId === 'library' && floorId === 'lib-2') {
-    return themeMode === 'dark' ? WillsonSecondFloorPlanDark : WillsonSecondFloorPlanLight
+  if (locationId === "dobbs-hall" && floorId === "dobbs-2") {
+    return themeMode === 'dark' ? DobbsSecondFloorDark : DobbsSecondFloorLight
   }
   if (locationId === 'dobbs-hall' && floorId === 'dobbs-3') {
     return themeMode === 'dark' ? DobbsThirdFloorDark : DobbsThirdFloorLight
@@ -181,23 +219,54 @@ function getFloorPlan(locationId: string, floorId: string, themeMode: ThemeMode)
   if (locationId === 'dobbs-hall' && floorId === 'dobbs-4') {
     return themeMode === 'dark' ? DobbsFourthFloorDark : DobbsFourthFloorLight
   }
+
+  // Rubenstein Hall floor plans
+  if (locationId === 'ruben' && floorId === 'rb-1') {
+    return themeMode === 'dark' ? RubensteinFirstFloorDark : RubensteinFirstFloorDark
+  }
+  if (locationId === 'ruben' && floorId === 'rb-2') {
+    return themeMode === 'dark' ? RubensteinSecondFloorDark : RubensteinSecondFloorDark
+  }
+
+  // Wentworth Hall floor plans
+  if (locationId === 'main-hall' && floorId === 'mh-1') {
+    return themeMode === 'dark' ? WentworthFirstFloorDark : WentworthFirstFloorDark
+  }
+  if (locationId === 'main-hall' && floorId === 'mh-2') {
+    return themeMode === 'dark' ? WentworthSecondFloorDark : WentworthSecondFloorDark
+  }
   if (locationId === 'main-hall' && floorId === 'mh-3') {
     return themeMode === 'dark' ? WentworthThirdFloorDark : WentworthThirdFloorLight
+  }
+
+  // Watson Hall floor plans
+  if (locationId === 'watson' && floorId === 'wat-g') {
+    return themeMode === 'dark' ? WatsonGroundFloorDark : WatsonGroundFloorDark
+  }
+  if (locationId === 'watson' && floorId === 'wat-1') {
+    return themeMode === 'dark' ? WatsonFirstFloorDark : WatsonFirstFloorDark
+  }
+
+  // Willson Hall floor plans
+  if (locationId === 'library' && floorId === 'lib-1') {
+    return themeMode === 'dark' ? WillsonGroundFloorPlanDark : WillsonGroundFloorPlanLight
+  }
+  if (locationId === 'library' && floorId === 'lib-2') {
+    return themeMode === 'dark' ? WillsonSecondFloorPlanDark : WillsonSecondFloorPlanLight
+  }
+
+  // Williston Hall floor plans
+  if (locationId === "admin" && floorId === "wst-1") {
+    return themeMode === 'dark' ? WillistonFirstFloorDark : WillistonFirstFloorDark
+  }
+   if (locationId === "admin" && floorId === "wst-2") {
+    return themeMode === 'dark' ? WillistonSecondFloorDark : WillistonSecondFloorLight
   }
   if (locationId === "admin" && floorId === "wst-3") {
     return themeMode === 'dark' ? WillistonThirdFloorDark : WillistonThirdFloorLight
   }
-  if (locationId === "admin" && floorId === "wst-2") {
-    return themeMode === 'dark' ? WillistonSecondFloorDark : WillistonSecondFloorLight
-  }
   if (locationId === "admin" && floorId === "wst-4") {
     return themeMode === 'dark' ? WillistonFourthFloorDark : WillistonFourthFloorLight
-  }
-  if (locationId === "dobbs-hall" && floorId === "dobbs-1") {
-    return themeMode === 'dark' ? DobbsFirstFloorDark : DobbsFirstFloorLight
-  }
-  if (locationId === "dobbs-hall" && floorId === "dobbs-2") {
-    return themeMode === 'dark' ? DobbsSecondFloorDark : DobbsSecondFloorLight
   }
   return null
 }
